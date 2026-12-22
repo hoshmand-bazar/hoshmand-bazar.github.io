@@ -81,6 +81,7 @@
   .p-emoji{font-size:42px;background:var(--p3);border-radius:10px;padding:10px 0;margin-bottom:6px;height:92px;display:flex;align-items:center;justify-content:center;overflow:hidden}
   .p-title{font-size:11px;font-weight:bold;height:30px;overflow:hidden;margin-bottom:4px}
   .buy-btn{background:var(--p);color:#fff;padding:6px;border-radius:8px;font-size:11px;font-weight:bold;width:100%;margin-top:6px}
+  .buy-btn.locked{background:#9ca3af;cursor:not-allowed}
 
   .prod-img{width:100%;height:100%;object-fit:contain;border-radius:8px;display:block;background:#fff}
   .thumb-sm{width:26px;height:26px;object-fit:cover;border-radius:5px;vertical-align:middle;margin-left:4px}
@@ -143,6 +144,7 @@
   .ship-card{background:#fff;border:1px solid #e2d5f8;border-radius:12px;padding:10px;margin-bottom:8px}
   .ship-status{font-size:11px;font-weight:bold;padding:3px 8px;border-radius:8px;display:inline-block;margin:4px 0}
   .map-box{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:8px;margin-top:6px;font-size:11px}
+  .lock-banner{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:10px;padding:10px;font-size:12px;margin-bottom:10px;line-height:1.7}
 </style>
 </head>
 <body>
@@ -265,6 +267,12 @@
 
 <!-- ================= صفحه سبد خرید + زمان ارسال ================= -->
 <div id="page-cart" class="hidden page-pad">
+  <div id="cartLockBanner" class="lock-banner hidden">
+    🔒 <b>خرید قفل است!</b><br>
+    تا زمانی که اطلاعات حساب کاربری (تایید ثبت احوال و تایید آدرس سامانه املاک و اسکان) تکمیل نشود، امکان ثبت سفارش وجود ندارد.
+    <button class="btn-p" style="margin-top:8px" onclick="showPage('profile')">رفتن به تکمیل اطلاعات حساب کاربری</button>
+  </div>
+
   <div class="card-box">
     <h3>🛒 سبد خرید شما</h3>
     <div id="cartList"></div>
@@ -288,7 +296,7 @@
     <input class="inp" id="ordName" placeholder="نام و نام خانوادگی">
     <input class="inp" id="ordPhone" placeholder="شماره موبایل">
     <input class="inp" id="ordAddr" placeholder="آدرس کامل پستی (برای نقشه و راننده)">
-    <button class="btn-p" onclick="submitOrder()">💳 پرداخت و ثبت سفارش</button>
+    <button class="btn-p" id="checkoutSubmitBtn" onclick="submitOrder()">💳 پرداخت و ثبت سفارش</button>
   </div>
 </div>
 
@@ -390,6 +398,11 @@
   </div>
 
   <div class="page-pad">
+    <!-- وضعیت کلی تکمیل حساب کاربری -->
+    <div id="profileCompleteBanner" class="lock-banner">
+      🔒 برای فعال شدن خرید، ابتدا باید <b>تایید ثبت احوال</b> و <b>تایید آدرس سامانه املاک و اسکان</b> را کامل کنید.
+    </div>
+
     <!-- تب اطلاعات فردی + تایید ثبت احوال -->
     <div id="ptab-info">
       <div class="card-box">
@@ -418,7 +431,7 @@
       </div>
     </div>
 
-    <!-- تب آدرس‌ها + سامانه املاک و اسکان + نقشه گوگل مپ/نشان -->
+    <!-- تب آدرس‌ها + سامانه املاک و اسکان -->
     <div id="ptab-addr" class="hidden">
       <div class="card-box">
         <h3>🏠 تایید آدرس سامانه املاک و اسکان</h3>
@@ -527,8 +540,8 @@
   <button class="nav-btn active" id="nav-home" onclick="showPage('home')"><span>🏠</span>خانه</button>
   <button class="nav-btn" id="nav-cats" onclick="showPage('cats')"><span>☰</span>دسته‌بندی</button>
   <button class="nav-btn" id="nav-ai" onclick="showPage('ai')"><span>🤖</span>هوش مصنوعی</button>
-  <button class="nav-btn" id="nav-cart" onclick="showPage('cart')">
-    <span>🛒</span>سبد خرید
+  <button class="nav-btn" id="nav-cart" onclick="tryOpenCart()">
+    <span id="cartNavIcon">🛒</span>سبد خرید
     <i class="badge" id="cartBadge">۰</i>
   </button>
   <button class="nav-btn" id="nav-profile" onclick="showPage('profile')"><span>👤</span>حساب کاربری</button>
@@ -541,6 +554,42 @@ let attempts = 0, lockUntil = 0, logoTaps = 0;
 
 function sanitize(s){ return String(s).replace(/[<>"'`]/g,'').slice(0,180); }
 function fmt(n){ return Number(n).toLocaleString('fa-IR') + ' تومان'; }
+
+/* بررسی کامل بودن اطلاعات حساب کاربری برای اجازه خرید */
+function isProfileComplete(){
+  const sabt = localStorage.getItem('sb_sabt_verified') === 'true';
+  const sakan = localStorage.getItem('sb_sakan_verified') === 'true';
+  return sabt && sakan;
+}
+
+function requireProfileComplete(actionLabel){
+  if(isProfileComplete()) return true;
+  const sabt = localStorage.getItem('sb_sabt_verified') === 'true';
+  alert(`🔒 برای «${actionLabel}» ابتدا باید اطلاعات حساب کاربری را کامل و تایید کنید.\n\n` +
+        (sabt ? '✅ تایید ثبت احوال انجام شده' : '❌ تایید ثبت احوال انجام نشده') + '\n' +
+        (!sabt ? '' : (localStorage.getItem('sb_sakan_verified')==='true' ? '✅ تایید سامانه املاک و اسکان انجام شده' : '❌ تایید سامانه املاک و اسکان انجام نشده')));
+  showPage('profile');
+  switchProfTab(sabt ? 'addr' : 'info');
+  return false;
+}
+
+function updateCartLockUI(){
+  const complete = isProfileComplete();
+  const icon = document.getElementById('cartNavIcon');
+  if(icon) icon.innerText = complete ? '🛒' : '🔒';
+  const banner = document.getElementById('cartLockBanner');
+  if(banner) banner.classList.toggle('hidden', complete);
+  const btn = document.getElementById('checkoutSubmitBtn');
+  if(btn){
+    btn.classList.toggle('locked', !complete);
+    btn.innerText = complete ? '💳 پرداخت و ثبت سفارش' : '🔒 ابتدا اطلاعات حساب را تایید کنید';
+  }
+}
+
+function tryOpenCart(){
+  if(!requireProfileComplete('ورود به سبد خرید و خرید')) return;
+  showPage('cart');
+}
 
 const defaultProducts = [
   {id:1,name:'برنج ایرانی درجه یک ۵ کیلو',cat:'غذایی',price:850000,old:950000,icon:'🍚'},
@@ -642,7 +691,10 @@ function handleNewImage(event){
   reader.readAsDataURL(file);
 }
 
-function openDeliveryModal(){ document.getElementById('deliveryModal').classList.remove('hidden'); }
+function openDeliveryModal(){
+  if(!requireProfileComplete('انتخاب زمان ارسال')) return;
+  document.getElementById('deliveryModal').classList.remove('hidden');
+}
 function closeDeliveryModal(){ document.getElementById('deliveryModal').classList.add('hidden'); }
 function selectDay(el){
   document.querySelectorAll('.bs-day').forEach(d=>d.classList.remove('selected'));
@@ -668,8 +720,12 @@ function openMapModal(addr){
 function closeMapModal(){ document.getElementById('mapModal').classList.add('hidden'); }
 
 function verifySabtAhval(){
+  const name = sanitize(document.getElementById('profName').value.trim());
+  const phone = document.getElementById('profPhone').value.trim();
   const code = document.getElementById('profNational').value.trim();
   const birth = document.getElementById('profBirth').value.trim();
+  if(!name) return alert('نام و نام خانوادگی را وارد کنید.');
+  if(phone.length < 10) return alert('شماره موبایل معتبر وارد کنید.');
   if(!/^\d{10}$/.test(code)) return alert('کد ملی باید دقیقاً ۱۰ رقم باشد!');
   if(!birth) return alert('تاریخ تولد را وارد کنید.');
   let sum = 0;
@@ -679,28 +735,53 @@ function verifySabtAhval(){
   const valid = (r < 2 && check === r) || (r >= 2 && check === 11 - r);
   if(!valid) return alert('کد ملی نامعتبر است! (استعلام ثبت احوال ناموفق)');
   localStorage.setItem('sb_sabt_verified', 'true');
+  localStorage.setItem('sb_user_name', name);
+  localStorage.setItem('sb_user_phone', phone);
   updateVerifyBadges();
+  updateCartLockUI();
   alert('✅ استعلام ثبت احوال با موفقیت انجام شد و هویت شما تایید شد.');
+  if(!localStorage.getItem('sb_sakan_verified') || localStorage.getItem('sb_sakan_verified') !== 'true'){
+    switchProfTab('addr');
+  }
 }
+
 function verifySakan(){
   const postal = document.getElementById('sakanPostal').value.trim();
-  const addr = document.getElementById('sakanAddr').value.trim();
+  const addr = sanitize(document.getElementById('sakanAddr').value.trim());
   if(!/^\d{10}$/.test(postal)) return alert('کد پستی باید ۱۰ رقم باشد!');
   if(addr.length < 8) return alert('آدرس کامل را وارد کنید.');
   localStorage.setItem('sb_sakan_verified', 'true');
   localStorage.setItem('sb_sakan_addr', addr);
+  localStorage.setItem('sb_sakan_postal', postal);
   updateVerifyBadges();
-  alert('🏛️ آدرس شما در سامانه املاک و اسکان تایید شد ✅');
+  updateCartLockUI();
+  alert('🏛️ آدرس شما در سامانه املاک و اسکان تایید شد ✅\nاکنون خرید برای شما فعال شد.');
 }
+
 function updateVerifyBadges(){
   const s1 = document.getElementById('sabtBadge');
   const s2 = document.getElementById('sakanBadge');
+  const banner = document.getElementById('profileCompleteBanner');
   if(localStorage.getItem('sb_sabt_verified') === 'true'){
-    s1.className = 'verify-badge'; s1.innerText = '✅ تایید ثبت احوال: تایید شده (استعلام موفق)';
+    if(s1){ s1.className = 'verify-badge'; s1.innerText = '✅ تایید ثبت احوال: تایید شده (استعلام موفق)'; }
   }
   if(localStorage.getItem('sb_sakan_verified') === 'true'){
-    s2.className = 'verify-badge'; s2.innerText = '✅ تایید سامانه املاک و اسکان: تایید شده';
+    if(s2){ s2.className = 'verify-badge'; s2.innerText = '✅ تایید سامانه املاک و اسکان: تایید شده'; }
   }
+  if(banner){
+    if(isProfileComplete()){
+      banner.style.background = '#dcfce7';
+      banner.style.borderColor = '#86efac';
+      banner.style.color = '#166534';
+      banner.innerHTML = '✅ اطلاعات حساب کاربری شما کامل و تایید شده است. خرید برای شما فعال است.';
+    } else {
+      banner.style.background = '#fef2f2';
+      banner.style.borderColor = '#fecaca';
+      banner.style.color = '#991b1b';
+      banner.innerHTML = '🔒 برای فعال شدن خرید، ابتدا باید <b>تایید ثبت احوال</b> و <b>تایید آدرس سامانه املاک و اسکان</b> را کامل کنید.';
+    }
+  }
+  updateCartLockUI();
 }
 
 function saveDriverInfo(){
@@ -749,6 +830,10 @@ function nextShipStatus(idx){
 }
 
 function showPage(p){
+  if(p==='cart' && !isProfileComplete()){
+    requireProfileComplete('ورود به سبد خرید');
+    return;
+  }
   if(p==='admin' && !isAdmin) p='login';
   ['home','cats','ai','cart','profile','login','admin','logistics'].forEach(x=>{
     const el = document.getElementById('page-'+x);
@@ -765,6 +850,7 @@ function showPage(p){
   if(p==='profile'){ renderFreq(); updateVerifyBadges(); }
   if(p==='admin') renderAdmin();
   if(p==='logistics') renderLogistics();
+  updateCartLockUI();
 }
 
 function goCat(cat){
@@ -838,13 +924,14 @@ function renderAllProducts(qParam=''){
       <div>
         ${p.old>p.price?`<div class="old-p">${fmt(p.old)}</div>`:''}
         <div class="new-p">${fmt(p.price)}</div>
-        <button class="buy-btn" onclick="addToCart(${p.id})">افزودن به سبد</button>
+        <button class="buy-btn ${isProfileComplete()?'':'locked'}" onclick="addToCart(${p.id})">${isProfileComplete()?'افزودن به سبد':'🔒 تکمیل اطلاعات برای خرید'}</button>
       </div>
     </div>`;
   }).join('');
 }
 
 function addToCart(id){
+  if(!requireProfileComplete('افزودن کالا به سبد خرید')) return;
   const item = cart.find(i=>i.id===id);
   if(item) item.qty++; else cart.push({id, qty:1});
   save(); updateBadge();
@@ -857,6 +944,8 @@ function updateBadge(){
 }
 
 function renderCart(){
+  const complete = isProfileComplete();
+  updateCartLockUI();
   const box = document.getElementById('cartList');
   if(!cart.length){
     box.innerHTML = '<p style="color:#888">سبد خرید شما خالی است.</p>';
@@ -885,17 +974,19 @@ function renderCart(){
 
 function removeCart(id){ cart = cart.filter(i=>i.id!==id); save(); updateBadge(); renderCart(); }
 function applyCoupon(){
+  if(!requireProfileComplete('اعمال کد تخفیف')) return;
   const c = document.getElementById('couponInp').value.trim().toUpperCase();
   discountPct = c==='HOSH10' ? 10 : 0;
   alert(discountPct ? 'کد تخفیف ۱۰٪ اعمال شد 🎉' : 'کد تخفیف نامعتبر است!');
   renderCart();
 }
 function submitOrder(){
+  if(!requireProfileComplete('ثبت سفارش و پرداخت')) return;
   if(!cart.length) return alert('سبد خرید خالی است!');
   if(!selectedDelivery) return alert('لطفاً ابتدا زمان ارسال را انتخاب کنید 🚚');
-  const n = sanitize(document.getElementById('ordName').value.trim());
-  const ph = sanitize(document.getElementById('ordPhone').value.trim());
-  const ad = sanitize(document.getElementById('ordAddr').value.trim());
+  const n = sanitize(document.getElementById('ordName').value.trim()) || localStorage.getItem('sb_user_name') || '';
+  const ph = sanitize(document.getElementById('ordPhone').value.trim()) || localStorage.getItem('sb_user_phone') || '';
+  const ad = sanitize(document.getElementById('ordAddr').value.trim()) || localStorage.getItem('sb_sakan_addr') || '';
   if(!n || !ph || !ad) return alert('لطفاً نام، شماره تماس و آدرس را وارد کنید.');
   const total = cart.reduce((s,i)=>{
     const p = products.find(x=>x.id===i.id);
@@ -1092,6 +1183,7 @@ setInterval(()=>{
 renderHome();
 updateBadge();
 updateVerifyBadges();
+updateCartLockUI();
 </script>
 </body>
 </html>
