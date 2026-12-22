@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hoshmand Bazar | فروشگاه هوشمند</title>
+<title>هوشمند بازار | Hoshmand Bazar</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;font-family:Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
   :root{--p:#6b21a8;--p2:#9333ea;--p3:#f3e8ff;--bg:#f6f4fa;--txt:#2d1b4e;--red:#d81b60;--ok:#16a34a}
@@ -166,7 +166,7 @@
   <div class="search-bar-wrap">
     <div class="search-inner">
       <span>🔍</span>
-      <input id="searchMain" placeholder="جستجو در Hoshmand Bazar..." oninput="renderHomeSearch()">
+      <input id="searchMain" placeholder="جستجو در هوشمند بازار..." oninput="renderHomeSearch()">
       <button class="icon-btn" onclick="startVoice('searchMain')" title="تبدیل گفتار به نوشتار">🎤</button>
       <button class="icon-btn" onclick="showPage('ai')" title="دستیار هوشمند">🤖</button>
     </div>
@@ -198,7 +198,7 @@
 
   <div class="flash-wrap">
     <div class="flash-head">
-      <div class="flash-title">🔥 شگفت‌انگیز فروشگاه</div>
+      <div class="flash-title">🔥 شگفت‌انگیز هوشمند بازار</div>
       <div class="timer" id="flashTimer">۰۷:۲۲:۰۰</div>
     </div>
     <div class="flash-row" id="flashRow"></div>
@@ -215,7 +215,7 @@
       <div>🧼 تخفیف تا ۴۰٪ شوینده و بهداشتی</div><small>خرید خانواده</small>
     </div>
     <div class="promo-box" style="background:linear-gradient(135deg,#4c1d95,#9333ea)" onclick="goCat('دیجیتال')">
-      <div>📱 حراج سرمه‌ای محصولات دیجیتال</div><small>ارسال فوری</small>
+      <div>📱 حراج ویژه محصولات دیجیتال</div><small>ارسال فوری</small>
     </div>
   </div>
 
@@ -249,11 +249,11 @@
 <div id="page-ai" class="hidden">
   <div class="ai-box">
     <div class="ai-head">
-      <span>🤖 دستیار هوشمند Hoshmand Bazar AI</span>
+      <span>🤖 دستیار هوشمند هوشمند بازار AI</span>
       <span style="font-size:11px">گفتار به نوشتار فعال 🎤</span>
     </div>
     <div class="ai-msgs" id="aiMsgs">
-      <div class="m-bot">سلام! من هوش مصنوعی فروشگاه Hoshmand Bazar هستم 🤖<br>بپرسید: «زیر ۱۰۰ هزار تومان»، «تخفیف‌دارها»، «شوینده»، «غذایی»، «سبدم چقدر شد؟» یا روی میکروفون بزنید و صحبت کنید!</div>
+      <div class="m-bot">سلام! من دستیار هوش مصنوعی هوشمند بازار هستم 🤖<br>بپرسید: «زیر ۱۰۰ هزار تومان»، «تخفیف‌دارها»، «شوینده»، «غذایی»، «سبدم چقدر شد؟» یا روی میکروفون بزنید و صحبت کنید!</div>
     </div>
     <div class="ai-bar">
       <button class="icon-btn" onclick="startVoice('aiInp', true)">🎤</button>
@@ -380,7 +380,7 @@
   </div>
 </div>
 
-<!-- ================= صفحه حساب کاربری (تمام موارد دیجی‌کالا + ثبت احوال + املاک اسکان) ================= -->
+<!-- ================= صفحه حساب کاربری ================= -->
 <div id="page-profile" class="hidden">
   <div class="prof-tabs">
     <button class="ptab active" onclick="switchProfTab('info',this)">اطلاعات فردی و ثبت احوال</button>
@@ -405,7 +405,7 @@
       </div>
 
       <div class="card-box">
-        <h3>🛍️ تمام بخش‌های حساب کاربری (مثل دیجی‌کالا)</h3>
+        <h3>🛍️ بخش‌های حساب کاربری هوشمند بازار</h3>
         <div class="menu-row" onclick="alert('اشتراک پلاس فعال شد ✨ ارسال رایگان و ظرفیت اختصاصی')"><span><span class="ic">✨</span> پلاس</span><span>‹</span></div>
         <div class="menu-row" onclick="alert('لیست علاقه‌مندی‌ها: برنج ایرانی، چای سیاه')"><span><span class="ic">❤️</span> لیست‌های من (علاقه‌مندی)</span><span>‹</span></div>
         <div class="menu-row" onclick="alert('دیدگاه‌ها و پرسش‌های شما ثبت شده است')"><span><span class="ic">💬</span> دیدگاه‌ها و پرسش‌ها</span><span>‹</span></div>
@@ -414,7 +414,7 @@
         <div class="menu-row" onclick="showPage('logistics')"><span><span class="ic">🚚</span> حمل کالا و رانندگان / پیگیری سفارش</span><span>‹</span></div>
         <div class="menu-row" onclick="alert('تنظیمات اعلان‌ها، پیامک و حریم خصوصی')"><span><span class="ic">⚙️</span> تنظیمات اکانت</span><span>‹</span></div>
         <div class="menu-row" onclick="showAdminLogin()"><span><span class="ic">🔐</span> پنل مدیریت فروشگاه (ویژه مدیر)</span><span>‹</span></div>
-        <div class="menu-row" onclick="alert('فرم ثبت‌نام فروشندگان Hoshmand Bazar')"><span><span class="ic">🏪</span> در فروشگاه فروشنده شوید</span><span>‹</span></div>
+        <div class="menu-row" onclick="alert('فرم ثبت‌نام فروشندگان هوشمند بازار')"><span><span class="ic">🏪</span> در هوشمند بازار فروشنده شوید</span><span>‹</span></div>
       </div>
     </div>
 
@@ -583,7 +583,7 @@ const defaultProducts = [
   {id:38,name:'ریمل حجم دهنده کالیستا',cat:'بهداشتی',price:320000,old:420000,icon:'💄'},
   {id:39,name:'کپسول مگنیفورت ۳۲ عددی',cat:'بهداشتی',price:480000,old:560000,icon:'💊'},
   {id:40,name:'سکه طلای بهار آزادی',cat:'طلا و نقره',price:58500000,old:61000000,icon:'🪙'},
-  {id:41,name:'انگشت طلا و نقره',cat:'طلا و نقره',price:12400000,old:14000000,icon:'💍'},
+  {id:41,name:'انگشتر طلا و نقره',cat:'طلا و نقره',price:12400000,old:14000000,icon:'💍'},
   {id:42,name:'ماشین اصلاح موی سر و صورت',cat:'لوازم خانگی',price:1850000,old:2200000,icon:'✂️'},
   {id:43,name:'جاروبرقی و لوازم آشپزخانه',cat:'لوازم خانگی',price:5400000,old:6200000,icon:'🏠'},
   {id:44,name:'موتور سیکلت و لوازم خودرو',cat:'خودرو',price:28000000,old:31000000,icon:'🏍️'},
@@ -657,7 +657,6 @@ function confirmDelivery(){
   renderCart();
 }
 
-/* ---------------- نقشه و مسیریابی گوگل مپ / نشان ---------------- */
 function openMapModal(addr){
   const q = sanitize(addr || 'تهران، خیابان آزادی');
   document.getElementById('mapAddrText').innerText = 'آدرس: ' + q;
@@ -668,13 +667,11 @@ function openMapModal(addr){
 }
 function closeMapModal(){ document.getElementById('mapModal').classList.add('hidden'); }
 
-/* ---------------- تایید ثبت احوال و املاک اسکان ---------------- */
 function verifySabtAhval(){
   const code = document.getElementById('profNational').value.trim();
   const birth = document.getElementById('profBirth').value.trim();
   if(!/^\d{10}$/.test(code)) return alert('کد ملی باید دقیقاً ۱۰ رقم باشد!');
   if(!birth) return alert('تاریخ تولد را وارد کنید.');
-  // الگوریتم اعتبارسنجی کد ملی ایران
   let sum = 0;
   for(let i=0;i<9;i++) sum += Number(code[i]) * (10 - i);
   const r = sum % 11;
@@ -706,7 +703,6 @@ function updateVerifyBadges(){
   }
 }
 
-/* ---------------- حمل کالا توسط رانندگان ---------------- */
 function saveDriverInfo(){
   const drv = {
     name: sanitize(document.getElementById('drvName').value.trim()),
@@ -724,7 +720,6 @@ function renderLogistics(){
     return;
   }
   list.innerHTML = shipments.map((s, idx)=>{
-    const drv = JSON.parse(localStorage.getItem('sb_driver')) || {name:'علی رضایی', plate:'۱۲ ب ۳۴۵ ایران ۱۱'};
     return `<div class="ship-card">
       <div><b>سفارش #${s.id.toString().slice(-4)}</b> — ${sanitize(s.customer)} (${sanitize(s.phone)})</div>
       <div style="font-size:11px;color:#555;margin:4px 0">📍 ${sanitize(s.address)}</div>
@@ -753,7 +748,6 @@ function nextShipStatus(idx){
   save(); renderLogistics();
 }
 
-/* ---------------- ناوبری بین صفحات ---------------- */
 function showPage(p){
   if(p==='admin' && !isAdmin) p='login';
   ['home','cats','ai','cart','profile','login','admin','logistics'].forEach(x=>{
@@ -914,7 +908,6 @@ function submitOrder(){
     delivery: selectedDelivery.day + ' (' + selectedDelivery.slot + ')',
     total:payable, date:new Date().toLocaleDateString('fa-IR')
   });
-  // افزودن سفارش به صف حمل کالا توسط راننده
   shipments.unshift({
     id: orderId,
     customer: n,
