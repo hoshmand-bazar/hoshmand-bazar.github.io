@@ -110,7 +110,7 @@ body.admin-mode .admin-only-block{display:block!important}
 .delivery-row{background:#faf5ff;border:1px solid #e2d5f8;border-radius:10px;padding:10px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;font-size:12px;gap:6px}
 .delivery-btn{background:#fff;color:var(--red);border:1.5px solid var(--red);padding:8px 10px;border-radius:10px;font-weight:bold;font-size:11px}
 .bs-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90}
-.bs-content{position:fixed;bottom:0;right:0;left:0;background:#fff;border-radius:18px 18px 0 0;padding:12px 14px 18px;z-index:95;max-height:85vh;overflow-y:auto;box-shadow:0 -4px 20px rgba(0,0,0,.2)}
+.bs-content{position:fixed;bottom:0;right:0;left:0;background:#fff;border-radius:18px 18px 0 0;padding:12px 14px 18px;z-index:95;max-height:88vh;overflow-y:auto;box-shadow:0 -4px 20px rgba(0,0,0,.2)}
 .bs-handle{width:42px;height:4px;background:#ddd;border-radius:4px;margin:0 auto 10px}
 .bs-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .bs-close{background:none;font-size:18px;color:#555;padding:4px 8px}
@@ -143,6 +143,14 @@ body.admin-mode .admin-only-block{display:block!important}
 .mkt-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .book-card{background:#faf5ff;border:1px solid #e9d5ff;border-radius:10px;padding:8px;font-size:10px;line-height:1.6;cursor:pointer}
 .book-card b{display:block;color:var(--p);font-size:11px;margin-bottom:3px}
+.ship-box{background:#faf5ff;border:1px solid #e2d5f8;border-radius:10px;padding:10px;margin:8px 0}
+.sub-item{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #f0e6ff;padding:7px 0;gap:6px}
+.sub-main{font-size:11px;line-height:1.6}
+.sub-qty{display:flex;align-items:center;gap:6px}
+.invoice-table{width:100%;border-collapse:collapse;font-size:10px;margin:6px 0}
+.invoice-table th,.invoice-table td{border-bottom:1px solid #ddd;padding:4px 3px;text-align:right}
+.pay-opt{display:flex;gap:6px;align-items:center;font-size:12px;margin-bottom:4px}
+select.inp{appearance:auto;background:#fcfaff}
 </style>
 </head>
 <body>
@@ -184,6 +192,7 @@ body.admin-mode .admin-only-block{display:block!important}
     <div class="qc" onclick="goCat('طلا و نقره')"><div class="qc-ic" style="background:#0f766e">🪙</div>۳۰ گرم طلا ببر</div>
     <div class="qc" onclick="goCat('استایل')"><div class="qc-ic" style="background:#d81b60">🎁</div>روز پدر</div>
     <div class="qc" onclick="goCat('غذایی')"><div class="qc-ic" style="background:#eab308;color:#222">⚡</div>تحویل ۳ ساعته</div>
+    <div class="qc" onclick="openSubsidyModal()"><div class="qc-ic" style="background:#b45309">🎁</div>سبد کالا یارانه</div>
     <div class="qc" onclick="showPage('logistics')"><div class="qc-ic" style="background:#4c1d95">🚚</div>حمل و رانندگان</div>
   </div>
   <div class="flash-wrap">
@@ -255,17 +264,35 @@ body.admin-mode .admin-only-block{display:block!important}
       </div>
       <button class="delivery-btn" onclick="openDeliveryModal()">انتخاب زمان ارسال</button>
     </div>
+
+    <div class="ship-box">
+      <h3 style="border:none;margin-bottom:6px">🚚 ارسال درب منزل با راننده (شهر / روستا)</h3>
+      <select class="inp" id="shipRegion" onchange="onRegionChange()"></select>
+      <div id="shipInfo" style="font-size:11px;line-height:1.8;background:#fff;border:1px solid #e9d5ff;border-radius:8px;padding:8px;margin:6px 0">لطفاً شهر یا روستای مقصد را انتخاب کنید تا هزینه حمل و راننده مشخص شود.</div>
+      <button class="btn-sec" style="width:100%" onclick="coordinateDriver()">📞 هماهنگی با راننده برای تحویل درب منزل</button>
+    </div>
+
     <div style="display:flex;gap:5px;margin:8px 0">
       <input class="inp" id="couponInp" placeholder="کد تخفیف: HOSH10" style="margin:0">
       <button class="btn-sec" onclick="applyCoupon()">اعمال</button>
     </div>
     <div id="cartTotals" style="line-height:2;font-size:12px"></div>
   </div>
+
+  <div class="card-box">
+    <h3>🎁 سبد کالای حمایتی سازمان هدفمندسازی یارانه‌ها (کالابرگ)</h3>
+    <div id="subsidyCartArea"></div>
+    <button class="btn-p" style="margin-top:6px" onclick="openSubsidyModal()">🎫 ورود کد کالابرگ / افزودن سبد کالا به فاکتور</button>
+  </div>
+
   <div class="card-box">
     <h3>📍 اطلاعات ارسال و پرداخت</h3>
     <input class="inp" id="ordName" placeholder="نام و نام خانوادگی">
     <input class="inp" id="ordPhone" placeholder="شماره موبایل">
     <input class="inp" id="ordAddr" placeholder="آدرس کامل پستی (برای نقشه و راننده)">
+    <div style="font-size:12px;font-weight:bold;margin:6px 0">💳 روش پرداخت:</div>
+    <label class="pay-opt"><input type="radio" name="payMethod" value="pos" checked> پرداخت در محل با کارتخوان راننده (POS)</label>
+    <label class="pay-opt"><input type="radio" name="payMethod" value="online"> پرداخت آنلاین (شبیه‌سازی درگاه)</label>
     <button class="btn-p" id="checkoutSubmitBtn" onclick="submitOrder()">💳 پرداخت و ثبت سفارش</button>
   </div>
 </div>
@@ -317,6 +344,48 @@ body.admin-mode .admin-only-block{display:block!important}
   </div>
 </div>
 
+<!-- مودال سبد کالای یارانه‌ای -->
+<div id="subsidyModal" class="hidden">
+  <div class="bs-overlay" onclick="closeSubsidyModal()"></div>
+  <div class="bs-content">
+    <div class="bs-handle"></div>
+    <div class="bs-head">
+      <button class="bs-close" onclick="closeSubsidyModal()">✕</button>
+      <div class="bs-title">🎁 سبد کالای حمایتی یارانه‌ای<small>سازمان هدفمندسازی یارانه‌ها — کالابرگ الکترونیکی</small></div>
+      <div style="width:28px"></div>
+    </div>
+    <div id="subsidyVerifyBox">
+      <p style="font-size:11px;color:#666;line-height:1.8;margin-bottom:6px">برای مشاهده سبد کالا، کد ملی سرپرست خانوار و کد کالابرگ (۸ تا ۱۲ رقم) را وارد کنید. قیمت اقلام دولتی و ثابت است و در فاکتور جداگانه ثبت می‌شود.</p>
+      <input class="inp" id="subNat" maxlength="10" placeholder="کد ملی ۱۰ رقمی سرپرست خانوار">
+      <input class="inp" id="subCode" maxlength="12" placeholder="کد کالابرگ / کد رهگیری (۸ تا ۱۲ رقم)">
+      <p style="font-size:10px;color:#888;margin-bottom:6px">کد ملی نمونه برای تست: 0012345679 — کد کالابرگ نمونه: 12345678</p>
+      <button class="btn-p" onclick="verifySubsidy()">🔎 استعلام مشمولیت کالابرگ</button>
+      <p id="subMsg" style="color:#dc2626;font-size:12px;margin-top:6px"></p>
+    </div>
+    <div id="subsidyListBox" class="hidden">
+      <div id="subEligibility" style="font-size:11px;color:#166534;background:#dcfce7;border-radius:8px;padding:6px;margin-bottom:6px"></div>
+      <div id="subsidyList"></div>
+      <div id="subsidyTotal" style="font-size:12px;font-weight:bold;color:var(--p);margin:8px 0"></div>
+      <button class="btn-p" onclick="addSubsidyToInvoice()">➕ افزودن سبد کالا به فاکتور</button>
+    </div>
+  </div>
+</div>
+
+<!-- مودال فاکتور -->
+<div id="invoiceModal" class="hidden">
+  <div class="bs-overlay" onclick="closeInvoice()"></div>
+  <div class="bs-content">
+    <div class="bs-handle"></div>
+    <div class="bs-head">
+      <button class="bs-close" onclick="closeInvoice()">✕</button>
+      <div class="bs-title">🧾 فاکتور فروش<small>هوشمند بازار</small></div>
+      <div style="width:28px"></div>
+    </div>
+    <div id="invoiceBody" style="font-size:11px;line-height:1.9"></div>
+    <button class="btn-p" style="margin-top:8px" onclick="window.print()">🖨️ چاپ / ذخیره فاکتور</button>
+  </div>
+</div>
+
 <!-- حمل و رانندگان -->
 <div id="page-logistics" class="hidden page-pad">
   <h3 style="color:var(--p);margin-bottom:8px">🚚 بخش حمل کالا و رانندگان</h3>
@@ -363,6 +432,7 @@ body.admin-mode .admin-only-block{display:block!important}
         <div class="menu-row" onclick="alert('لیست علاقه‌مندی‌ها')"><span><span class="ic">❤️</span> لیست‌های من</span><span>‹</span></div>
         <div class="menu-row" onclick="alert('دیدگاه‌ها و پرسش‌ها')"><span><span class="ic">💬</span> دیدگاه‌ها و پرسش‌ها</span><span>‹</span></div>
         <div class="menu-row" onclick="switchProfTab('addr')"><span><span class="ic">📌</span> آدرس‌ها و املاک اسکان</span><span>‹</span></div>
+        <div class="menu-row" onclick="openLastInvoice()"><span><span class="ic">🧾</span> مشاهده آخرین فاکتور</span><span>‹</span></div>
         <div class="menu-row" onclick="switchProfTab('fin')"><span><span class="ic">🎁</span> کارت هدیه و کیف پول</span><span>‹</span></div>
         <div class="menu-row" onclick="showPage('logistics')"><span><span class="ic">🚚</span> حمل کالا و رانندگان</span><span>‹</span></div>
         <div class="menu-row" onclick="alert('تنظیمات اکانت')"><span><span class="ic">⚙️</span> تنظیمات اکانت</span><span>‹</span></div>
@@ -416,13 +486,48 @@ body.admin-mode .admin-only-block{display:block!important}
   </div>
 </div>
 
-<!-- ورود مدیر -->
+<!-- ورود امن مدیر -->
 <div id="page-login" class="hidden page-pad">
   <div class="card-box">
-    <h3>🔐 ورود مدیر فروشگاه</h3>
-    <input class="inp" id="adminPass" type="password" placeholder="رمز عبور مدیر">
-    <button class="btn-p" onclick="loginAdmin()">ورود به پنل</button>
-    <p id="loginMsg" style="color:#dc2626;font-size:12px;margin-top:6px"></p>
+    <h3>🔐 ورود امن مدیر فروشگاه</h3>
+    <div id="loginSetupBox" class="hidden">
+      <div class="lock-banner" style="background:#fffbeb;border-color:#fde68a;color:#92400e">
+        ⚠️ <b>راه‌اندازی اولیه:</b> این بخش فقط بار اول فعال است. کد راه‌اندازی، رمز قوی و PIN ۶ رقمی را وارد کنید.
+      </div>
+      <input class="inp" id="setupKey" placeholder="کد راه‌اندازی اولیه (SETUP KEY)">
+      <input class="inp" id="setupPass" type="password" placeholder="رمز عبور قوی (≥۱۰ کاراکتر، بزرگ/کوچک/عدد/نماد)">
+      <input class="inp" id="setupPass2" type="password" placeholder="تکرار رمز عبور">
+      <input class="inp" id="setupPin" type="tel" maxlength="6" placeholder="PIN امنیتی ۶ رقمی">
+      <input class="inp" id="setupPin2" type="tel" maxlength="6" placeholder="تکرار PIN">
+      <button class="btn-p" onclick="setupAdminCredentials()">🛡️ ایجاد رمز و فعال‌سازی</button>
+      <p id="setupMsg" style="color:#dc2626;font-size:12px;margin-top:6px"></p>
+    </div>
+    <div id="loginBox" class="hidden">
+      <input class="inp" id="adminPass" type="password" placeholder="رمز عبور مدیر">
+      <input class="inp" id="adminPin" type="tel" maxlength="6" placeholder="PIN امنیتی ۶ رقمی">
+      <button class="btn-p" onclick="loginAdmin()">🔐 ورود امن به پنل</button>
+      <div style="display:flex;justify-content:space-between;margin-top:6px">
+        <button class="btn-sec" style="padding:5px 8px;font-size:10px" onclick="showRecoveryBox()">کد بازیابی را دارم</button>
+        <span style="font-size:10px;color:#888">قفل: ۳ تلاش / ۵ دقیقه</span>
+      </div>
+      <p id="loginMsg" style="color:#dc2626;font-size:12px;margin-top:6px"></p>
+    </div>
+    <div id="recoveryBox" class="hidden">
+      <p style="font-size:11px;color:#666;margin-bottom:6px">کد بازیابی ۱۲ رقمی را وارد کنید تا رمز جدید بسازید:</p>
+      <input class="inp" id="recoveryCodeInp" placeholder="کد بازیابی">
+      <input class="inp" id="recNewPass" type="password" placeholder="رمز عبور جدید قوی">
+      <input class="inp" id="recNewPin" type="tel" maxlength="6" placeholder="PIN جدید ۶ رقمی">
+      <button class="btn-p" onclick="recoverAdmin()">بازیابی و تنظیم رمز جدید</button>
+      <button class="btn-sec" style="margin-top:6px" onclick="renderLoginPage()">بازگشت</button>
+      <p id="recMsg" style="color:#dc2626;font-size:12px;margin-top:6px"></p>
+    </div>
+    <div id="recoveryShowBox" class="hidden">
+      <div class="lock-banner" style="background:#fffbeb;border-color:#fde68a;color:#92400e">
+        ⚠️ این <b>کد بازیابی</b> فقط یک بار نمایش داده می‌شود. آن را در جای امن ذخیره کنید:
+      </div>
+      <div id="recoveryCodeText" style="font-size:20px;font-weight:bold;letter-spacing:3px;text-align:center;background:#f3e8ff;border-radius:10px;padding:10px;color:#6b21a8;user-select:all"></div>
+      <button class="btn-p" style="margin-top:8px" onclick="finishSetupAndEnter()">✅ ذخیره کردم؛ ورود به پنل</button>
+    </div>
   </div>
 </div>
 
@@ -440,6 +545,13 @@ body.admin-mode .admin-only-block{display:block!important}
   <div style="display:flex;gap:6px;margin-bottom:10px">
     <button class="btn-p" onclick="showPage('accounting')">📊 حسابداری هوش مصنوعی</button>
     <button class="btn-sec" onclick="showPage('marketing')">🧠 همکار بازاریابی AI</button>
+  </div>
+  <div class="card-box">
+    <h3>🔐 امنیت حساب مدیر</h3>
+    <button class="btn-p" onclick="changeAdminCredsUI()" style="margin-bottom:6px">🔑 تغییر رمز عبور و PIN مدیر</button>
+    <button class="btn-sec" style="width:100%;margin-bottom:6px" onclick="HoshmandSecurity && HoshmandSecurity.openDashboard()">🛡️ باز کردن مرکز امنیت هوشمند AI</button>
+    <button class="btn-sec" style="width:100%" onclick="unlockEmergency()">🛡️ باز کردن قفل اضطراری امنیتی</button>
+    <p style="font-size:10px;color:#888;margin-top:6px;line-height:1.7">نشست مدیر با اثر انگشت دستگاه قفل است، پس از ۱۵ دقیقه عدم فعالیت خودکار خارج می‌شود و بعد از ۳ تلاش ناموفق، ورود ۵ دقیقه قفل می‌شود.</p>
   </div>
   <div class="card-box">
     <h3>➕ افزودن محصول جدید</h3>
@@ -461,7 +573,7 @@ body.admin-mode .admin-only-block{display:block!important}
   </div>
 </div>
 
-<!-- حسابداری هوش مصنوعی (فقط مدیر) -->
+<!-- حسابداری هوش مصنوعی -->
 <div id="page-accounting" class="hidden page-pad">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
     <h3 style="color:var(--p)">📊 حسابداری هوش مصنوعی (ویژه مدیر)</h3>
@@ -474,7 +586,7 @@ body.admin-mode .admin-only-block{display:block!important}
   <div class="card-box">
     <h3>⚡ اقدامات سریع</h3>
     <div style="display:flex;gap:6px;flex-wrap:wrap">
-      <button class="btn-p" style="width:auto;padding:7px 10px" onclick="importOrdersToAccounting()">📥 ثبت خودکار فروش‌های امروز</button>
+      <button class="btn-p" style="width:auto;padding:7px 10px" onclick="importOrdersToAccounting()">📥 ثبت خودکار فروش‌ها</button>
       <button class="btn-sec" onclick="seedOpeningCapital()">💰 ثبت سرمایه اولیه</button>
       <button class="btn-sec" onclick="exportAccountingCSV()">📤 خروجی CSV</button>
       <button class="btn-sec" onclick="showPage('marketing')">🧠 مشاور بازاریابی</button>
@@ -529,7 +641,7 @@ body.admin-mode .admin-only-block{display:block!important}
   </div>
 </div>
 
-<!-- همکار بازاریابی و اقتصاد AI -->
+<!-- همکار بازاریابی -->
 <div id="page-marketing" class="hidden page-pad">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
     <h3 style="color:var(--p)">🧠 همکار بازاریابی و اقتصاد AI (مدیر)</h3>
@@ -581,33 +693,268 @@ body.admin-mode .admin-only-block{display:block!important}
 </nav>
 
 <script>
-const ADMIN_PASS="Hoshmand@2025";
-let isAdmin=sessionStorage.getItem('sb_admin')==='true';
-let attempts=0,lockUntil=0,logoTaps=0;
+/* پایه */
+window.ADMIN_PASS=null;
+const SETUP_KEY='HSB-2026-SETUP';
+let isAdmin=false,logoTaps=0,lastActivity=Date.now();
 function sanitize(s){return String(s==null?'':s).replace(/[<>"'`]/g,'').slice(0,180)}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
 function fmt(n){return Number(n||0).toLocaleString('fa-IR')+' تومان'}
 
+/* SHA-256 */
+function sha256(ascii){
+ function rr(v,a){return (v>>>a)|(v<<(32-a))}
+ var mp=Math.pow,mw=mp(2,32),lp='length',i,j,result='',words=[],abl=ascii[lp]*8;
+ var hash=sha256.h=sha256.h||[],k=sha256.k=sha256.k||[];
+ var pc=k[lp],comp={};
+ for(var cand=2;pc<64;cand++){
+  if(!comp[cand]){
+   for(i=0;i<313;i+=cand)comp[i]=cand;
+   hash[pc]=(mp(cand,.5)*mw)|0;
+   k[pc++]=(mp(cand,1/3)*mw)|0;
+  }
+ }
+ ascii+='\x80';
+ while(ascii[lp]%64-56)ascii+='\x00';
+ for(i=0;i<ascii[lp];i++){j=ascii.charCodeAt(i);if(j>>8)return;words[i>>2]|=j<<((3-i)%4)*8;}
+ words[words[lp]]=((abl/mw)|0);
+ words[words[lp]]=(abl);
+ for(j=0;j<words[lp];){
+  var w=words.slice(j,j+=16),oh=hash;
+  hash=hash.slice(0,8);
+  for(i=0;i<64;i++){
+   var w15=w[i-15],w2=w[i-2],a=hash[0],e=hash[4];
+   var t1=hash[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&hash[3])^((~e)&hash[5]))+k[i]+(w[i]=(i<16)?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10))|0);
+   var t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+   hash=[(t1+t2)|0].concat(hash);
+   hash[4]=(hash[4]+t1)|0;
+  }
+  for(i=0;i<8;i++)hash[i]=(hash[i]+oh[i])|0;
+ }
+ for(i=0;i<8;i++){
+  for(j=3;j+1;j--){
+   var b=(hash[i]>>(j*8))&255;
+   result+=((b<16)?0:'')+b.toString(16);
+  }
+ }
+ return result;
+}
+function utf8Bytes(str){
+ if(typeof TextEncoder!=='undefined'){const bytes=new TextEncoder().encode(str);let s='';for(let i=0;i<bytes.length;i++)s+=String.fromCharCode(bytes[i]);return s;}
+ return unescape(encodeURIComponent(str));
+}
+
+/* اعتبارنامه مدیر */
+function adminCreds(){try{return JSON.parse(localStorage.getItem('sb_admin_cred')||'null')}catch(e){return null}}
+function saveAdminCreds(c){localStorage.setItem('sb_admin_cred',JSON.stringify(c))}
+function hashSecret(secret,salt){return sha256(utf8Bytes(String(secret)+'|'+salt))}
+function randomHex(len){const n=Math.ceil(len/2),arr=new Uint8Array(n);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(arr);else for(let i=0;i<n;i++)arr[i]=Math.floor(Math.random()*256);let s='';for(let i=0;i<n;i++)s+=(arr[i]<16?'0':'')+arr[i].toString(16);return s.slice(0,len).toUpperCase()}
+function passPolicyError(pw){
+ pw=String(pw||'');
+ if(pw.length<10)return 'رمز باید حداقل ۱۰ کاراکتر باشد.';
+ if(!/[a-z]/.test(pw))return 'رمز باید حداقل یک حرف کوچک انگلیسی داشته باشد.';
+ if(!/[A-Z]/.test(pw))return 'رمز باید حداقل یک حرف بزرگ انگلیسی داشته باشد.';
+ if(!/\d/.test(pw))return 'رمز باید حداقل یک عدد داشته باشد.';
+ if(!/[^A-Za-z0-9]/.test(pw))return 'رمز باید حداقل یک نماد مثل # یا @ داشته باشد.';
+ if(/^(123456|password|admin|qwerty)/i.test(pw))return 'این رمز حدس‌زدنی است؛ رمز قوی‌تری انتخاب کنید.';
+ return '';
+}
+function normalizePin(v){return String(v||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g,'').slice(0,6)}
+function adminFp(){const raw=[navigator.userAgent||'',navigator.language||'',(screen.width||0)+'x'+(screen.height||0),Intl.DateTimeFormat().resolvedOptions().timeZone||''].join('|');return btoa(unescape(encodeURIComponent(raw))).slice(0,64)}
+function lockInfo(){try{return JSON.parse(localStorage.getItem('sb_admin_lock')||'{"attempts":0,"until":0}')}catch(e){return{attempts:0,until:0}}}
+function saveLockInfo(o){localStorage.setItem('sb_admin_lock',JSON.stringify(o))}
+
+function renderLoginPage(){
+ const cred=adminCreds();
+ const setup=document.getElementById('loginSetupBox'),login=document.getElementById('loginBox'),rec=document.getElementById('recoveryBox'),rs=document.getElementById('recoveryShowBox');
+ if(!setup)return;
+ setup.classList.toggle('hidden',!!cred);
+ login.classList.toggle('hidden',!cred);
+ rec.classList.add('hidden');rs.classList.add('hidden');
+ const li=lockInfo(),msg=document.getElementById('loginMsg');
+ if(li.until>Date.now()){
+  const left=Math.ceil((li.until-Date.now())/1000);
+  if(msg)msg.innerText='حساب موقتاً قفل است. '+left+' ثانیه دیگر تلاش کنید.';
+  setTimeout(renderLoginPage,1000);
+ }
+}
+function setupAdminCredentials(){
+ const key=(document.getElementById('setupKey').value||'').trim().toUpperCase();
+ const p1=document.getElementById('setupPass').value,p2=document.getElementById('setupPass2').value;
+ const pin1=normalizePin(document.getElementById('setupPin').value),pin2=normalizePin(document.getElementById('setupPin2').value);
+ const msg=document.getElementById('setupMsg');
+ if(key!==SETUP_KEY){msg.innerText='کد راه‌اندازی اولیه نادرست است.';return}
+ const err=passPolicyError(p1);if(err){msg.innerText=err;return}
+ if(p1!==p2){msg.innerText='تکرار رمز عبور مطابقت ندارد.';return}
+ if(!/^\d{6}$/.test(pin1)){msg.innerText='PIN باید دقیقاً ۶ رقم باشد.';return}
+ if(pin1!==pin2){msg.innerText='تکرار PIN مطابقت ندارد.';return}
+ const salt=randomHex(32),recovery=randomHex(12);
+ saveAdminCreds({salt:salt,passHash:hashSecret(p1,salt),pinHash:hashSecret(pin1,salt+':pin'),recHash:hashSecret(recovery,salt+':rec'),createdAt:Date.now()});
+ saveLockInfo({attempts:0,until:0});
+ msg.innerText='';
+ document.getElementById('recoveryCodeText').innerText=recovery;
+ document.getElementById('loginSetupBox').classList.add('hidden');
+ document.getElementById('recoveryShowBox').classList.remove('hidden');
+}
+function finishSetupAndEnter(){
+ isAdmin=true;sessionStorage.setItem('sb_admin','true');sessionStorage.setItem('sb_admin_fp',adminFp());
+ lastActivity=Date.now();document.body.classList.add('admin-mode');updateCopilotTip('admin');showPage('admin');
+}
+function showRecoveryBox(){document.getElementById('loginBox').classList.add('hidden');document.getElementById('recoveryBox').classList.remove('hidden')}
+function recoverAdmin(){
+ const cred=adminCreds();
+ const code=document.getElementById('recoveryCodeInp').value.trim().toUpperCase();
+ const np=document.getElementById('recNewPass').value;
+ const npin=normalizePin(document.getElementById('recNewPin').value);
+ const msg=document.getElementById('recMsg');
+ if(!cred){msg.innerText='اعتبارنامه‌ای ثبت نشده است.';return}
+ if(hashSecret(code,cred.salt+':rec')!==cred.recHash){msg.innerText='کد بازیابی نادرست است.';return}
+ const err=passPolicyError(np);if(err){msg.innerText=err;return}
+ if(!/^\d{6}$/.test(npin)){msg.innerText='PIN باید ۶ رقم باشد.';return}
+ cred.passHash=hashSecret(np,cred.salt);
+ cred.pinHash=hashSecret(npin,cred.salt+':pin');
+ saveAdminCreds(cred);saveLockInfo({attempts:0,until:0});
+ msg.innerText='';
+ alert('رمز و PIN با موفقیت بازنشانی شد. اکنون وارد شوید.');
+ renderLoginPage();
+}
+function loginAdmin(){
+ const cred=adminCreds();if(!cred){renderLoginPage();return}
+ const li=lockInfo(),now=Date.now(),msg=document.getElementById('loginMsg');
+ if(now<li.until){const left=Math.ceil((li.until-now)/1000);msg.innerText='قفل موقت! '+left+' ثانیه دیگر تلاش کنید.';return}
+ const p=document.getElementById('adminPass').value;
+ const pin=normalizePin(document.getElementById('adminPin').value);
+ const passOk=hashSecret(p,cred.salt)===cred.passHash;
+ const pinOk=hashSecret(pin,cred.salt+':pin')===cred.pinHash;
+ if(passOk&&pinOk){
+  li.attempts=0;li.until=0;saveLockInfo(li);
+  isAdmin=true;sessionStorage.setItem('sb_admin','true');sessionStorage.setItem('sb_admin_fp',adminFp());
+  lastActivity=Date.now();
+  document.getElementById('adminPass').value='';document.getElementById('adminPin').value='';msg.innerText='';
+  document.body.classList.add('admin-mode');updateCopilotTip('admin');showPage('admin');
+ }else{
+  li.attempts++;
+  if(li.attempts>=3){li.until=now+5*60*1000;li.attempts=0;saveLockInfo(li);msg.innerText='۳ تلاش ناموفق! ورود ۵ دقیقه قفل شد.'}
+  else{saveLockInfo(li);msg.innerText='رمز یا PIN نادرست است. تلاش باقی‌مانده: '+(3-li.attempts)}
+ }
+}
+function changeAdminCredsUI(){
+ if(!requireAdmin('تغییر رمز'))return;
+ const cred=adminCreds();
+ const curPass=prompt('رمز عبور فعلی را وارد کنید:');if(curPass===null)return;
+ if(hashSecret(curPass,cred.salt)!==cred.passHash){alert('رمز فعلی نادرست است.');return}
+ const np=prompt('رمز عبور جدید (حداقل ۱۰ کاراکتر، بزرگ/کوچک/عدد/نماد):');if(np===null)return;
+ const err=passPolicyError(np);if(err){alert(err);return}
+ const npin=prompt('PIN جدید ۶ رقمی:');if(npin===null)return;
+ const pinN=normalizePin(npin);if(!/^\d{6}$/.test(pinN)){alert('PIN باید ۶ رقم باشد.');return}
+ cred.passHash=hashSecret(np,cred.salt);cred.pinHash=hashSecret(pinN,cred.salt+':pin');
+ saveAdminCreds(cred);alert('رمز عبور و PIN با موفقیت تغییر کرد ✅');
+}
+function unlockEmergency(){if(window.HoshmandSecurity&&typeof HoshmandSecurity.unlock==='function')HoshmandSecurity.unlock();else alert('ماژول امنیتی بارگذاری نشده یا قفل اضطراری فعال نیست.')}
+
+/* نشست */
+function checkAdminSession(){
+ if(!isAdmin)return true;
+ const fp=sessionStorage.getItem('sb_admin_fp');
+ if(!fp||fp!==adminFp()){doSessionExpire('تغییر محیط دستگاه');return false}
+ if(Date.now()-lastActivity>15*60*1000){doSessionExpire('عدم فعالیت');return false}
+ return true;
+}
+let __expiring=false;
+function doSessionExpire(reason){
+ if(__expiring)return;__expiring=true;
+ isAdmin=false;sessionStorage.removeItem('sb_admin');sessionStorage.removeItem('sb_admin_fp');
+ document.body.classList.remove('admin-mode');updateCopilotTip('home');
+ alert('نشست مدیریت باطل شد ('+reason+'). لطفاً دوباره وارد شوید.');
+ __expiring=false;if(typeof showPage==='function')showPage('home');
+}
+function logoutAdmin(silent){
+ isAdmin=false;sessionStorage.removeItem('sb_admin');sessionStorage.removeItem('sb_admin_fp');
+ document.body.classList.remove('admin-mode');updateCopilotTip('home');
+ if(!silent)showPage('profile');
+}
+function initAdminSession(){
+ if(sessionStorage.getItem('sb_admin')==='true'){
+  const fp=sessionStorage.getItem('sb_admin_fp');
+  if(fp&&fp===adminFp()){isAdmin=true;lastActivity=Date.now()}
+  else{sessionStorage.removeItem('sb_admin');sessionStorage.removeItem('sb_admin_fp');isAdmin=false}
+ }
+}
+['click','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{if(isAdmin)lastActivity=Date.now()},true));
+setInterval(()=>{if(isAdmin)checkAdminSession()},20000);
+
+/* قفل پروفایل */
 function isProfileComplete(){return localStorage.getItem('sb_sabt_verified')==='true'&&localStorage.getItem('sb_sakan_verified')==='true'}
 function requireProfileComplete(action){
-  if(isProfileComplete())return true;
-  const sabt=localStorage.getItem('sb_sabt_verified')==='true';
-  alert(`🔒 برای «${action}» ابتدا باید اطلاعات حساب کاربری را کامل و تایید کنید.\n\n`+(sabt?'✅ تایید ثبت احوال انجام شده':'❌ تایید ثبت احوال انجام نشده')+'\n'+(!sabt?'':(localStorage.getItem('sb_sakan_verified')==='true'?'✅ تایید سامانه املاک و اسکان انجام شده':'❌ تایید سامانه املاک و اسکان انجام نشده')));
-  showPage('profile');switchProfTab(sabt?'addr':'info');return false;
+ if(isProfileComplete())return true;
+ const sabt=localStorage.getItem('sb_sabt_verified')==='true';
+ alert('🔒 برای «'+action+'» ابتدا باید اطلاعات حساب کاربری را کامل و تایید کنید.\n\n'+(sabt?'✅ تایید ثبت احوال انجام شده':'❌ تایید ثبت احوال انجام نشده')+'\n'+(!sabt?'':(localStorage.getItem('sb_sakan_verified')==='true'?'✅ تایید سامانه املاک و اسکان انجام شده':'❌ تایید سامانه املاک و اسکان انجام نشده')));
+ showPage('profile');switchProfTab(sabt?'addr':'info');return false;
 }
 function requireAdmin(action){
-  if(isAdmin)return true;
-  alert('🔒 «'+(action||'این بخش')+'» فقط در کنترل مدیر فروشگاه است. لطفاً وارد شوید.');
-  showPage('login');return false;
+ if(isAdmin)return true;
+ alert('🔒 «'+(action||'این بخش')+'» فقط در کنترل مدیر فروشگاه است. لطفاً وارد شوید.');
+ showPage('login');return false;
 }
 function updateCartLockUI(){
-  const complete=isProfileComplete(),icon=document.getElementById('cartNavIcon');
-  if(icon)icon.innerText=complete?'🛒':'🔒';
-  const banner=document.getElementById('cartLockBanner');if(banner)banner.classList.toggle('hidden',complete);
-  const btn=document.getElementById('checkoutSubmitBtn');if(btn){btn.classList.toggle('locked',!complete);btn.innerText=complete?'💳 پرداخت و ثبت سفارش':'🔒 ابتدا اطلاعات حساب را تایید کنید'}
+ const complete=isProfileComplete(),icon=document.getElementById('cartNavIcon');
+ if(icon)icon.innerText=complete?'🛒':'🔒';
+ const banner=document.getElementById('cartLockBanner');if(banner)banner.classList.toggle('hidden',complete);
+ const btn=document.getElementById('checkoutSubmitBtn');if(btn){btn.classList.toggle('locked',!complete);btn.innerText=complete?'💳 پرداخت و ثبت سفارش':'🔒 ابتدا اطلاعات حساب را تایید کنید'}
 }
 function tryOpenCart(){if(!requireProfileComplete('ورود به سبد خرید و خرید'))return;showPage('cart')}
 
+/* مناطق حمل و رانندگان */
+const DELIVERY_REGIONS=[
+ {id:'tehran',name:'تهران (شهر)',fee:45000},
+ {id:'karaj',name:'کرج',fee:55000},
+ {id:'qom',name:'قم',fee:55000},
+ {id:'mashhad',name:'مشهد',fee:75000},
+ {id:'isfahan',name:'اصفهان',fee:65000},
+ {id:'shiraz',name:'شیراز',fee:80000},
+ {id:'tabriz',name:'تبریز',fee:70000},
+ {id:'ahvaz',name:'اهواز',fee:85000},
+ {id:'rasht',name:'رشت',fee:60000},
+ {id:'sari',name:'ساری',fee:65000},
+ {id:'yazd',name:'یزد',fee:65000},
+ {id:'kerman',name:'کرمان',fee:80000},
+ {id:'bandar',name:'بندرعباس',fee:95000},
+ {id:'urmia',name:'ارومیه',fee:85000},
+ {id:'zahedan',name:'زاهدان',fee:100000},
+ {id:'v-tehran',name:'روستاهای تهران (کن، لواسان، سولقان)',fee:65000,driverRegion:'village'},
+ {id:'v-mashhad',name:'روستاهای مشهد (طرقبه، شاندیز)',fee:90000,driverRegion:'village'},
+ {id:'v-isfahan',name:'روستاهای اصفهان',fee:85000,driverRegion:'village'},
+ {id:'v-shiraz',name:'روستاهای شیراز',fee:95000,driverRegion:'village'},
+ {id:'v-other',name:'سایر روستاها (هماهنگی تلفنی با راننده)',fee:90000,driverRegion:'village'}
+];
+const DRIVERS=[
+ {region:'tehran',name:'علی رضایی',plate:'۱۲ ب ۳۴۵ ایران ۱۱',phone:'۰۹۱۲۱۱۱۱۱۱۱'},
+ {region:'karaj',name:'محمد کریمی',plate:'۳۴ ج ۶۷۸ ایران ۲۲',phone:'۰۹۱۲۲۲۲۲۲۲۲'},
+ {region:'mashhad',name:'حسن موسوی',plate:'۵۶ د ۹۰۱ ایران ۱۲',phone:'۰۹۱۵۳۳۳۳۳۳۳'},
+ {region:'isfahan',name:'رضا احمدی',plate:'۷۸ س ۲۳۴ ایران ۴۴',phone:'۰۹۱۳۴۴۴۴۴۴۴'},
+ {region:'shiraz',name:'امیر حسینی',plate:'۹۰ ن ۵۶۷ ایران ۶۶',phone:'۰۹۱۷۵۵۵۵۵۵۵'},
+ {region:'tabriz',name:'سعید قاسمی',plate:'۱۱ ط ۸۹۰ ایران ۳۳',phone:'۰۹۱۴۶۶۶۶۶۶۶'},
+ {region:'ahvaz',name:'کاظم نوری',plate:'۲۲ م ۳۴۵ ایران ۷۷',phone:'۰۹۱۶۷۷۷۷۷۷۷'},
+ {region:'qom',name:'مهدی صادقی',plate:'۳۳ و ۶۷۸ ایران ۵۵',phone:'۰۹۱۲۸۸۸۸۸۸۸'},
+ {region:'village',name:'پیک روستاها (هماهنگ‌شونده)',plate:'۴۴ ه ۹۰۱ ایران ۸۸',phone:'۰۹۱۲۹۹۹۹۹۹۹'},
+ {region:'default',name:'پیک منطقه',plate:'۵۵ ی ۲۳۴ ایران ۹۹',phone:'۰۹۱۲۰۰۰۰۰۰۰'}
+];
+
+/* اقلام سبد کالای یارانه‌ای */
+const SUBSIDY_ITEMS=[
+ {id:'s1',name:'برنج ۵ کیلوگرم (سهمیه یارانه‌ای)',unit:'کیسه',govPrice:285000,quota:1,icon:'🍚'},
+ {id:'s2',name:'روغن خوراکی ۸۱۰ گرم',unit:'بطری',govPrice:95000,quota:2,icon:'🛢️'},
+ {id:'s3',name:'شکر ۱ کیلوگرم',unit:'بسته',govPrice:35000,quota:2,icon:'🍬'},
+ {id:'s4',name:'شیر کم‌چرب ۱ لیتر',unit:'پاکت',govPrice:24000,quota:3,icon:'🥛'},
+ {id:'s5',name:'پنیر ۴۰۰ گرم',unit:'بسته',govPrice:80000,quota:1,icon:'🧀'},
+ {id:'s6',name:'ماکارونی ۷۰۰ گرم',unit:'بسته',govPrice:25000,quota:2,icon:'🍝'},
+ {id:'s7',name:'تخم مرغ ۲۰ عددی',unit:'شانه',govPrice:150000,quota:1,icon:'🥚'},
+ {id:'s8',name:'مرغ منجمد ۱ کیلوگرم',unit:'بسته',govPrice:180000,quota:1,icon:'🍗'},
+ {id:'s9',name:'گوشت قرمز منجمد ۱ کیلوگرم',unit:'بسته',govPrice:650000,quota:1,icon:'🥩'},
+ {id:'s10',name:'حبوبات (عدس/لوبیا) ۱ کیلوگرم',unit:'بسته',govPrice:75000,quota:2,icon:'🫘'}
+];
+
+/* محصولات */
 const defaultProducts=[
 {id:1,name:'برنج ایرانی درجه یک ۵ کیلو',cat:'غذایی',price:850000,old:950000,icon:'🍚'},
 {id:2,name:'روغن زیتون فرابکر ۱ لیتر',cat:'غذایی',price:320000,old:380000,icon:'🫒'},
@@ -663,497 +1010,666 @@ let shipments=JSON.parse(localStorage.getItem('sb_shipments'))||[];
 let accounting=JSON.parse(localStorage.getItem('sb_accounting'))||[];
 let dailyRates=JSON.parse(localStorage.getItem('sb_rates'))||{dinar:0,usd:0,gold:0,date:'',history:[]};
 if(!dailyRates.history)dailyRates.history=[];
-let currentCat='همه',discountPct=0,tempNewImg='',selectedDelivery=null;
+let subsidyCart=JSON.parse(localStorage.getItem('sb_subsidy_cart'))||[];
+let subsidyVerified=localStorage.getItem('sb_subsidy_verified')==='true';
+let subsidyMeta={};
+try{subsidyMeta=JSON.parse(localStorage.getItem('sb_subsidy_meta')||'{}')}catch(e){subsidyMeta={}}
+let selectedShipping=null,selectedDelivery=null,currentCat='همه',discountPct=0,tempNewImg='';
+let subsidySelection={};
 
 function save(){
-  try{
-    localStorage.setItem('sb_products',JSON.stringify(products));
-    localStorage.setItem('sb_cart',JSON.stringify(cart));
-    localStorage.setItem('sb_orders',JSON.stringify(orders));
-    localStorage.setItem('sb_shipments',JSON.stringify(shipments));
-    localStorage.setItem('sb_accounting',JSON.stringify(accounting));
-    localStorage.setItem('sb_rates',JSON.stringify(dailyRates));
-  }catch(e){alert('حافظه مرورگر پر شده است!')}
+ try{
+  localStorage.setItem('sb_products',JSON.stringify(products));
+  localStorage.setItem('sb_cart',JSON.stringify(cart));
+  localStorage.setItem('sb_orders',JSON.stringify(orders));
+  localStorage.setItem('sb_shipments',JSON.stringify(shipments));
+  localStorage.setItem('sb_accounting',JSON.stringify(accounting));
+  localStorage.setItem('sb_rates',JSON.stringify(dailyRates));
+  localStorage.setItem('sb_subsidy_cart',JSON.stringify(subsidyCart));
+ }catch(e){alert('حافظه مرورگر پر شده است!')}
 }
 function mediaHTML(p){return p.img?`<img class="prod-img" src="${p.img}" alt="${esc(p.name)}">`:(p.icon||'📦')}
 function cartItemMedia(p){return p.img?`<img class="thumb-sm" src="${p.img}" alt="">`:`<span style="font-size:16px">${p.icon||'📦'}</span>`}
 
 function handleNewImage(event){
-  const file=event.target.files[0];if(!file)return;
-  const reader=new FileReader();
-  reader.onload=function(e){
-    const img=new Image();
-    img.onload=function(){
-      const maxSize=300;let w=img.width,h=img.height;
-      if(w>h){if(w>maxSize){h=Math.round(h*maxSize/w);w=maxSize}}else{if(h>maxSize){w=Math.round(w*maxSize/h);h=maxSize}}
-      const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
-      canvas.getContext('2d').drawImage(img,0,0,w,h);
-      tempNewImg=canvas.toDataURL('image/jpeg',.75);
-      document.getElementById('npImgPreview').innerHTML=`<img class="prod-img" src="${tempNewImg}" alt="پیش‌نمایش">`;
-    };img.src=e.target.result;
-  };reader.readAsDataURL(file);
+ const file=event.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=function(e){
+  const img=new Image();
+  img.onload=function(){
+   const maxSize=300;let w=img.width,h=img.height;
+   if(w>h){if(w>maxSize){h=Math.round(h*maxSize/w);w=maxSize}}else{if(h>maxSize){w=Math.round(w*maxSize/h);h=maxSize}}
+   const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+   canvas.getContext('2d').drawImage(img,0,0,w,h);
+   tempNewImg=canvas.toDataURL('image/jpeg',.75);
+   document.getElementById('npImgPreview').innerHTML=`<img class="prod-img" src="${tempNewImg}" alt="پیش‌نمایش">`;
+  };img.src=e.target.result;
+ };reader.readAsDataURL(file);
 }
 
+/* زمان ارسال */
 function openDeliveryModal(){if(!requireProfileComplete('انتخاب زمان ارسال'))return;document.getElementById('deliveryModal').classList.remove('hidden')}
 function closeDeliveryModal(){document.getElementById('deliveryModal').classList.add('hidden')}
 function selectDay(el){document.querySelectorAll('.bs-day').forEach(d=>d.classList.remove('selected'));el.classList.add('selected')}
 function confirmDelivery(){
-  const sel=document.querySelector('.bs-day.selected');
-  const day=sel?sel.getAttribute('data-day'):'دوشنبه ۷ دی';
-  selectedDelivery={day,slot:'ساعت ۱۰ تا ۲۳'};
-  document.getElementById('deliveryStatusText').innerText=`${day} (${selectedDelivery.slot})`;
-  closeDeliveryModal();renderCart();
+ const sel=document.querySelector('.bs-day.selected');
+ const day=sel?sel.getAttribute('data-day'):'دوشنبه ۷ دی';
+ selectedDelivery={day,slot:'ساعت ۱۰ تا ۲۳'};
+ document.getElementById('deliveryStatusText').innerText=`${day} (${selectedDelivery.slot})`;
+ if(selectedShipping&&selectedShipping.coordinated){selectedShipping.coordTime=day+' — '+selectedDelivery.slot}
+ closeDeliveryModal();renderCart();
 }
 function openMapModal(addr){
-  const q=esc(addr||'تهران، خیابان آزادی');
-  document.getElementById('mapAddrText').innerText='آدرس: '+q;
-  document.getElementById('gmapLink').href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q);
-  document.getElementById('neshanLink').href='https://neshan.org/maps/search/'+encodeURIComponent(q);
-  document.getElementById('mapIframe').src='https://maps.google.com/maps?q='+encodeURIComponent(q)+'&output=embed';
-  document.getElementById('mapModal').classList.remove('hidden');
+ const q=esc(addr||'تهران، خیابان آزادی');
+ document.getElementById('mapAddrText').innerText='آدرس: '+q;
+ document.getElementById('gmapLink').href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q);
+ document.getElementById('neshanLink').href='https://neshan.org/maps/search/'+encodeURIComponent(q);
+ document.getElementById('mapIframe').src='https://maps.google.com/maps?q='+encodeURIComponent(q)+'&output=embed';
+ document.getElementById('mapModal').classList.remove('hidden');
 }
 function closeMapModal(){document.getElementById('mapModal').classList.add('hidden')}
 
+/* ثبت احوال و املاک اسکان */
 function verifySabtAhval(){
-  const name=esc(document.getElementById('profName').value.trim());
-  const phone=document.getElementById('profPhone').value.trim();
-  const code=document.getElementById('profNational').value.trim();
-  const birth=document.getElementById('profBirth').value.trim();
-  if(!name)return alert('نام و نام خانوادگی را وارد کنید.');
-  if(phone.length<10)return alert('شماره موبایل معتبر وارد کنید.');
-  if(!/^\d{10}$/.test(code))return alert('کد ملی باید دقیقاً ۱۰ رقم باشد!');
-  if(!birth)return alert('تاریخ تولد را وارد کنید.');
-  let sum=0;for(let i=0;i<9;i++)sum+=Number(code[i])*(10-i);
-  const r=sum%11,check=Number(code[9]);
-  const valid=(r<2&&check===r)||(r>=2&&check===11-r);
-  if(!valid)return alert('کد ملی نامعتبر است! (استعلام ثبت احوال ناموفق)');
-  localStorage.setItem('sb_sabt_verified','true');
-  localStorage.setItem('sb_user_name',name);
-  localStorage.setItem('sb_user_phone',phone);
-  updateVerifyBadges();updateCartLockUI();
-  alert('✅ استعلام ثبت احوال با موفقیت انجام شد و هویت شما تایید شد.');
-  if(localStorage.getItem('sb_sakan_verified')!=='true')switchProfTab('addr');
+ const name=esc(document.getElementById('profName').value.trim());
+ const phone=document.getElementById('profPhone').value.trim();
+ const code=document.getElementById('profNational').value.trim();
+ const birth=document.getElementById('profBirth').value.trim();
+ if(!name)return alert('نام و نام خانوادگی را وارد کنید.');
+ if(phone.length<10)return alert('شماره موبایل معتبر وارد کنید.');
+ if(!/^\d{10}$/.test(code))return alert('کد ملی باید دقیقاً ۱۰ رقم باشد!');
+ if(!birth)return alert('تاریخ تولد را وارد کنید.');
+ let sum=0;for(let i=0;i<9;i++)sum+=Number(code[i])*(10-i);
+ const r=sum%11,check=Number(code[9]);
+ const valid=(r<2&&check===r)||(r>=2&&check===11-r);
+ if(!valid)return alert('کد ملی نامعتبر است! (استعلام ثبت احوال ناموفق)');
+ localStorage.setItem('sb_sabt_verified','true');
+ localStorage.setItem('sb_user_name',name);
+ localStorage.setItem('sb_user_phone',phone);
+ localStorage.setItem('sb_national',code);
+ updateVerifyBadges();updateCartLockUI();
+ alert('✅ استعلام ثبت احوال با موفقیت انجام شد و هویت شما تایید شد.');
+ if(localStorage.getItem('sb_sakan_verified')!=='true')switchProfTab('addr');
 }
 function verifySakan(){
-  const postal=document.getElementById('sakanPostal').value.trim();
-  const addr=esc(document.getElementById('sakanAddr').value.trim());
-  if(!/^\d{10}$/.test(postal))return alert('کد پستی باید ۱۰ رقم باشد!');
-  if(addr.length<8)return alert('آدرس کامل را وارد کنید.');
-  localStorage.setItem('sb_sakan_verified','true');
-  localStorage.setItem('sb_sakan_addr',addr);
-  localStorage.setItem('sb_sakan_postal',postal);
-  updateVerifyBadges();updateCartLockUI();
-  alert('🏛️ آدرس شما در سامانه املاک و اسکان تایید شد ✅\nاکنون خرید برای شما فعال شد.');
+ const postal=document.getElementById('sakanPostal').value.trim();
+ const addr=esc(document.getElementById('sakanAddr').value.trim());
+ if(!/^\d{10}$/.test(postal))return alert('کد پستی باید ۱۰ رقم باشد!');
+ if(addr.length<8)return alert('آدرس کامل را وارد کنید.');
+ localStorage.setItem('sb_sakan_verified','true');
+ localStorage.setItem('sb_sakan_addr',addr);
+ localStorage.setItem('sb_sakan_postal',postal);
+ updateVerifyBadges();updateCartLockUI();
+ alert('🏛️ آدرس شما در سامانه املاک و اسکان تایید شد ✅\nاکنون خرید برای شما فعال شد.');
 }
 function updateVerifyBadges(){
-  const s1=document.getElementById('sabtBadge'),s2=document.getElementById('sakanBadge'),banner=document.getElementById('profileCompleteBanner');
-  if(localStorage.getItem('sb_sabt_verified')==='true'&&s1){s1.className='verify-badge';s1.innerText='✅ تایید ثبت احوال: تایید شده (استعلام موفق)'}
-  if(localStorage.getItem('sb_sakan_verified')==='true'&&s2){s2.className='verify-badge';s2.innerText='✅ تایید سامانه املاک و اسکان: تایید شده'}
-  if(banner){
-    if(isProfileComplete()){banner.style.background='#dcfce7';banner.style.borderColor='#86efac';banner.style.color='#166534';banner.innerHTML='✅ اطلاعات حساب کاربری شما کامل و تایید شده است. خرید برای شما فعال است.'}
-    else{banner.style.background='#fef2f2';banner.style.borderColor='#fecaca';banner.style.color='#991b1b';banner.innerHTML='🔒 برای فعال شدن خرید، ابتدا باید <b>تایید ثبت احوال</b> و <b>تایید آدرس سامانه املاک و اسکان</b> را کامل کنید.'}
-  }
-  updateCartLockUI();
+ const s1=document.getElementById('sabtBadge'),s2=document.getElementById('sakanBadge'),banner=document.getElementById('profileCompleteBanner');
+ if(localStorage.getItem('sb_sabt_verified')==='true'&&s1){s1.className='verify-badge';s1.innerText='✅ تایید ثبت احوال: تایید شده (استعلام موفق)'}
+ if(localStorage.getItem('sb_sakan_verified')==='true'&&s2){s2.className='verify-badge';s2.innerText='✅ تایید سامانه املاک و اسکان: تایید شده'}
+ if(banner){
+  if(isProfileComplete()){banner.style.background='#dcfce7';banner.style.borderColor='#86efac';banner.style.color='#166534';banner.innerHTML='✅ اطلاعات حساب کاربری شما کامل و تایید شده است. خرید برای شما فعال است.'}
+  else{banner.style.background='#fef2f2';banner.style.borderColor='#fecaca';banner.style.color='#991b1b';banner.innerHTML='🔒 برای فعال شدن خرید، ابتدا باید <b>تایید ثبت احوال</b> و <b>تایید آدرس سامانه املاک و اسکان</b> را کامل کنید.'}
+ }
+ updateCartLockUI();
 }
 
+/* حمل و رانندگان */
 function saveDriverInfo(){
-  const drv={name:esc(document.getElementById('drvName').value.trim()),plate:esc(document.getElementById('drvPlate').value.trim()),phone:esc(document.getElementById('drvPhone').value.trim())};
-  if(!drv.name||!drv.plate)return alert('نام و پلاک راننده را وارد کنید.');
-  localStorage.setItem('sb_driver',JSON.stringify(drv));alert('مشخصات راننده ذخیره شد ✅');
+ const drv={name:esc(document.getElementById('drvName').value.trim()),plate:esc(document.getElementById('drvPlate').value.trim()),phone:esc(document.getElementById('drvPhone').value.trim())};
+ if(!drv.name||!drv.plate)return alert('نام و پلاک راننده را وارد کنید.');
+ localStorage.setItem('sb_driver',JSON.stringify(drv));alert('مشخصات راننده ذخیره شد ✅');
 }
 function renderLogistics(){
-  const list=document.getElementById('shipmentsList');
-  if(!shipments.length){list.innerHTML='<p style="color:#888;font-size:12px">هنوز سفارشی برای حمل ثبت نشده است.</p>';return}
-  list.innerHTML=shipments.map((s,idx)=>`<div class="ship-card">
-    <div><b>سفارش #${String(s.id).slice(-4)}</b> — ${esc(s.customer)} (${esc(s.phone)})</div>
-    <div style="font-size:11px;color:#555;margin:4px 0">📍 ${esc(s.address)}</div>
-    <div style="font-size:11px">⏰ زمان تحویل: ${esc(s.delivery)}</div>
-    <div style="font-size:11px">💰 مبلغ: ${fmt(s.total)}</div>
-    <span class="ship-status" style="background:#f3e8ff;color:#6b21a8">وضعیت: ${esc(s.status)}</span>
-    ${s.driver?`<div style="font-size:11px;color:#166534">🚚 راننده: ${esc(s.driver.name)} | پلاک: ${esc(s.driver.plate)}</div>`:''}
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
-      ${!s.driver?`<button class="btn-p" style="width:auto;padding:6px 10px" onclick="acceptShipment(${idx})">پذیرش حمل توسط راننده</button>`:''}
-      ${s.driver&&s.status!=='تحویل به مشتری'?`<button class="btn-sec" onclick="nextShipStatus(${idx})">مرحله بعدی وضعیت</button>`:''}
-      <button class="btn-sec" onclick="openMapModal('${esc(s.address)}')">🗺️ مسیریابی گوگل مپ / نشان</button>
-    </div></div>`).join('');
+ const list=document.getElementById('shipmentsList');
+ if(!shipments.length){list.innerHTML='<p style="color:#888;font-size:12px">هنوز سفارشی برای حمل ثبت نشده است.</p>';return}
+ list.innerHTML=shipments.map((s,idx)=>`<div class="ship-card">
+  <div><b>سفارش ${esc(s.invoiceNo||('#'+String(s.id).slice(-4)))}</b> — ${esc(s.customer)} (${esc(s.phone)})</div>
+  <div style="font-size:11px;color:#555;margin:4px 0">📍 ${esc(s.address)}</div>
+  <div style="font-size:11px">🏙️ منطقه: ${esc(s.regionName||'—')} | هزینه حمل: ${fmt(s.shippingFee||0)}</div>
+  <div style="font-size:11px">⏰ زمان تحویل: ${esc(s.delivery)}</div>
+  <div style="font-size:11px">💰 مبلغ: ${fmt(s.total)} | روش پرداخت: ${s.paymentMethod==='pos'?'کارتخوان در محل (POS)':'آنلاین'}</div>
+  <span class="ship-status" style="background:#f3e8ff;color:#6b21a8">وضعیت: ${esc(s.status)}</span>
+  ${s.driver?`<div style="font-size:11px;color:#166534">🚚 راننده: ${esc(s.driver.name)} | پلاک: ${esc(s.driver.plate)} | ☎️ ${esc(s.driver.phone)}</div>`:''}
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+   ${!s.driver?`<button class="btn-p" style="width:auto;padding:6px 10px" onclick="acceptShipment(${idx})">پذیرش حمل توسط راننده</button>`:''}
+   ${s.driver&&s.status!=='تحویل به مشتری'?`<button class="btn-sec" onclick="nextShipStatus(${idx})">مرحله بعدی وضعیت</button>`:''}
+   <button class="btn-sec" onclick="openMapModal('${esc(s.address)}')">🗺️ مسیریابی گوگل مپ / نشان</button>
+  </div></div>`).join('');
 }
 function acceptShipment(idx){
-  const drv=JSON.parse(localStorage.getItem('sb_driver'))||{name:'علی رضایی',plate:'۱۲ ب ۳۴۵ ایران ۱۱',phone:'۰۹۱۲۱۱۱۱۱۱۱'};
-  shipments[idx].driver=drv;shipments[idx].status='جمع‌آوری از فروشگاه';save();renderLogistics();
+ const drv=JSON.parse(localStorage.getItem('sb_driver'))||{name:'علی رضایی',plate:'۱۲ ب ۳۴۵ ایران ۱۱',phone:'۰۹۱۲۱۱۱۱۱۱۱'};
+ shipments[idx].driver=drv;shipments[idx].status='جمع‌آوری از فروشگاه';save();renderLogistics();
 }
 function nextShipStatus(idx){
-  const flow=['جمع‌آوری از فروشگاه','در مسیر تحویل با راننده','تحویل به مشتری'];
-  const cur=flow.indexOf(shipments[idx].status);if(cur<flow.length-1)shipments[idx].status=flow[cur+1];
-  save();renderLogistics();
+ const flow=['جمع‌آوری از فروشگاه','در مسیر تحویل با راننده','تحویل به مشتری'];
+ const cur=flow.indexOf(shipments[idx].status);if(cur<flow.length-1)shipments[idx].status=flow[cur+1];
+ save();renderLogistics();
 }
 
-/* ---------- ناوبری و همکار مدیر ---------- */
+/* هزینه حمل و راننده */
+function pickDriver(region){
+ const key=region.driverRegion||region.id;
+ const d=DRIVERS.find(x=>x.region===key)||DRIVERS.find(x=>x.region==='default')||DRIVERS[0];
+ return {name:d.name,plate:d.plate,phone:d.phone};
+}
+function shippingFee(){return selectedShipping?selectedShipping.fee:0}
+function renderShippingOptions(){
+ const sel=document.getElementById('shipRegion');if(!sel)return;
+ if(!sel.dataset.ready){
+  sel.innerHTML='<option value="">— انتخاب شهر یا روستا —</option>'+DELIVERY_REGIONS.map(r=>`<option value="${r.id}">${esc(r.name)} — هزینه ${fmt(r.fee)}</option>`).join('');
+  sel.dataset.ready='1';
+ }
+ if(selectedShipping)sel.value=selectedShipping.regionId;
+}
+function onRegionChange(){
+ const sel=document.getElementById('shipRegion');const id=sel.value;
+ if(!id){selectedShipping=null;renderCart();return}
+ const r=DELIVERY_REGIONS.find(x=>x.id===id);
+ if(!r){selectedShipping=null;renderCart();return}
+ selectedShipping={regionId:r.id,regionName:r.name,fee:r.fee,driver:pickDriver(r),coordinated:false,coordTime:''};
+ renderCart();
+}
+function renderShipInfo(){
+ const box=document.getElementById('shipInfo');if(!box)return;
+ if(!selectedShipping){box.innerHTML='لطفاً شهر یا روستای مقصد را انتخاب کنید تا هزینه حمل و راننده مشخص شود.';return}
+ const s=selectedShipping;
+ box.innerHTML=`📍 مقصد: <b>${esc(s.regionName)}</b><br>🚚 تحویل درب منزل توسط راننده: <b>بله</b><br>💰 هزینه حمل: <b>${fmt(s.fee)}</b><br>🧑‍✈️ راننده: <b>${esc(s.driver.name)}</b> | پلاک: ${esc(s.driver.plate)} | ☎️ ${esc(s.driver.phone)}<br>📞 وضعیت هماهنگی: <b style="color:${s.coordinated?'#166534':'#b45309'}">${s.coordinated?'هماهنگ شد ✅ ('+esc(s.coordTime)+')':'در انتظار هماهنگی تلفنی راننده'}</b>`;
+}
+function coordinateDriver(){
+ if(!requireProfileComplete('هماهنگی راننده'))return;
+ if(!selectedShipping){alert('ابتدا شهر یا روستای مقصد را انتخاب کنید.');return}
+ if(!selectedDelivery){alert('ابتدا زمان ارسال را از بخش «انتخاب زمان ارسال» مشخص کنید.');openDeliveryModal();return}
+ selectedShipping.coordinated=true;
+ selectedShipping.coordTime=selectedDelivery.day+' — '+selectedDelivery.slot;
+ renderCart();
+ alert(`✅ هماهنگی با راننده ${selectedShipping.driver.name} انجام شد.\nتحویل درب منزل در ${selectedDelivery.day} (${selectedDelivery.slot})\nهزینه حمل: ${fmt(selectedShipping.fee)}`);
+}
+
+/* سبد کالای یارانه‌ای */
+function subsidyTotal(){return subsidyCart.reduce((s,i)=>s+i.price*i.qty,0)}
+function openSubsidyModal(){
+ if(!requireProfileComplete('سبد کالای یارانه‌ای'))return;
+ document.getElementById('subsidyModal').classList.remove('hidden');
+ const nat=document.getElementById('subNat');
+ if(nat&&!nat.value)nat.value=localStorage.getItem('sb_national')||'';
+ renderSubsidyModal();
+}
+function closeSubsidyModal(){document.getElementById('subsidyModal').classList.add('hidden')}
+function renderSubsidyModal(){
+ const vBox=document.getElementById('subsidyVerifyBox'),lBox=document.getElementById('subsidyListBox');
+ if(subsidyVerified){
+  vBox.classList.add('hidden');lBox.classList.remove('hidden');
+  document.getElementById('subEligibility').innerHTML='✅ مشمول کالابرگ — سرپرست خانوار تاییدشده | کد ملی: '+esc(subsidyMeta.nationalCode||'—')+' | دهک هدف: ۱ تا ۳';
+  renderSubsidyList();
+ }else{vBox.classList.remove('hidden');lBox.classList.add('hidden')}
+}
+function verifySubsidy(){
+ const nat=document.getElementById('subNat').value.trim();
+ const code=document.getElementById('subCode').value.trim();
+ const msg=document.getElementById('subMsg');
+ if(!/^\d{10}$/.test(nat)){msg.innerText='کد ملی باید دقیقاً ۱۰ رقم باشد.';return}
+ let sum=0;for(let i=0;i<9;i++)sum+=Number(nat[i])*(10-i);
+ const r=sum%11,chk=Number(nat[9]);
+ const valid=(r<2&&chk===r)||(r>=2&&chk===11-r);
+ if(!valid){msg.innerText='کد ملی نامعتبر است.';return}
+ if(!/^\d{8,12}$/.test(code)){msg.innerText='کد کالابرگ باید ۸ تا ۱۲ رقم باشد.';return}
+ subsidyVerified=true;
+ subsidyMeta={nationalCode:nat,basketCode:code,verifiedAt:Date.now()};
+ localStorage.setItem('sb_subsidy_verified','true');
+ localStorage.setItem('sb_subsidy_meta',JSON.stringify(subsidyMeta));
+ msg.innerText='';
+ renderSubsidyModal();
+ alert('✅ استعلام کالابرگ موفق بود؛ سبد کالای حمایتی فعال شد.');
+}
+function renderSubsidyList(){
+ const box=document.getElementById('subsidyList');if(!box)return;
+ box.innerHTML=SUBSIDY_ITEMS.map(it=>{
+  const qty=subsidySelection[it.id]||0;
+  return `<div class="sub-item"><div class="sub-main">${it.icon} <b>${esc(it.name)}</b><br><small>قیمت دولتی: ${fmt(it.govPrice)} | سهمیه: ${it.quota.toLocaleString('fa-IR')} ${esc(it.unit)}</small></div><div class="sub-qty"><button class="qty-btn" onclick="changeSubQty('${it.id}',-1)">−</button><span>${qty.toLocaleString('fa-IR')}</span><button class="qty-btn" onclick="changeSubQty('${it.id}',1)">+</button></div></div>`;
+ }).join('');
+ updateSubsidyTotal();
+}
+function changeSubQty(id,d){
+ const it=SUBSIDY_ITEMS.find(x=>x.id===id);if(!it)return;
+ let q=(subsidySelection[id]||0)+d;if(q<0)q=0;if(q>it.quota)q=it.quota;
+ subsidySelection[id]=q;renderSubsidyList();
+}
+function subSelectionTotal(){return SUBSIDY_ITEMS.reduce((s,it)=>s+(subsidySelection[it.id]||0)*it.govPrice,0)}
+function updateSubsidyTotal(){
+ const el=document.getElementById('subsidyTotal');
+ if(el)el.innerHTML='جمع سبد کالای یارانه‌ای (قیمت دولتی): <b>'+fmt(subSelectionTotal())+'</b>';
+}
+function addSubsidyToInvoice(){
+ const selected=SUBSIDY_ITEMS.filter(it=>(subsidySelection[it.id]||0)>0);
+ if(!selected.length)return alert('حداقل یک قلم از سبد کالا را انتخاب کنید.');
+ selected.forEach(it=>{
+  const ex=subsidyCart.find(x=>x.id===it.id);
+  if(ex)ex.qty=Math.min(it.quota,ex.qty+subsidySelection[it.id]);
+  else subsidyCart.push({id:it.id,name:it.name,price:it.govPrice,qty:subsidySelection[it.id],unit:it.unit,icon:it.icon});
+ });
+ subsidySelection={};
+ save();closeSubsidyModal();showPage('cart');
+ alert('سبد کالا به فاکتور اضافه شد ✅');
+}
+function renderSubsidyCartArea(){
+ const area=document.getElementById('subsidyCartArea');if(!area)return;
+ if(!subsidyCart.length){area.innerHTML='<p style="font-size:11px;color:#888">هنوز سبد کالای یارانه‌ای به فاکتور اضافه نشده است. با ورود کد کالابرگ می‌توانید اقلام یارانه‌ای را با قیمت دولتی به فاکتور اضافه کنید.</p>';return}
+ area.innerHTML=subsidyCart.map(i=>`<div class="menu-row"><span>${i.icon||'🎁'} ${esc(i.name)} × ${i.qty.toLocaleString('fa-IR')} ${esc(i.unit||'')}</span><span>${fmt(i.price*i.qty)} <button class="btn-sec" onclick="removeSubsidyItem('${i.id}')">حذف</button></span></div>`).join('')+`<div style="font-size:12px;color:var(--p);font-weight:bold;margin-top:4px">جمع سبد کالای یارانه‌ای: ${fmt(subsidyTotal())}</div>`;
+}
+function removeSubsidyItem(id){subsidyCart=subsidyCart.filter(x=>x.id!==id);save();renderCart()}
+
+/* فاکتور */
+let invoiceOrder=null;
+function openInvoice(order){invoiceOrder=order;renderInvoice();document.getElementById('invoiceModal').classList.remove('hidden')}
+function closeInvoice(){document.getElementById('invoiceModal').classList.add('hidden')}
+function openLastInvoice(){if(!orders.length)return alert('فاکتوری ثبت نشده است.');openInvoice(orders[0])}
+function renderInvoice(){
+ const o=invoiceOrder;if(!o)return;
+ const items=o.itemsDetail||[],subs=o.subsidyItems||[];
+ const payLabel=o.paymentMethod==='pos'?'پرداخت در محل با کارتخوان راننده (POS)':'پرداخت آنلاین (شبیه‌سازی درگاه)';
+ const rows=items.map(it=>`<tr><td>${esc(it.name)}</td><td>${it.qty.toLocaleString('fa-IR')}</td><td>${fmt(it.price*it.qty)}</td></tr>`).join('');
+ const subRows=subs.length?`<tr><td colspan="3" style="background:#fef3c7;font-weight:bold">🎁 اقلام سبد کالای حمایتی (قیمت دولتی سازمان هدفمندسازی یارانه‌ها)</td></tr>`+subs.map(it=>`<tr><td>${esc(it.name)}</td><td>${it.qty.toLocaleString('fa-IR')}</td><td>${fmt(it.price*it.qty)}</td></tr>`).join(''):'';
+ document.getElementById('invoiceBody').innerHTML=`
+  <div style="text-align:center;font-weight:bold;color:var(--p);font-size:14px">فروشگاه هوشمند بازار</div>
+  <div style="text-align:center;font-size:10px;color:#666">hoshmand-bazar.github.io</div><hr>
+  <div>🧾 شماره فاکتور: <b>${esc(o.invoiceNo||'—')}</b></div>
+  <div>📅 تاریخ: ${esc(o.date)}</div>
+  <div>👤 مشتری: <b>${esc(o.customer)}</b> | ☎️ ${esc(o.phone)}</div>
+  <div>📍 آدرس: ${esc(o.address)}</div>
+  <div>🏙️ منطقه: <b>${esc(o.regionName||'—')}</b> — تحویل درب منزل توسط راننده</div>
+  <div>🚚 راننده: ${esc((o.driver&&o.driver.name)||'—')} | پلاک: ${esc((o.driver&&o.driver.plate)||'—')} | ☎️ ${esc((o.driver&&o.driver.phone)||'—')}</div>
+  <div>⏰ زمان تحویل: ${esc(o.delivery||'—')} ${o.coordinated?'(هماهنگ‌شده ✅)':''}</div>
+  <div>💳 روش پرداخت: <b>${payLabel}</b>${o.paymentMethod==='pos'?' — کد پایانه: '+esc(o.posTerminal||'POS-1001'):''}</div>
+  <table class="invoice-table"><tr><th>کالا</th><th>تعداد</th><th>مبلغ</th></tr>${rows}${subRows}</table>
+  <div>جمع کالاهای فروشگاه: ${fmt(o.subtotal||0)}</div>
+  <div style="color:var(--p)">تخفیف: ${fmt(o.discount||0)}</div>
+  <div>هزینه حمل (${esc(o.regionName||'')}): ${fmt(o.shippingFee||0)}</div>
+  ${o.subsidyTotal?`<div>سبد کالای یارانه‌ای: ${fmt(o.subsidyTotal)}</div>`:''}
+  <div style="font-weight:bold;font-size:13px;color:var(--p)">مبلغ قابل پرداخت: ${fmt(o.total)}</div>
+  <div style="font-size:10px;color:#888;margin-top:6px">این فاکتور در سامانه هوشمند بازار ثبت شده است.${o.paymentMethod==='pos'?' مبلغ در محل با کارتخوان راننده دریافت می‌شود.':''}</div>`;
+}
+
+/* همکار مدیر */
 const COPILOT_TIPS={
-  home:'صفحه اصلی: ۲ محصول تخفیف‌دار را در بنر اول بگذارید و از اصل کمیابی (تایمر) استفاده کنید.',
-  cats:'دسته‌بندی: محصولات گران را کنار میان‌رده بگذارید (لنگر قیمتی) و یک گزینه اقتصادی به‌عنوان طعمه اضافه کنید.',
-  cart:'سبد خرید: آستانه ارسال رایگان تعیین کنید تا میانگین سبد (AOV) بالا برود.',
-  profile:'حساب کاربری: با تکمیل ثبت احوال و املاک اسکان، اعتماد و نرخ تبدیل افزایش می‌یابد.',
-  logistics:'حمل کالا: تحویل ۳ ساعته و مسیریابی سریع، رضایت و خرید مجدد را بالا می‌برد.',
-  admin:'مدیر: هر روز KPIها را چک کنید و یک آزمایش A/B روی عنوان یا قیمت اجرا کنید.',
-  accounting:'حسابداری: روزانه دفتر روزنامه را ببندید؛ ۱۰٪ فروش را برای مالیات و ۵٪ برای هزینه‌های پیش‌بینی‌نشده کنار بگذارید.',
-  marketing:'بازاریابی: قبل از تخفیف، ارزش ادراکی بسازید؛ تخفیف بدون لنگر قیمتی سود را می‌خورد.',
-  ai:'دستیار فروش: با سوالات راهنما، مشتری را به سمت محصول پرفروش هدایت کنید.'
+ home:'صفحه اصلی: ۲ محصول تخفیف‌دار را در بنر اول بگذارید و از اصل کمیابی (تایمر) استفاده کنید.',
+ cats:'دسته‌بندی: محصولات گران را کنار میان‌رده بگذارید (لنگر قیمتی) و یک گزینه اقتصادی به‌عنوان طعمه اضافه کنید.',
+ cart:'سبد خرید: آستانه ارسال رایگان تعیین کنید تا میانگین سبد (AOV) بالا برود؛ هزینه حمل شهر/روستا را شفاف نمایش دهید.',
+ profile:'حساب کاربری: با تکمیل ثبت احوال و املاک اسکان، اعتماد و نرخ تبدیل افزایش می‌یابد.',
+ logistics:'حمل کالا: تحویل ۳ ساعته و مسیریابی سریع، رضایت و خرید مجدد را بالا می‌برد.',
+ admin:'مدیر: هر روز KPIها را چک کنید و یک آزمایش A/B روی عنوان یا قیمت اجرا کنید.',
+ accounting:'حسابداری: روزانه دفتر روزنامه را ببندید؛ ۱۰٪ فروش را برای مالیات و ۵٪ برای هزینه‌های پیش‌بینی‌نشده کنار بگذارید.',
+ marketing:'بازاریابی: قبل از تخفیف، ارزش ادراکی بسازید؛ تخفیف بدون لنگر قیمتی سود را می‌خورد.',
+ ai:'دستیار فروش: با سوالات راهنما، مشتری را به سمت محصول پرفروش هدایت کنید.'
 };
 function updateCopilotTip(p){
-  const el=document.getElementById('copilotMini');if(!el)return;
-  el.innerHTML='💡 <b>همکار مدیر:</b> '+(COPILOT_TIPS[p]||COPILOT_TIPS.home);
+ const el=document.getElementById('copilotMini');if(!el)return;
+ el.innerHTML='💡 <b>همکار مدیر:</b> '+(COPILOT_TIPS[p]||COPILOT_TIPS.home);
 }
+
 function showPage(p){
-  if((p==='accounting'||p==='marketing')&&!isAdmin){alert('🔒 این بخش ویژه مدیر فروشگاه است.');p='login'}
-  if(p==='cart'&&!isProfileComplete()){requireProfileComplete('ورود به سبد خرید');return}
-  if(p==='admin'&&!isAdmin)p='login';
-  document.body.classList.toggle('admin-mode',isAdmin);
-  ['home','cats','ai','cart','profile','login','admin','logistics','accounting','marketing'].forEach(x=>{
-    const el=document.getElementById('page-'+x);if(el)el.classList.add('hidden');
-  });
-  document.getElementById('page-'+p).classList.remove('hidden');
-  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
-  const nav=document.getElementById('nav-'+p);if(nav)nav.classList.add('active');
-  window.scrollTo(0,0);
-  if(p==='home')renderHome();
-  if(p==='cats')renderAllProducts();
-  if(p==='cart')renderCart();
-  if(p==='profile'){renderFreq();updateVerifyBadges()}
-  if(p==='admin')renderAdmin();
-  if(p==='logistics')renderLogistics();
-  if(p==='accounting')renderAccounting();
-  if(p==='marketing')renderMarketing();
-  updateCopilotTip(p);updateCartLockUI();
+ if(isAdmin&&!checkAdminSession())return;
+ if((p==='accounting'||p==='marketing')&&!isAdmin){alert('🔒 این بخش ویژه مدیر فروشگاه است.');p='login'}
+ if(p==='cart'&&!isProfileComplete()){requireProfileComplete('ورود به سبد خرید');return}
+ if(p==='admin'&&!isAdmin)p='login';
+ document.body.classList.toggle('admin-mode',isAdmin);
+ ['home','cats','ai','cart','profile','login','admin','logistics','accounting','marketing'].forEach(x=>{
+  const el=document.getElementById('page-'+x);if(el)el.classList.add('hidden');
+ });
+ document.getElementById('page-'+p).classList.remove('hidden');
+ document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+ const nav=document.getElementById('nav-'+p);if(nav)nav.classList.add('active');
+ window.scrollTo(0,0);
+ if(p==='login')renderLoginPage();
+ if(p==='home')renderHome();
+ if(p==='cats')renderAllProducts();
+ if(p==='cart')renderCart();
+ if(p==='profile'){renderFreq();updateVerifyBadges()}
+ if(p==='admin')renderAdmin();
+ if(p==='logistics')renderLogistics();
+ if(p==='accounting')renderAccounting();
+ if(p==='marketing')renderMarketing();
+ updateCopilotTip(p);updateCartLockUI();
 }
 function goCat(cat){currentCat=cat;showPage('cats')}
 
 function renderHome(){
-  document.getElementById('flashRow').innerHTML=products.slice(0,6).map(p=>{
-    const off=p.old>p.price?Math.round((1-p.price/p.old)*100):10;
-    return `<div class="flash-card" onclick="addToCart(${p.id})"><div class="emoji">${mediaHTML(p)}</div><h4>${esc(p.name)}</h4><div class="old-p">${fmt(p.old)}</div><div class="off-pill">${off}٪</div><div class="new-p">${fmt(p.price)}</div></div>`;
-  }).join('');
-  const best=[products[15],products[30],products[17]].filter(Boolean);
-  document.getElementById('bestSellers').innerHTML=best.map((p,i)=>`<div class="rank-card" onclick="addToCart(${p.id})"><div class="rank-num">${i+1}</div><div class="rank-img">${mediaHTML(p)}</div><div class="rank-info">${esc(p.name)}<br><small style="color:var(--p)">${fmt(p.price)}</small></div></div>`).join('');
-  const hot=[products[39],products[41],products[24]].filter(Boolean);
-  document.getElementById('hotItems').innerHTML=hot.map((p,i)=>`<div class="rank-card" onclick="addToCart(${p.id})"><div class="rank-num">${i+4}</div><div class="rank-img">${mediaHTML(p)}</div><div class="rank-info">${esc(p.name)}<br><small style="color:var(--p)">${fmt(p.price)}</small></div></div>`).join('');
+ document.getElementById('flashRow').innerHTML=products.slice(0,6).map(p=>{
+  const off=p.old>p.price?Math.round((1-p.price/p.old)*100):10;
+  return `<div class="flash-card" onclick="addToCart(${p.id})"><div class="emoji">${mediaHTML(p)}</div><h4>${esc(p.name)}</h4><div class="old-p">${fmt(p.old)}</div><div class="off-pill">${off}٪</div><div class="new-p">${fmt(p.price)}</div></div>`;
+ }).join('');
+ const best=[products[15],products[30],products[17]].filter(Boolean);
+ document.getElementById('bestSellers').innerHTML=best.map((p,i)=>`<div class="rank-card" onclick="addToCart(${p.id})"><div class="rank-num">${i+1}</div><div class="rank-img">${mediaHTML(p)}</div><div class="rank-info">${esc(p.name)}<br><small style="color:var(--p)">${fmt(p.price)}</small></div></div>`).join('');
+ const hot=[products[39],products[41],products[24]].filter(Boolean);
+ document.getElementById('hotItems').innerHTML=hot.map((p,i)=>`<div class="rank-card" onclick="addToCart(${p.id})"><div class="rank-num">${i+4}</div><div class="rank-img">${mediaHTML(p)}</div><div class="rank-info">${esc(p.name)}<br><small style="color:var(--p)">${fmt(p.price)}</small></div></div>`).join('');
 }
 function renderHomeSearch(){
-  const q=esc(document.getElementById('searchMain').value.trim());if(!q)return;
-  currentCat='همه';document.getElementById('searchMain').value='';showPage('cats');
-  document.getElementById('searchResultCount').innerText='نتایج جستجو برای: '+q;renderAllProducts(q);
+ const q=esc(document.getElementById('searchMain').value.trim());if(!q)return;
+ currentCat='همه';document.getElementById('searchMain').value='';showPage('cats');
+ document.getElementById('searchResultCount').innerText='نتایج جستجو برای: '+q;renderAllProducts(q);
 }
 function renderAllProducts(qParam=''){
-  const cats=['همه','غذایی','شوینده','بهداشتی','نوشیدنی','دیجیتال','استایل','طلا و نقره','لوازم خانگی','خودرو'];
-  document.getElementById('catChips').innerHTML=cats.map(c=>`<div class="cat-chip ${c===currentCat?'active':''}" onclick="currentCat='${c}';renderAllProducts()">${c}</div>`).join('');
-  const q=esc(qParam||'');
-  const list=products.filter(p=>(currentCat==='همه'||p.cat===currentCat)&&(p.name.includes(q)||p.cat.includes(q)));
-  document.getElementById('searchResultCount').innerText=`نمایش ${list.length.toLocaleString('fa-IR')} کالا در دسته «${currentCat}»`;
-  document.getElementById('allProductsGrid').innerHTML=list.map(p=>{
-    const off=p.old>p.price?Math.round((1-p.price/p.old)*100):0;
-    return `<div class="p-card">${off?`<span class="badge" style="position:absolute;top:6px;right:6px;background:var(--red);color:#fff;padding:2px 5px;border-radius:6px;font-size:9px">${off}٪</span>`:''}<div><div class="p-emoji">${mediaHTML(p)}</div><div class="p-title">${esc(p.name)}</div><div style="font-size:10px;color:#888">${p.cat}</div></div><div>${p.old>p.price?`<div class="old-p">${fmt(p.old)}</div>`:''}<div class="new-p">${fmt(p.price)}</div><button class="buy-btn ${isProfileComplete()?'':'locked'}" onclick="addToCart(${p.id})">${isProfileComplete()?'افزودن به سبد':'🔒 تکمیل اطلاعات برای خرید'}</button></div></div>`;
-  }).join('');
+ const cats=['همه','غذایی','شوینده','بهداشتی','نوشیدنی','دیجیتال','استایل','طلا و نقره','لوازم خانگی','خودرو'];
+ document.getElementById('catChips').innerHTML=cats.map(c=>`<div class="cat-chip ${c===currentCat?'active':''}" onclick="currentCat='${c}';renderAllProducts()">${c}</div>`).join('');
+ const q=esc(qParam||'');
+ const list=products.filter(p=>(currentCat==='همه'||p.cat===currentCat)&&(p.name.includes(q)||p.cat.includes(q)));
+ document.getElementById('searchResultCount').innerText=`نمایش ${list.length.toLocaleString('fa-IR')} کالا در دسته «${currentCat}»`;
+ document.getElementById('allProductsGrid').innerHTML=list.map(p=>{
+  const off=p.old>p.price?Math.round((1-p.price/p.old)*100):0;
+  return `<div class="p-card">${off?`<span class="badge" style="position:absolute;top:6px;right:6px;background:var(--red);color:#fff;padding:2px 5px;border-radius:6px;font-size:9px">${off}٪</span>`:''}<div><div class="p-emoji">${mediaHTML(p)}</div><div class="p-title">${esc(p.name)}</div><div style="font-size:10px;color:#888">${p.cat}</div></div><div>${p.old>p.price?`<div class="old-p">${fmt(p.old)}</div>`:''}<div class="new-p">${fmt(p.price)}</div><button class="buy-btn ${isProfileComplete()?'':'locked'}" onclick="addToCart(${p.id})">${isProfileComplete()?'افزودن به سبد':'🔒 تکمیل اطلاعات برای خرید'}</button></div></div>`;
+ }).join('');
 }
 function addToCart(id){
-  if(!requireProfileComplete('افزودن کالا به سبد خرید'))return;
-  const item=cart.find(i=>i.id===id);if(item)item.qty++;else cart.push({id,qty:1});
-  save();updateBadge();alert('به سبد خرید اضافه شد ✅');
+ if(!requireProfileComplete('افزودن کالا به سبد خرید'))return;
+ const item=cart.find(i=>i.id===id);if(item)item.qty++;else cart.push({id,qty:1});
+ save();updateBadge();alert('به سبد خرید اضافه شد ✅');
 }
-function updateBadge(){document.getElementById('cartBadge').innerText=cart.reduce((s,i)=>s+i.qty,0).toLocaleString('fa-IR')}
+function updateBadge(){document.getElementById('cartBadge').innerText=(cart.reduce((s,i)=>s+i.qty,0)+subsidyCart.reduce((s,i)=>s+i.qty,0)).toLocaleString('fa-IR')}
+
 function renderCart(){
-  updateCartLockUI();
-  const box=document.getElementById('cartList');
-  if(!cart.length){box.innerHTML='<p style="color:#888">سبد خرید شما خالی است.</p>';document.getElementById('cartTotals').innerHTML='';return}
-  let total=0;
+ updateCartLockUI();
+ renderShippingOptions();
+ renderShipInfo();
+ renderSubsidyCartArea();
+ const box=document.getElementById('cartList');
+ if(!cart.length){box.innerHTML='<p style="color:#888">سبد خرید فروشگاه خالی است.</p>'}
+ else{
   box.innerHTML=cart.map(i=>{
-    const p=products.find(x=>x.id===i.id);if(!p)return '';
-    total+=p.price*i.qty;
-    return `<div class="menu-row"><span>${cartItemMedia(p)} ${esc(p.name)} (${i.qty.toLocaleString('fa-IR')})</span><span>${fmt(p.price*i.qty)} <button class="btn-sec" onclick="removeCart(${i.id})">حذف</button></span></div>`;
+   const p=products.find(x=>x.id===i.id);if(!p)return '';
+   return `<div class="menu-row"><span>${cartItemMedia(p)} ${esc(p.name)} (${i.qty.toLocaleString('fa-IR')})</span><span>${fmt(p.price*i.qty)} <button class="btn-sec" onclick="removeCart(${i.id})">حذف</button></span></div>`;
   }).join('');
-  const off=Math.round(total*discountPct/100);
-  document.getElementById('cartTotals').innerHTML=`<div>جمع کالاها: ${fmt(total)}</div><div style="color:var(--p)">تخفیف (${discountPct.toLocaleString('fa-IR')}٪): ${fmt(off)}</div><div style="color:#16a34a">هزینه ارسال: رایگان پلاس ✨</div>${selectedDelivery?`<div>زمان ارسال: <b>${selectedDelivery.day} - ${selectedDelivery.slot}</b></div>`:''}<div style="font-weight:bold;font-size:14px">مبلغ قابل پرداخت: ${fmt(total-off)}</div>`;
+ }
+ const sub=cart.reduce((s,i)=>{const p=products.find(x=>x.id===i.id);return s+(p?p.price*i.qty:0)},0);
+ const off=Math.round(sub*discountPct/100);
+ const subsT=subsidyTotal(),ship=shippingFee();
+ const payable=Math.max(0,sub-off+subsT+ship);
+ document.getElementById('cartTotals').innerHTML=`
+  <div>جمع کالاهای فروشگاه: ${fmt(sub)}</div>
+  <div style="color:var(--p)">تخفیف (${discountPct.toLocaleString('fa-IR')}٪): ${fmt(off)}</div>
+  ${subsidyCart.length?`<div>سبد کالای یارانه‌ای (قیمت دولتی): ${fmt(subsT)}</div>`:''}
+  <div>هزینه حمل (${selectedShipping?esc(selectedShipping.regionName):'انتخاب نشده'}): ${fmt(ship)}</div>
+  ${selectedDelivery?`<div>زمان ارسال: <b>${selectedDelivery.day} - ${selectedDelivery.slot}</b></div>`:''}
+  ${selectedShipping?`<div>هماهنگی راننده: <b>${selectedShipping.coordinated?'انجام شد ✅':'در انتظار'}</b></div>`:''}
+  <div style="font-weight:bold;font-size:14px">مبلغ قابل پرداخت: ${fmt(payable)}</div>`;
 }
 function removeCart(id){cart=cart.filter(i=>i.id!==id);save();updateBadge();renderCart()}
 function applyCoupon(){
-  if(!requireProfileComplete('اعمال کد تخفیف'))return;
-  const c=document.getElementById('couponInp').value.trim().toUpperCase();
-  discountPct=c==='HOSH10'?10:0;
-  alert(discountPct?'کد تخفیف ۱۰٪ اعمال شد 🎉':'کد تخفیف نامعتبر است!');
-  renderCart();
+ if(!requireProfileComplete('اعمال کد تخفیف'))return;
+ const c=document.getElementById('couponInp').value.trim().toUpperCase();
+ discountPct=c==='HOSH10'?10:0;
+ alert(discountPct?'کد تخفیف ۱۰٪ اعمال شد 🎉':'کد تخفیف نامعتبر است!');
+ renderCart();
 }
 function submitOrder(){
-  if(!requireProfileComplete('ثبت سفارش و پرداخت'))return;
-  if(!cart.length)return alert('سبد خرید خالی است!');
-  if(!selectedDelivery)return alert('لطفاً ابتدا زمان ارسال را انتخاب کنید 🚚');
-  const n=esc(document.getElementById('ordName').value.trim())||localStorage.getItem('sb_user_name')||'';
-  const ph=esc(document.getElementById('ordPhone').value.trim())||localStorage.getItem('sb_user_phone')||'';
-  const ad=esc(document.getElementById('ordAddr').value.trim())||localStorage.getItem('sb_sakan_addr')||'';
-  if(!n||!ph||!ad)return alert('لطفاً نام، شماره تماس و آدرس را وارد کنید.');
-  const total=cart.reduce((s,i)=>{const p=products.find(x=>x.id===i.id);return s+(p?p.price*i.qty:0)},0);
-  const payable=total-Math.round(total*discountPct/100);
-  const orderId=Date.now();
-  orders.unshift({id:orderId,customer:n,phone:ph,address:ad,delivery:selectedDelivery.day+' ('+selectedDelivery.slot+')',total:payable,date:new Date().toLocaleDateString('fa-IR'),items:cart.map(i=>({id:i.id,qty:i.qty})),accImported:false});
-  shipments.unshift({id:orderId,customer:n,phone:ph,address:ad,delivery:selectedDelivery.day+' ('+selectedDelivery.slot+')',total:payable,status:'در انتظار پذیرش راننده',driver:null});
-  save();
-  alert(`پرداخت با موفقیت انجام شد ✅\nسفارش به بخش «حمل کالا و رانندگان» ارسال شد.\nمبلغ: ${fmt(payable)}`);
-  cart=[];discountPct=0;selectedDelivery=null;
-  document.getElementById('deliveryStatusText').innerText='انتخاب نشده';
-  save();updateBadge();showPage('home');
+ if(!requireProfileComplete('ثبت سفارش و پرداخت'))return;
+ if(!cart.length&&!subsidyCart.length)return alert('سبد خرید خالی است!');
+ if(!selectedDelivery)return alert('لطفاً ابتدا زمان ارسال را انتخاب کنید 🚚');
+ if(!selectedShipping)return alert('لطفاً شهر یا روستای مقصد را انتخاب کنید.');
+ if(!selectedShipping.coordinated)return alert('لطفاً ابتدا با راننده هماهنگی تحویل درب منزل را انجام دهید (دکمه هماهنگی با راننده).');
+ const n=esc(document.getElementById('ordName').value.trim())||localStorage.getItem('sb_user_name')||'';
+ const ph=esc(document.getElementById('ordPhone').value.trim())||localStorage.getItem('sb_user_phone')||'';
+ const ad=esc(document.getElementById('ordAddr').value.trim())||localStorage.getItem('sb_sakan_addr')||'';
+ if(!n||!ph||!ad)return alert('لطفاً نام، شماره تماس و آدرس را وارد کنید.');
+ const payEl=document.querySelector('input[name="payMethod"]:checked');
+ const paymentMethod=payEl?payEl.value:'pos';
+ const sub=cart.reduce((s,i)=>{const p=products.find(x=>x.id===i.id);return s+(p?p.price*i.qty:0)},0);
+ const off=Math.round(sub*discountPct/100);
+ const subsT=subsidyTotal(),ship=shippingFee();
+ const payable=Math.max(0,sub-off+subsT+ship);
+ const orderId=Date.now();
+ const invoiceNo='HSB-'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+String(orderId).slice(-4);
+ const itemsDetail=cart.map(i=>{const p=products.find(x=>x.id===i.id);return p?{id:p.id,name:p.name,price:p.price,qty:i.qty}:null}).filter(Boolean);
+ const subsidyItems=subsidyCart.map(i=>({id:i.id,name:i.name,price:i.price,qty:i.qty}));
+ const driver=selectedShipping.driver;
+ const posTerminal=paymentMethod==='pos'?('POS-'+(1000+Number(String(orderId).slice(-3)))):'';
+ const order={
+  id:orderId,invoiceNo,customer:n,phone:ph,address:ad,
+  regionName:selectedShipping.regionName,shippingFee:ship,doorToDoor:true,
+  driver,coordinated:!!selectedShipping.coordinated,
+  delivery:selectedDelivery.day+' ('+selectedDelivery.slot+')',
+  paymentMethod,posTerminal,
+  subtotal:sub,discount:off,subsidyTotal:subsT,total:payable,
+  items:cart.map(i=>({id:i.id,qty:i.qty})),itemsDetail,subsidyItems,
+  date:new Date().toLocaleDateString('fa-IR'),accImported:false
+ };
+ orders.unshift(order);
+ shipments.unshift({id:orderId,invoiceNo,customer:n,phone:ph,address:ad,delivery:order.delivery,total:payable,status:'در انتظار پذیرش راننده',driver,shippingFee:ship,regionName:selectedShipping.regionName,paymentMethod});
+ save();
+ alert(`سفارش ثبت شد ✅\nشماره فاکتور: ${invoiceNo}\n${paymentMethod==='pos'?'پرداخت در محل با کارتخوان راننده: ':'پرداخت آنلاین شبیه‌سازی‌شده: '}${fmt(payable)}`);
+ cart=[];discountPct=0;selectedDelivery=null;selectedShipping=null;subsidyCart=[];
+ document.getElementById('deliveryStatusText').innerText='انتخاب نشده';
+ save();updateBadge();showPage('home');openInvoice(order);
 }
 
-/* ---------- گفتار به نوشتار ---------- */
+/* گفتار به نوشتار */
 function startVoice(inputId,mode){
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){alert('مرورگر از تشخیص گفتار پشتیبانی نمی‌کند؛ لطفاً از Chrome استفاده کنید.');return}
-  const rec=new SR();rec.lang='fa-IR';
-  rec.onresult=e=>{
-    const txt=e.results[0][0].transcript;
-    const el=document.getElementById(inputId);if(el)el.value=txt;
-    if(inputId==='searchMain')renderHomeSearch();
-    else if(inputId==='aiInp'||mode==='shop')sendAI();
-    else if(inputId==='mktInp'||mode==='mkt')sendMKT();
-    else if(inputId==='accInp'||mode==='acc')sendACC();
-  };
-  rec.onerror=()=>alert('خطا در تشخیص صدا؛ دوباره تلاش کنید.');
-  rec.start();
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){alert('مرورگر از تشخیص گفتار پشتیبانی نمی‌کند؛ لطفاً از Chrome استفاده کنید.');return}
+ const rec=new SR();rec.lang='fa-IR';
+ rec.onresult=e=>{
+  const txt=e.results[0][0].transcript;
+  const el=document.getElementById(inputId);if(el)el.value=txt;
+  if(inputId==='searchMain')renderHomeSearch();
+  else if(inputId==='aiInp'||mode==='shop')sendAI();
+  else if(inputId==='mktInp'||mode==='mkt')sendMKT();
+  else if(inputId==='accInp'||mode==='acc')sendACC();
+ };
+ rec.onerror=()=>alert('خطا در تشخیص صدا؛ دوباره تلاش کنید.');
+ rec.start();
 }
 
-/* ---------- هوش مصنوعی فروش ---------- */
+/* هوش مصنوعی فروش */
 function addMsg(html,isUser=false){
-  const box=document.getElementById('aiMsgs');const d=document.createElement('div');
-  d.className=isUser?'m-usr':'m-bot';d.innerHTML=html;box.appendChild(d);box.scrollTop=box.scrollHeight;
+ const box=document.getElementById('aiMsgs');const d=document.createElement('div');
+ d.className=isUser?'m-usr':'m-bot';d.innerHTML=html;box.appendChild(d);box.scrollTop=box.scrollHeight;
 }
 function aiChips(list){return list.slice(0,4).map(p=>`<div class="ai-chip"><span>${cartItemMedia(p)} ${esc(p.name)} — ${fmt(p.price)}</span><button onclick="addToCart(${p.id})">+ سبد</button></div>`).join('')}
 function sendAI(){
-  const inp=document.getElementById('aiInp');const q=esc(inp.value.trim());if(!q)return;
-  addMsg(q,true);inp.value='';
-  const engQ=q.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));let res='';
-  if(q.includes('سبد')||q.includes('جمع')||q.includes('خریدم')){
-    const cnt=cart.reduce((s,i)=>s+i.qty,0);
-    const tot=cart.reduce((s,i)=>{const p=products.find(x=>x.id===i.id);return s+(p?p.price*i.qty:0)},0);
-    res=cnt?`🛒 سبد شما ${cnt.toLocaleString('fa-IR')} کالا دارد. جمع کل: <b>${fmt(tot)}</b>`:'سبد خرید شما خالی است.';
-  }else if(q.includes('تخفیف')||q.includes('حراج')||q.includes('ارزان')){
-    const offs=products.filter(p=>p.old>p.price).sort((a,b)=>(b.old-b.price)-(a.old-a.price));
-    res='🔥 محصولات دارای تخفیف ویژه:<br>'+aiChips(offs);
+ const inp=document.getElementById('aiInp');const q=esc(inp.value.trim());if(!q)return;
+ addMsg(q,true);inp.value='';
+ const engQ=q.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));let res='';
+ if(q.includes('سبد')||q.includes('جمع')||q.includes('خریدم')){
+  const cnt=cart.reduce((s,i)=>s+i.qty,0);
+  const tot=cart.reduce((s,i)=>{const p=products.find(x=>x.id===i.id);return s+(p?p.price*i.qty:0)},0);
+  res=cnt?`🛒 سبد شما ${cnt.toLocaleString('fa-IR')} کالا دارد. جمع کل: <b>${fmt(tot)}</b>`:'سبد خرید شما خالی است.';
+ }else if(q.includes('تخفیف')||q.includes('حراج')||q.includes('ارزان')){
+  const offs=products.filter(p=>p.old>p.price).sort((a,b)=>(b.old-b.price)-(a.old-a.price));
+  res='🔥 محصولات دارای تخفیف ویژه:<br>'+aiChips(offs);
+ }else{
+  const m=engQ.match(/(زیر|کمتر از|تا)\s*(\d+)/);
+  if(m){
+   const maxP=Number(m[2])*(m[2].length<=3?1000:1);
+   const cheap=products.filter(p=>p.price<=maxP).sort((a,b)=>a.price-b.price);
+   res=cheap.length?`💰 محصولات زیر ${fmt(maxP)}:<br>`+aiChips(cheap):`محصولی زیر ${fmt(maxP)} پیدا نکردم.`;
   }else{
-    const m=engQ.match(/(زیر|کمتر از|تا)\s*(\d+)/);
-    if(m){
-      const maxP=Number(m[2])*(m[2].length<=3?1000:1);
-      const cheap=products.filter(p=>p.price<=maxP).sort((a,b)=>a.price-b.price);
-      res=cheap.length?`💰 محصولات زیر ${fmt(maxP)}:<br>`+aiChips(cheap):`محصولی زیر ${fmt(maxP)} پیدا نکردم.`;
-    }else{
-      const found=products.filter(p=>p.name.includes(q)||p.cat.includes(q));
-      res=found.length?`🤖 پیشنهاد هوشمند برای «${q}»:<br>`+aiChips(found):'🤖 می‌توانید بپرسید: «تخفیف‌دارها»، «زیر ۱۰۰ هزار تومان»، «شوینده»، «دیجیتال»، «طلا و نقره» یا «سبدم چقدر شد؟»';
-    }
+   const found=products.filter(p=>p.name.includes(q)||p.cat.includes(q));
+   res=found.length?`🤖 پیشنهاد هوشمند برای «${q}»:<br>`+aiChips(found):'🤖 می‌توانید بپرسید: «تخفیف‌دارها»، «زیر ۱۰۰ هزار تومان»، «شوینده»، «دیجیتال»، «طلا و نقره» یا «سبدم چقدر شد؟»';
   }
-  setTimeout(()=>addMsg(res),200);
+ }
+ setTimeout(()=>addMsg(res),200);
 }
 
-/* ---------- پروفایل ---------- */
+/* پروفایل */
 function switchProfTab(t,btn){
-  ['info','addr','fin','sec'].forEach(x=>document.getElementById('ptab-'+x).classList.add('hidden'));
-  document.getElementById('ptab-'+t).classList.remove('hidden');
-  document.querySelectorAll('.ptab').forEach(b=>b.classList.remove('active'));
-  if(btn)btn.classList.add('active');
+ ['info','addr','fin','sec'].forEach(x=>document.getElementById('ptab-'+x).classList.add('hidden'));
+ document.getElementById('ptab-'+t).classList.remove('hidden');
+ document.querySelectorAll('.ptab').forEach(b=>b.classList.remove('active'));
+ if(btn)btn.classList.add('active');
 }
 function renderFreq(){
-  const list=[products[17],products[3],products[22],products[25]].filter(Boolean);
-  document.getElementById('freqBuys').innerHTML=list.map(p=>`<div class="mini-card" onclick="addToCart(${p.id})"><div class="e">${mediaHTML(p)}</div><b>${esc(p.name).slice(0,18)}</b><br><small style="color:var(--p)">${fmt(p.price)}</small></div>`).join('');
+ const list=[products[17],products[3],products[22],products[25]].filter(Boolean);
+ document.getElementById('freqBuys').innerHTML=list.map(p=>`<div class="mini-card" onclick="addToCart(${p.id})"><div class="e">${mediaHTML(p)}</div><b>${esc(p.name).slice(0,18)}</b><br><small style="color:var(--p)">${fmt(p.price)}</small></div>`).join('');
 }
 function changePasswordUI(){const np=prompt('رمز عبور جدید را وارد کنید:');if(np)alert('رمز عبور با موفقیت تغییر کرد ✅')}
 
-/* ---------- پنل مدیریت ---------- */
+/* پنل مدیریت */
 function showAdminLogin(){if(isAdmin)showPage('admin');else showPage('login')}
-function loginAdmin(){
-  const now=Date.now();
-  if(now<lockUntil){document.getElementById('loginMsg').innerText='موقتاً قفل است؛ بعداً تلاش کنید.';return}
-  const pass=document.getElementById('adminPass').value;
-  if(pass===ADMIN_PASS){
-    isAdmin=true;sessionStorage.setItem('sb_admin','true');attempts=0;
-    document.getElementById('adminPass').value='';document.getElementById('loginMsg').innerText='';
-    document.body.classList.add('admin-mode');updateCopilotTip('admin');showPage('admin');
-  }else{
-    attempts++;
-    if(attempts>=5){lockUntil=now+60000;attempts=0;document.getElementById('loginMsg').innerText='تلاش زیاد! ۱ دقیقه قفل شد.'}
-    else document.getElementById('loginMsg').innerText='رمز اشتباه است! تلاش باقی‌مانده: '+(5-attempts);
-  }
-}
-function logoutAdmin(){
-  isAdmin=false;sessionStorage.removeItem('sb_admin');
-  document.body.classList.remove('admin-mode');updateCopilotTip('home');showPage('profile');
-}
 function renderAdmin(){
-  document.getElementById('statP').innerText=products.length.toLocaleString('fa-IR');
-  document.getElementById('statO').innerText=orders.length.toLocaleString('fa-IR');
-  document.getElementById('statS').innerText=fmt(orders.reduce((s,o)=>s+o.total,0));
-  document.getElementById('adminList').innerHTML=products.map(p=>`<div class="menu-row"><span>${cartItemMedia(p)} ${esc(p.name)}</span><button class="btn-sec" onclick="delProd(${p.id})">حذف</button></div>`).join('');
+ document.getElementById('statP').innerText=products.length.toLocaleString('fa-IR');
+ document.getElementById('statO').innerText=orders.length.toLocaleString('fa-IR');
+ document.getElementById('statS').innerText=fmt(orders.reduce((s,o)=>s+o.total,0));
+ document.getElementById('adminList').innerHTML=products.map(p=>`<div class="menu-row"><span>${cartItemMedia(p)} ${esc(p.name)}</span><button class="btn-sec" onclick="delProd(${p.id})">حذف</button></div>`).join('');
 }
 function addNewProduct(){
-  const name=esc(document.getElementById('npName').value.trim());
-  const cat=esc(document.getElementById('npCat').value.trim())||'غذایی';
-  const price=Number(document.getElementById('npPrice').value);
-  const old=Number(document.getElementById('npOld').value)||price;
-  const icon=esc(document.getElementById('npIcon').value.trim())||'📦';
-  if(!name||!price)return alert('نام و قیمت را وارد کنید.');
-  products.push({id:Date.now(),name,cat,price,old,icon,img:tempNewImg||''});
-  save();
-  ['npName','npCat','npPrice','npOld','npIcon'].forEach(id=>document.getElementById(id).value='');
-  tempNewImg='';document.getElementById('npImgFile').value='';document.getElementById('npImgPreview').innerHTML='🖼️';
-  alert('محصول جدید با موفقیت ثبت شد ✅');renderAdmin();
+ const name=esc(document.getElementById('npName').value.trim());
+ const cat=esc(document.getElementById('npCat').value.trim())||'غذایی';
+ const price=Number(document.getElementById('npPrice').value);
+ const old=Number(document.getElementById('npOld').value)||price;
+ const icon=esc(document.getElementById('npIcon').value.trim())||'📦';
+ if(!name||!price)return alert('نام و قیمت را وارد کنید.');
+ products.push({id:Date.now(),name,cat,price,old,icon,img:tempNewImg||''});
+ save();
+ ['npName','npCat','npPrice','npOld','npIcon'].forEach(id=>document.getElementById(id).value='');
+ tempNewImg='';document.getElementById('npImgFile').value='';document.getElementById('npImgPreview').innerHTML='🖼️';
+ alert('محصول جدید با موفقیت ثبت شد ✅');renderAdmin();
 }
 function delProd(id){products=products.filter(p=>p.id!==id);save();renderAdmin()}
 
-/* =========================================================
-   📊 حسابداری هوش مصنوعی (فقط مدیر)
-   ========================================================= */
+/* حسابداری */
 function accSummary(){
-  const dr={},cr={};
-  accounting.forEach(e=>{dr[e.dr]=(dr[e.dr]||0)+Number(e.amount||0);cr[e.cr]=(cr[e.cr]||0)+Number(e.amount||0)});
-  const gd=a=>dr[a]||0,gc=a=>cr[a]||0;
-  const rev=(gc('درآمد فروش')-gd('درآمد فروش'))-(gd('تخفیف فروش')-gc('تخفیف فروش'));
-  const cogs=gd('بهای تمام‌شده کالای فروش‌رفته')-gc('بهای تمام‌شده کالای فروش‌رفته');
-  const exp=(gd('هزینه‌های عملیاتی')-gc('هزینه‌های عملیاتی'))+(gd('حقوق و دستمزد')-gc('حقوق و دستمزد'));
-  const cash=(gd('صندوق')+gd('بانک'))-(gc('صندوق')+gc('بانک'));
-  const invLedger=gd('موجودی کالا')-gc('موجودی کالا');
-  const catalogCost=products.reduce((s,p)=>s+Math.round(p.price*.7),0);
-  const inventory=invLedger+catalogCost;
-  const ar=gd('حساب‌های دریافتنی')-gc('حساب‌های دریافتنی');
-  const ap=gc('حساب‌های پرداختنی')-gd('حساب‌های پرداختنی');
-  const capital=gc('سرمایه')-gd('سرمایه');
-  const drawings=gd('برداشت مالک')-gc('برداشت مالک');
-  const taxRecorded=gc('مالیات پرداختنی')-gd('مالیات پرداختنی');
-  const grossProfit=rev-cogs,profitBeforeTax=rev-cogs-exp;
-  const taxEst=Math.max(0,Math.round(profitBeforeTax*.1));
-  const tax=taxRecorded>0?taxRecorded:taxEst;
-  const netProfit=profitBeforeTax-tax;
-  const totalAssets=cash+ar+inventory,totalLiab=ap+tax,totalEquity=capital-drawings+netProfit;
-  return {dr,cr,rev,cogs,exp,grossProfit,profitBeforeTax,tax,netProfit,cash,inventory,catalogCost,ar,ap,capital,drawings,totalAssets,totalLiab,totalEquity};
+ const dr={},cr={};
+ accounting.forEach(e=>{dr[e.dr]=(dr[e.dr]||0)+Number(e.amount||0);cr[e.cr]=(cr[e.cr]||0)+Number(e.amount||0)});
+ const gd=a=>dr[a]||0,gc=a=>cr[a]||0;
+ const rev=(gc('درآمد فروش')-gd('درآمد فروش'))-(gd('تخفیف فروش')-gc('تخفیف فروش'));
+ const cogs=gd('بهای تمام‌شده کالای فروش‌رفته')-gc('بهای تمام‌شده کالای فروش‌رفته');
+ const exp=(gd('هزینه‌های عملیاتی')-gc('هزینه‌های عملیاتی'))+(gd('حقوق و دستمزد')-gc('حقوق و دستمزد'));
+ const cash=(gd('صندوق')+gd('بانک'))-(gc('صندوق')+gc('بانک'));
+ const invLedger=gd('موجودی کالا')-gc('موجودی کالا');
+ const catalogCost=products.reduce((s,p)=>s+Math.round(p.price*.7),0);
+ const inventory=invLedger+catalogCost;
+ const ar=gd('حساب‌های دریافتنی')-gc('حساب‌های دریافتنی');
+ const ap=gc('حساب‌های پرداختنی')-gd('حساب‌های پرداختنی');
+ const capital=gc('سرمایه')-gd('سرمایه');
+ const drawings=gd('برداشت مالک')-gc('برداشت مالک');
+ const taxRecorded=gc('مالیات پرداختنی')-gd('مالیات پرداختنی');
+ const grossProfit=rev-cogs,profitBeforeTax=rev-cogs-exp;
+ const taxEst=Math.max(0,Math.round(profitBeforeTax*.1));
+ const tax=taxRecorded>0?taxRecorded:taxEst;
+ const netProfit=profitBeforeTax-tax;
+ const totalAssets=cash+ar+inventory,totalLiab=ap+tax,totalEquity=capital-drawings+netProfit;
+ return {dr,cr,rev,cogs,exp,grossProfit,profitBeforeTax,tax,netProfit,cash,inventory,catalogCost,ar,ap,capital,drawings,totalAssets,totalLiab,totalEquity};
 }
 function renderAccounting(){
-  if(!isAdmin)return;
-  const s=accSummary();
-  document.getElementById('accKpis').innerHTML=`
-    <div class="acc-kpi">درآمد خالص<b>${fmt(s.rev)}</b></div>
-    <div class="acc-kpi">سود خالص<b>${fmt(s.netProfit)}</b></div>
-    <div class="acc-kpi">بهای تمام‌شده<b>${fmt(s.cogs)}</b></div>
-    <div class="acc-kpi">هزینه‌ها<b>${fmt(s.exp)}</b></div>
-    <div class="acc-kpi">صندوق و بانک<b>${fmt(s.cash)}</b></div>
-    <div class="acc-kpi">ارزش موجودی کالا<b>${fmt(s.inventory)}</b></div>
-    <div class="acc-kpi">مالیات (۱۰٪)<b>${fmt(s.tax)}</b></div>
-    <div class="acc-kpi">دریافتنی / پرداختنی<b>${fmt(s.ar)} / ${fmt(s.ap)}</b></div>`;
-  const dateEl=document.getElementById('accDate');
-  if(dateEl&&!dateEl.value)dateEl.value=new Date().toISOString().slice(0,10);
-  document.getElementById('accEntries').innerHTML=accounting.length?accounting.slice(0,25).map(e=>`<div class="acc-row"><div>📅 ${esc(e.date)} — <b>${esc(e.desc)}</b> <span class="acc-tag">${esc(e.source||'دستی')}</span></div><div>بدهکار: <b>${esc(e.dr)}</b> ${fmt(e.amount)} | بستانکار: <b>${esc(e.cr)}</b> ${fmt(e.amount)}</div><button class="btn-sec" style="padding:2px 6px;font-size:10px;margin-top:3px" onclick="delAccEntry(${e.id})">حذف سند</button></div>`).join(''):'<p style="color:#888;font-size:11px">هنوز سندی ثبت نشده است.</p>';
-  const accounts=Object.keys(Object.assign({},s.dr,s.cr));
-  const tb=accounts.map(a=>`<tr><td>${esc(a)}</td><td>${fmt(s.dr[a]||0)}</td><td>${fmt(s.cr[a]||0)}</td></tr>`).join('');
-  document.getElementById('accReports').innerHTML=`
-    <div style="font-size:11px;line-height:2"><b>صورت سود و زیان:</b><br>درآمد خالص: ${fmt(s.rev)}<br>بهای تمام‌شده: ${fmt(s.cogs)}<br>سود ناخالص: ${fmt(s.grossProfit)}<br>هزینه‌های عملیاتی: ${fmt(s.exp)}<br>سود قبل از مالیات: ${fmt(s.profitBeforeTax)}<br>مالیات (۱۰٪): ${fmt(s.tax)}<br><b>سود خالص: ${fmt(s.netProfit)}</b></div>
-    <div style="font-size:11px;line-height:2;margin-top:8px"><b>ترازنامه خلاصه:</b><br>دارایی‌ها: ${fmt(s.totalAssets)}<br>بدهی‌ها: ${fmt(s.totalLiab)}<br>سرمایه: ${fmt(s.totalEquity)}<br><small style="color:#888">ارزش موجودی شامل ۷۰٪ ارزش کاتالوگ کالاها است.</small></div>
-    <table class="acc-table"><tr><th>حساب</th><th>بدهکار</th><th>بستانکار</th></tr>${tb}</table>`;
-  const r=dailyRates;
-  if(document.getElementById('rateDinar'))document.getElementById('rateDinar').value=r.dinar||'';
-  if(document.getElementById('rateUsd'))document.getElementById('rateUsd').value=r.usd||'';
-  if(document.getElementById('rateGold'))document.getElementById('rateGold').value=r.gold||'';
-  const hist=(r.history||[]).slice(0,4).map(x=>`<div>📅 ${esc(x.date)}: دینار ${fmt(x.dinar)} | دلار ${fmt(x.usd)} | طلا ${fmt(x.gold)}</div>`).join('');
-  const tip=(r.gold||r.dinar||r.usd)?`🤖 توصیه AI: با نرخ طلا ${fmt(r.gold)} و دینار ${fmt(r.dinar)}، قیمت دسته «طلا و نقره» و کالاهای وارداتی را پله‌ای بازنگری کنید.`:'هنوز نرخی ثبت نشده است.';
-  document.getElementById('ratesInfo').innerHTML=`نرخ فعلی — دینار: ${fmt(r.dinar)} | دلار: ${fmt(r.usd)} | طلا: ${fmt(r.gold)}<br>${hist}<br>${tip}`;
+ if(!isAdmin)return;
+ const s=accSummary();
+ document.getElementById('accKpis').innerHTML=`
+  <div class="acc-kpi">درآمد خالص<b>${fmt(s.rev)}</b></div>
+  <div class="acc-kpi">سود خالص<b>${fmt(s.netProfit)}</b></div>
+  <div class="acc-kpi">بهای تمام‌شده<b>${fmt(s.cogs)}</b></div>
+  <div class="acc-kpi">هزینه‌ها<b>${fmt(s.exp)}</b></div>
+  <div class="acc-kpi">صندوق و بانک<b>${fmt(s.cash)}</b></div>
+  <div class="acc-kpi">ارزش موجودی کالا<b>${fmt(s.inventory)}</b></div>
+  <div class="acc-kpi">مالیات (۱۰٪)<b>${fmt(s.tax)}</b></div>
+  <div class="acc-kpi">دریافتنی / پرداختنی<b>${fmt(s.ar)} / ${fmt(s.ap)}</b></div>`;
+ const dateEl=document.getElementById('accDate');
+ if(dateEl&&!dateEl.value)dateEl.value=new Date().toISOString().slice(0,10);
+ document.getElementById('accEntries').innerHTML=accounting.length?accounting.slice(0,25).map(e=>`<div class="acc-row"><div>📅 ${esc(e.date)} — <b>${esc(e.desc)}</b> <span class="acc-tag">${esc(e.source||'دستی')}</span></div><div>بدهکار: <b>${esc(e.dr)}</b> ${fmt(e.amount)} | بستانکار: <b>${esc(e.cr)}</b> ${fmt(e.amount)}</div><button class="btn-sec" style="padding:2px 6px;font-size:10px;margin-top:3px" onclick="delAccEntry(${e.id})">حذف سند</button></div>`).join(''):'<p style="color:#888;font-size:11px">هنوز سندی ثبت نشده است.</p>';
+ const accounts=Object.keys(Object.assign({},s.dr,s.cr));
+ const tb=accounts.map(a=>`<tr><td>${esc(a)}</td><td>${fmt(s.dr[a]||0)}</td><td>${fmt(s.cr[a]||0)}</td></tr>`).join('');
+ document.getElementById('accReports').innerHTML=`
+  <div style="font-size:11px;line-height:2"><b>صورت سود و زیان:</b><br>درآمد خالص: ${fmt(s.rev)}<br>بهای تمام‌شده: ${fmt(s.cogs)}<br>سود ناخالص: ${fmt(s.grossProfit)}<br>هزینه‌های عملیاتی: ${fmt(s.exp)}<br>سود قبل از مالیات: ${fmt(s.profitBeforeTax)}<br>مالیات (۱۰٪): ${fmt(s.tax)}<br><b>سود خالص: ${fmt(s.netProfit)}</b></div>
+  <div style="font-size:11px;line-height:2;margin-top:8px"><b>ترازنامه خلاصه:</b><br>دارایی‌ها: ${fmt(s.totalAssets)}<br>بدهی‌ها: ${fmt(s.totalLiab)}<br>سرمایه: ${fmt(s.totalEquity)}<br><small style="color:#888">ارزش موجودی شامل ۷۰٪ ارزش کاتالوگ کالاها است.</small></div>
+  <table class="acc-table"><tr><th>حساب</th><th>بدهکار</th><th>بستانکار</th></tr>${tb}</table>`;
+ const r=dailyRates;
+ if(document.getElementById('rateDinar'))document.getElementById('rateDinar').value=r.dinar||'';
+ if(document.getElementById('rateUsd'))document.getElementById('rateUsd').value=r.usd||'';
+ if(document.getElementById('rateGold'))document.getElementById('rateGold').value=r.gold||'';
+ const hist=(r.history||[]).slice(0,4).map(x=>`<div>📅 ${esc(x.date)}: دینار ${fmt(x.dinar)} | دلار ${fmt(x.usd)} | طلا ${fmt(x.gold)}</div>`).join('');
+ const tip=(r.gold||r.dinar||r.usd)?`🤖 توصیه AI: با نرخ طلا ${fmt(r.gold)} و دینار ${fmt(r.dinar)}، قیمت دسته «طلا و نقره» و کالاهای وارداتی را پله‌ای بازنگری کنید.`:'هنوز نرخی ثبت نشده است.';
+ document.getElementById('ratesInfo').innerHTML=`نرخ فعلی — دینار: ${fmt(r.dinar)} | دلار: ${fmt(r.usd)} | طلا: ${fmt(r.gold)}<br>${hist}<br>${tip}`;
 }
 function addJournalEntry(){
-  if(!requireAdmin('ثبت سند حسابداری'))return;
-  const date=document.getElementById('accDate').value||new Date().toISOString().slice(0,10);
-  const desc=esc(document.getElementById('accDesc').value.trim());
-  const dr=esc(document.getElementById('accDr').value.trim());
-  const cr=esc(document.getElementById('accCr').value.trim());
-  const amount=Number(document.getElementById('accAmount').value);
-  if(!desc||!dr||!cr||!amount||amount<=0)return alert('شرح، حساب بدهکار، حساب بستانکار و مبلغ معتبر را وارد کنید.');
-  if(dr===cr)return alert('حساب بدهکار و بستانکار نباید یکی باشند.');
-  accounting.unshift({id:Date.now(),date,desc,dr,cr,amount,source:'دستی'});
-  save();['accDesc','accDr','accCr','accAmount'].forEach(id=>document.getElementById(id).value='');
-  renderAccounting();alert('سند حسابداری ثبت شد ✅');
+ if(!requireAdmin('ثبت سند حسابداری'))return;
+ const date=document.getElementById('accDate').value||new Date().toISOString().slice(0,10);
+ const desc=esc(document.getElementById('accDesc').value.trim());
+ const dr=esc(document.getElementById('accDr').value.trim());
+ const cr=esc(document.getElementById('accCr').value.trim());
+ const amount=Number(document.getElementById('accAmount').value);
+ if(!desc||!dr||!cr||!amount||amount<=0)return alert('شرح، حساب بدهکار، حساب بستانکار و مبلغ معتبر را وارد کنید.');
+ if(dr===cr)return alert('حساب بدهکار و بستانکار نباید یکی باشند.');
+ accounting.unshift({id:Date.now(),date,desc,dr,cr,amount,source:'دستی'});
+ save();['accDesc','accDr','accCr','accAmount'].forEach(id=>document.getElementById(id).value='');
+ renderAccounting();alert('سند حسابداری ثبت شد ✅');
 }
 function delAccEntry(id){
-  if(!requireAdmin('حذف سند'))return;
-  if(!confirm('این سند حذف شود؟'))return;
-  accounting=accounting.filter(e=>e.id!==id);save();renderAccounting();alert('سند حذف شد.');
+ if(!requireAdmin('حذف سند'))return;
+ if(!confirm('این سند حذف شود؟'))return;
+ accounting=accounting.filter(e=>e.id!==id);save();renderAccounting();alert('سند حذف شد.');
 }
 function seedOpeningCapital(){
-  if(!requireAdmin('ثبت سرمایه اولیه'))return;
-  const v=Number(prompt('مبلغ سرمایه اولیه (تومان):','10000000'));
-  if(!v||v<=0)return;
-  accounting.unshift({id:Date.now(),date:new Date().toISOString().slice(0,10),desc:'ثبت سرمایه اولیه مالک',dr:'صندوق',cr:'سرمایه',amount:v,source:'سرمایه اولیه'});
-  save();renderAccounting();alert('سرمایه اولیه ثبت شد ✅');
+ if(!requireAdmin('ثبت سرمایه اولیه'))return;
+ const v=Number(prompt('مبلغ سرمایه اولیه (تومان):','10000000'));if(!v||v<=0)return;
+ accounting.unshift({id:Date.now(),date:new Date().toISOString().slice(0,10),desc:'ثبت سرمایه اولیه مالک',dr:'صندوق',cr:'سرمایه',amount:v,source:'سرمایه اولیه'});
+ save();renderAccounting();alert('سرمایه اولیه ثبت شد ✅');
 }
 function importOrdersToAccounting(){
-  if(!requireAdmin('ثبت خودکار فروش‌ها'))return;
-  const pending=orders.filter(o=>!o.accImported);
-  if(!pending.length)return alert('همه سفارش‌ها قبلاً به حسابداری منتقل شده‌اند.');
-  const today=new Date().toISOString().slice(0,10);
-  const base=Date.now();let n=0;
-  pending.slice().reverse().forEach(o=>{
-    const total=Number(o.total||0);
-    accounting.unshift({id:base+n*3,date:today,desc:`فروش سفارش #${String(o.id).slice(-4)} - ${esc(o.customer||'مشتری')}`,dr:'صندوق',cr:'درآمد فروش',amount:total,source:'سفارش خودکار'});
-    const cogs=Math.round(total*.7);
-    if(cogs>0)accounting.unshift({id:base+n*3+1,date:today,desc:`بهای تمام‌شده سفارش #${String(o.id).slice(-4)} (برآورد ۷۰٪)`,dr:'بهای تمام‌شده کالای فروش‌رفته',cr:'موجودی کالا',amount:cogs,source:'سفارش خودکار'});
-    o.accImported=true;n++;
-  });
-  save();renderAccounting();alert(`${n.toLocaleString('fa-IR')} سفارش به‌صورت خودکار در دفتر روزنامه ثبت شد ✅`);
+ if(!requireAdmin('ثبت خودکار فروش‌ها'))return;
+ const pending=orders.filter(o=>!o.accImported);
+ if(!pending.length)return alert('همه سفارش‌ها قبلاً به حسابداری منتقل شده‌اند.');
+ const today=new Date().toISOString().slice(0,10);const base=Date.now();let n=0;
+ pending.slice().reverse().forEach(o=>{
+  const total=Number(o.total||0);
+  accounting.unshift({id:base+n*3,date:today,desc:`فروش سفارش ${o.invoiceNo||('#'+String(o.id).slice(-4))} - ${esc(o.customer||'مشتری')}`,dr:'صندوق',cr:'درآمد فروش',amount:total,source:'سفارش خودکار'});
+  const cogs=Math.round(total*.7);
+  if(cogs>0)accounting.unshift({id:base+n*3+1,date:today,desc:`بهای تمام‌شده سفارش ${o.invoiceNo||('#'+String(o.id).slice(-4))} (برآورد ۷۰٪)`,dr:'بهای تمام‌شده کالای فروش‌رفته',cr:'موجودی کالا',amount:cogs,source:'سفارش خودکار'});
+  o.accImported=true;n++;
+ });
+ save();renderAccounting();alert(`${n.toLocaleString('fa-IR')} سفارش به‌صورت خودکار در دفتر روزنامه ثبت شد ✅`);
 }
 function exportAccountingCSV(){
-  if(!requireAdmin('خروجی CSV'))return;
-  const rows=[['تاریخ','شرح','بدهکار','بستانکار','مبلغ','منبع']];
-  accounting.forEach(e=>rows.push([e.date,e.desc,e.dr,e.cr,e.amount,e.source||'']));
-  const csv='\uFEFF'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
-  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hoshmand-accounting.csv';a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ if(!requireAdmin('خروجی CSV'))return;
+ const rows=[['تاریخ','شرح','بدهکار','بستانکار','مبلغ','منبع']];
+ accounting.forEach(e=>rows.push([e.date,e.desc,e.dr,e.cr,e.amount,e.source||'']));
+ const csv='\uFEFF'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hoshmand-accounting.csv';a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 function saveDailyRates(){
-  if(!requireAdmin('ثبت نرخ روز'))return;
-  const d=Number(document.getElementById('rateDinar').value)||0;
-  const u=Number(document.getElementById('rateUsd').value)||0;
-  const g=Number(document.getElementById('rateGold').value)||0;
-  if(!d&&!u&&!g)return alert('حداقل یک نرخ را وارد کنید.');
-  const today=new Date().toISOString().slice(0,10);
-  dailyRates={dinar:d,usd:u,gold:g,date:today,history:dailyRates.history||[]};
-  dailyRates.history.unshift({date:today,dinar:d,usd:u,gold:g});
-  if(dailyRates.history.length>12)dailyRates.history.length=12;
-  save();renderAccounting();alert('نرخ روز دینار و ارز ذخیره شد ✅');
+ if(!requireAdmin('ثبت نرخ روز'))return;
+ const d=Number(document.getElementById('rateDinar').value)||0;
+ const u=Number(document.getElementById('rateUsd').value)||0;
+ const g=Number(document.getElementById('rateGold').value)||0;
+ if(!d&&!u&&!g)return alert('حداقل یک نرخ را وارد کنید.');
+ const today=new Date().toISOString().slice(0,10);
+ dailyRates={dinar:d,usd:u,gold:g,date:today,history:dailyRates.history||[]};
+ dailyRates.history.unshift({date:today,dinar:d,usd:u,gold:g});
+ if(dailyRates.history.length>12)dailyRates.history.length=12;
+ save();renderAccounting();alert('نرخ روز دینار و ارز ذخیره شد ✅');
 }
 function accMsg(html,isUser=false){
-  const box=document.getElementById('accMsgs');if(!box)return;
-  const d=document.createElement('div');d.className=isUser?'m-usr':'m-bot';d.innerHTML=html;
-  box.appendChild(d);box.scrollTop=box.scrollHeight;
+ const box=document.getElementById('accMsgs');if(!box)return;
+ const d=document.createElement('div');d.className=isUser?'m-usr':'m-bot';d.innerHTML=html;
+ box.appendChild(d);box.scrollTop=box.scrollHeight;
 }
 function askACC(q){const el=document.getElementById('accInp');if(el)el.value=q;sendACC()}
 function sendACC(){
-  const inp=document.getElementById('accInp');if(!inp)return;
-  const q=esc(inp.value.trim());if(!q)return;
-  accMsg(q,true);inp.value='';
-  const s=accSummary(),r=dailyRates;let res='';
-  if(/سود|زیان|درآمد|هزینه|فروش/.test(q)){
-    res=`📊 <b>صورت سود و زیان</b><br>درآمد خالص: ${fmt(s.rev)}<br>بهای تمام‌شده: ${fmt(s.cogs)}<br>سود ناخالص: ${fmt(s.grossProfit)}<br>هزینه‌ها: ${fmt(s.exp)}<br>سود قبل از مالیات: ${fmt(s.profitBeforeTax)}<br>مالیات (۱۰٪): ${fmt(s.tax)}<br><b>سود خالص: ${fmt(s.netProfit)}</b>`+(s.rev>0?`<br>💡 حاشیه سود خالص: ${(s.netProfit/s.rev*100).toFixed(1)}٪`:'');
-  }else if(/ترازنامه|دارایی|بدهی|نقد|سرمایه/.test(q)){
-    res=`⚖️ <b>ترازنامه (خلاصه)</b><br>دارایی‌ها: صندوق/بانک ${fmt(s.cash)} + دریافتنی ${fmt(s.ar)} + موجودی ${fmt(s.inventory)} = <b>${fmt(s.totalAssets)}</b><br>بدهی‌ها: پرداختنی ${fmt(s.ap)} + مالیات ${fmt(s.tax)} = <b>${fmt(s.totalLiab)}</b><br>سرمایه: ${fmt(s.capital)} - برداشت ${fmt(s.drawings)} + سود ${fmt(s.netProfit)} = <b>${fmt(s.totalEquity)}</b>`;
-  }else if(/نقطه سر به سر|سر به سر|پیش‌بینی/.test(q)){
-    const gm=s.rev>0?Math.max(.05,(s.rev-s.cogs)/s.rev):.3;
-    const fixed=Math.max(1,s.exp),bep=Math.round(fixed/gm);
-    const dates=[...new Set(orders.map(o=>o.date))];
-    const avgDaily=dates.length?s.rev/Math.max(1,dates.length):s.rev;
-    res=`🎯 <b>نقطه سر به سر (BEP)</b><br>هزینه ثابت: ${fmt(fixed)}<br>حاشیه سود ناخالص: ${(gm*100).toFixed(1)}٪<br>فروش لازم برای سر به سر: <b>${fmt(bep)}</b><br>میانگین فروش روزانه: ${fmt(Math.round(avgDaily))}<br>پیش‌بینی فردا (رشد ۵٪ کمپین): ${fmt(Math.round(avgDaily*1.05))}`;
-  }else if(/دینار|دلار|طلا|ارز/.test(q)){
-    res=`💱 <b>نرخ روز دینار و ارز</b><br>دینار: ${fmt(r.dinar)} | دلار: ${fmt(r.usd)} | طلا: ${fmt(r.gold)}<br>${(r.gold||r.dinar)?'🤖 توصیه: قیمت محصولات طلا/نقره و کالاهای وارداتی را پله‌ای بازنگری کنید؛ قیمت‌گذاری روانی (مثلاً ۸۴۹,۰۰۰ به‌جای ۸۵۰,۰۰۰) اثر بهتری دارد.':'هنوز نرخی ثبت نشده؛ از بخش نرخ روز وارد کنید.'}`;
-  }else if(/مالیات/.test(q)){
-    res=`🏛️ <b>مالیات (۱۰٪)</b><br>مالیات بر اساس سود قبل از مالیات (${fmt(s.profitBeforeTax)}): <b>${fmt(s.tax)}</b><br>توصیه: ۱۰٪ هر فروش را در حساب «مالیات پرداختنی» کنار بگذارید.`;
-  }else if(/موجودی/.test(q)){
-    res=`📦 <b>ارزش موجودی کالا</b><br>موجودی دفتری: ${fmt(s.inventory-s.catalogCost)}<br>ارزش تقریبی کاتالوگ (۷۰٪): ${fmt(s.catalogCost)}<br>مجموع: <b>${fmt(s.inventory)}</b>`;
-  }else{
-    res=`📊 خلاصه: درآمد ${fmt(s.rev)} | سود خالص ${fmt(s.netProfit)} | صندوق ${fmt(s.cash)}<br>بپرسید: «سود و زیان»، «ترازنامه»، «نقطه سر به سر»، «مالیات»، «ارزش موجودی»، «نرخ دینار».`;
-  }
-  setTimeout(()=>accMsg(res),150);
+ const inp=document.getElementById('accInp');if(!inp)return;
+ const q=esc(inp.value.trim());if(!q)return;
+ accMsg(q,true);inp.value='';
+ const s=accSummary(),r=dailyRates;let res='';
+ if(/سود|زیان|درآمد|هزینه|فروش/.test(q)){
+  res=`📊 <b>صورت سود و زیان</b><br>درآمد خالص: ${fmt(s.rev)}<br>بهای تمام‌شده: ${fmt(s.cogs)}<br>سود ناخالص: ${fmt(s.grossProfit)}<br>هزینه‌ها: ${fmt(s.exp)}<br>سود قبل از مالیات: ${fmt(s.profitBeforeTax)}<br>مالیات (۱۰٪): ${fmt(s.tax)}<br><b>سود خالص: ${fmt(s.netProfit)}</b>`+(s.rev>0?`<br>💡 حاشیه سود خالص: ${(s.netProfit/s.rev*100).toFixed(1)}٪`:'');
+ }else if(/ترازنامه|دارایی|بدهی|نقد|سرمایه/.test(q)){
+  res=`⚖️ <b>ترازنامه (خلاصه)</b><br>دارایی‌ها: صندوق/بانک ${fmt(s.cash)} + دریافتنی ${fmt(s.ar)} + موجودی ${fmt(s.inventory)} = <b>${fmt(s.totalAssets)}</b><br>بدهی‌ها: پرداختنی ${fmt(s.ap)} + مالیات ${fmt(s.tax)} = <b>${fmt(s.totalLiab)}</b><br>سرمایه: ${fmt(s.capital)} - برداشت ${fmt(s.drawings)} + سود ${fmt(s.netProfit)} = <b>${fmt(s.totalEquity)}</b>`;
+ }else if(/نقطه سر به سر|سر به سر|پیش‌بینی/.test(q)){
+  const gm=s.rev>0?Math.max(.05,(s.rev-s.cogs)/s.rev):.3;
+  const fixed=Math.max(1,s.exp),bep=Math.round(fixed/gm);
+  const dates=[...new Set(orders.map(o=>o.date))];
+  const avgDaily=dates.length?s.rev/Math.max(1,dates.length):s.rev;
+  res=`🎯 <b>نقطه سر به سر (BEP)</b><br>هزینه ثابت: ${fmt(fixed)}<br>حاشیه سود ناخالص: ${(gm*100).toFixed(1)}٪<br>فروش لازم برای سر به سر: <b>${fmt(bep)}</b><br>میانگین فروش روزانه: ${fmt(Math.round(avgDaily))}<br>پیش‌بینی فردا (رشد ۵٪ کمپین): ${fmt(Math.round(avgDaily*1.05))}`;
+ }else if(/دینار|دلار|طلا|ارز/.test(q)){
+  res=`💱 <b>نرخ روز دینار و ارز</b><br>دینار: ${fmt(r.dinar)} | دلار: ${fmt(r.usd)} | طلا: ${fmt(r.gold)}<br>${(r.gold||r.dinar)?'🤖 توصیه: قیمت محصولات طلا/نقره و کالاهای وارداتی را پله‌ای بازنگری کنید؛ قیمت‌گذاری روانی (مثلاً ۸۴۹,۰۰۰ به‌جای ۸۵۰,۰۰۰) اثر بهتری دارد.':'هنوز نرخی ثبت نشده؛ از بخش نرخ روز وارد کنید.'}`;
+ }else if(/مالیات/.test(q)){
+  res=`🏛️ <b>مالیات (۱۰٪)</b><br>مالیات بر اساس سود قبل از مالیات (${fmt(s.profitBeforeTax)}): <b>${fmt(s.tax)}</b><br>توصیه: ۱۰٪ هر فروش را در حساب «مالیات پرداختنی» کنار بگذارید.`;
+ }else if(/موجودی/.test(q)){
+  res=`📦 <b>ارزش موجودی کالا</b><br>موجودی دفتری: ${fmt(s.inventory-s.catalogCost)}<br>ارزش تقریبی کاتالوگ (۷۰٪): ${fmt(s.catalogCost)}<br>مجموع: <b>${fmt(s.inventory)}</b>`;
+ }else{
+  res=`📊 خلاصه: درآمد ${fmt(s.rev)} | سود خالص ${fmt(s.netProfit)} | صندوق ${fmt(s.cash)}<br>بپرسید: «سود و زیان»، «ترازنامه»، «نقطه سر به سر»، «مالیات»، «ارزش موجودی»، «نرخ دینار».`;
+ }
+ setTimeout(()=>accMsg(res),150);
 }
 
-/* =========================================================
-   🧠 همکار بازاریابی و اقتصاد AI (مدیر)
-   ========================================================= */
+/* بازاریابی */
 const MKT_BOOKS=[
 {t:'آمیخته بازاریابی 4Ps',a:'مک‌کارتی',d:'محصول، قیمت، مکان، ترویج؛ برای هر محصول پرطرفدار باندل (محصول+مکمل) بسازید.'},
 {t:'مدل AIDA',a:'قاعده فروش',d:'توجه → علاقه → تمایل → اقدام؛ عنوان جذاب، مزیت، اثبات اجتماعی، دکمه خرید واضح.'},
@@ -1176,86 +1692,88 @@ const MKT_BOOKS=[
 {t:'مرد ثروتمندترین بابلی',a:'جورج کلاسون',d:'اول به خودت بپرداز (۱۰٪ پس‌انداز)، بدهی بد را حذف کن، سرمایه‌گذاری را یاد بگیر.'}
 ];
 function renderMarketing(){
-  if(!isAdmin)return;
-  const box=document.getElementById('mktBooks');
-  if(box&&!box.dataset.ready){
-    box.innerHTML=MKT_BOOKS.map((b,i)=>`<div class="book-card" onclick="mktBook(${i})"><b>${esc(b.t)}</b>${esc(b.a||'')}<br>${esc(b.d)}</div>`).join('');
-    box.dataset.ready='1';
-  }
+ if(!isAdmin)return;
+ const box=document.getElementById('mktBooks');
+ if(box&&!box.dataset.ready){
+  box.innerHTML=MKT_BOOKS.map((b,i)=>`<div class="book-card" onclick="mktBook(${i})"><b>${esc(b.t)}</b>${esc(b.a||'')}<br>${esc(b.d)}</div>`).join('');
+  box.dataset.ready='1';
+ }
 }
 function mktMsg(html,isUser=false){
-  const box=document.getElementById('mktMsgs');if(!box)return;
-  const d=document.createElement('div');d.className=isUser?'m-usr':'m-bot';d.innerHTML=html;
-  box.appendChild(d);box.scrollTop=box.scrollHeight;
+ const box=document.getElementById('mktMsgs');if(!box)return;
+ const d=document.createElement('div');d.className=isUser?'m-usr':'m-bot';d.innerHTML=html;
+ box.appendChild(d);box.scrollTop=box.scrollHeight;
 }
 function mktBook(i){const b=MKT_BOOKS[i];if(!b)return;askMKT('خلاصه کتاب '+b.t+' و کاربرد در فروشگاه')}
 function askMKT(q){const el=document.getElementById('mktInp');if(el)el.value=q;sendMKT()}
 function storeStats(){
-  const totalSales=orders.reduce((s,o)=>s+Number(o.total||0),0);
-  const count=orders.length,aov=count?Math.round(totalSales/count):0;
-  const itemCount={};
-  orders.forEach(o=>{if(Array.isArray(o.items))o.items.forEach(it=>{itemCount[it.id]=(itemCount[it.id]||0)+Number(it.qty||1)})});
-  let topProd=null,topQty=0;
-  Object.keys(itemCount).forEach(id=>{const p=products.find(x=>String(x.id)===String(id));if(p&&itemCount[id]>topQty){topQty=itemCount[id];topProd=p}});
-  if(!topProd)topProd=products.slice().sort((a,b)=>(b.old-b.price)-(a.old-a.price))[0]||products[0]||null;
-  const cats={};products.forEach(p=>{cats[p.cat]=(cats[p.cat]||0)+1});
-  const topCats=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
-  const discounts=products.filter(p=>p.old>p.price).length;
-  return {totalSales,count,aov,productCount:products.length,topProd,topQty,topCats,discounts};
+ const totalSales=orders.reduce((s,o)=>s+Number(o.total||0),0);
+ const count=orders.length,aov=count?Math.round(totalSales/count):0;
+ const itemCount={};
+ orders.forEach(o=>{if(Array.isArray(o.items))o.items.forEach(it=>{itemCount[it.id]=(itemCount[it.id]||0)+Number(it.qty||1)})});
+ let topProd=null,topQty=0;
+ Object.keys(itemCount).forEach(id=>{const p=products.find(x=>String(x.id)===String(id));if(p&&itemCount[id]>topQty){topQty=itemCount[id];topProd=p}});
+ if(!topProd)topProd=products.slice().sort((a,b)=>(b.old-b.price)-(a.old-a.price))[0]||products[0]||null;
+ const cats={};products.forEach(p=>{cats[p.cat]=(cats[p.cat]||0)+1});
+ const topCats=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
+ const discounts=products.filter(p=>p.old>p.price).length;
+ return {totalSales,count,aov,productCount:products.length,topProd,topQty,topCats,discounts};
 }
 function sendMKT(){
-  const inp=document.getElementById('mktInp');if(!inp)return;
-  const q=esc(inp.value.trim());if(!q)return;
-  mktMsg(q,true);inp.value='';
-  const st=storeStats(),r=dailyRates;let res='';
-  const topName=st.topProd?esc(st.topProd.name):'محصول پرفروش';
-  const topCat=st.topCats[0]||'غذایی';
-  if(/SWOT|تحلیل|فروشگاه من|وضعیت/.test(q)){
-    res=`📊 <b>تحلیل فروشگاه هوشمند بازار</b><br>فروش کل: ${fmt(st.totalSales)} | سفارش‌ها: ${st.count.toLocaleString('fa-IR')} | میانگین سبد: ${fmt(st.aov)}<br>محصول پرفروش/پیشنهادی: ${topName}<br>دسته‌های اصلی: ${st.topCats.join('، ')||'—'}<br><br><b>SWOT:</b><br>✅ قوت: تنوع ${st.productCount.toLocaleString('fa-IR')} کالایی، ${st.discounts.toLocaleString('fa-IR')} کالای تخفیف‌دار، تحویل سریع و پلاس.<br>⚠️ ضعف: ${st.count<5?'تعداد سفارش کم است؛ به محتوا و اعتمادسازی نیاز دارید.':'نرخ تبدیل را با A/B تست بهبود دهید.'}<br>🚀 فرصت: کمپین ۷ روزه، باندل‌سازی (${topCat} + مکمل)، قیمت‌گذاری روانی، اینستاگرام و کد معرف.<br>🛡️ تهدید: رقبا، تورم/نرخ ارز، رهاسازی سبد خرید.<br><br><b>۳ اقدام فوری:</b><br>۱) باندل محصول پرفروش با مکمل + ارسال رایگان بالای ${fmt(Math.max(290000,Math.round(st.aov*1.2)))}<br>۲) کمپین ۷ روزه با تخفیف پلکانی و تایمر کمیابی<br>۳) جمع‌آوری نظر مشتریان و انتشار در صفحه محصول (اثبات اجتماعی)`;
-  }else if(/کمپین|۷ روزه|برنامه/.test(q)){
-    res=`🚀 <b>کمپین ۷ روزه فروش</b> (محور: ${topName})<br>روز ۱: تیزر و معرفی مزیت + کد HOSH10<br>روز ۲: باندل ${topCat} + مکمل با ۱۰٪ تخفیف<br>روز ۳: اثبات اجتماعی (نظرات/تصاویر مشتریان)<br>روز ۴: لایو/استوری پرسش و پاسخ + تخفیف محدود ۳ ساعته<br>روز ۵: همکاری با ۲ پیج محلی + کد معرف<br>روز ۶: یادآوری سبد رهاشده با پیام «ظرفیت محدود»<br>روز ۷: فروش ویژه پایانی + قرعه‌کشی خریداران<br><b>KPI:</b> بازدید، نرخ تبدیل، AOV، ROI. هدف AOV: ${fmt(Math.round(st.aov*1.15))}`;
-  }else if(/قیمت|تخفیف|لنگر|روانی|طعمه/.test(q)){
-    const ps=products.slice(0,3).map(p=>{
-      const charm=p.price>=100000?Math.round(p.price/10000)*10000-1000:Math.max(9000,Math.round(p.price/1000)*1000-1000);
-      return `• ${esc(p.name)}: ${fmt(p.price)} ← پیشنهاد ${fmt(charm)}`;
-    }).join('<br>');
-    res=`💰 <b>ترفندهای قیمت‌گذاری روانی</b><br>۱) لنگر قیمتی: قیمت قبل را خط‌خورده نشان دهید (${st.discounts} کالا این ویژگی را دارند).<br>۲) جادوی ۹۹: مثلاً ۸۴۹,۰۰۰ به‌جای ۸۵۰,۰۰۰.<br>۳) اثر طعمه (Decoy): یک گزینه گران‌تر بگذارید تا گزینه میانی جذاب شود.<br>۴) باندل و ارسال رایگان: آستانه ${fmt(Math.max(290000,Math.round(st.aov*1.2)))}.<br><br><b>پیشنهاد روی محصولات:</b><br>${ps}<br>💡 در تورم، کاهش حجم بسته را به‌جای افزایش شدید قیمت امتحان کنید.`;
-  }else if(/سبد|مکمل|کراس|باندل|upsell/.test(q)){
-    res=`🛒 <b>افزایش سبد خرید (Cross-sell/Upsell)</b><br>میانگین سبد فعلی: ${fmt(st.aov)}<br>۱) باندل دسته‌های مکمل: غذایی + نوشیدنی، شوینده + بهداشتی، دیجیتال + لوازم خانگی.<br>۲) آستانه ارسال رایگان: ${fmt(Math.max(290000,Math.round(st.aov*1.2)))}<br>۳) نمایش «مشتریان دیگر این را خریدند» کنار ${topName}.<br>۴) Upsell: نسخه اقتصادی → اقتصادی‌تر با ۲۰٪ حجم بیشتر.<br>۵) تخفیف پلکانی: ۲ کالا ۵٪، ۳ کالا ۱۰٪.`;
-  }else if(/اینستاگرام|محتوا|تبلیغ|پست|ریلز/.test(q)){
-    res=`📱 <b>ایده محتوای ۵ روزه اینستاگرام</b><br>۱) ریلز معرفی ${topName} با قلاب «چرا این محصول را همه می‌خرند؟»<br>۲) استوری نظرسنجی «کدام را می‌خواهید؟» (تعهد و ثبات)<br>۳) پست مقایسه قیمت/کیفیت (لنگر قیمتی)<br>۴) پشت‌صحنه بسته‌بندی و ارسال سریع (اعتماد)<br>۵) کمپین کد معرف: «برای دوستت بفرست، هر دو ۱۰٪ تخفیف»<br>هشتگ‌ها: #هوشمند_بازار #خرید_آنلاین #${topCat}`;
-  }else if(/کتاب|مدل|ترفند|قانون|خلاصه/.test(q)){
-    const found=MKT_BOOKS.filter(b=>q.includes(b.t)||q.includes(b.t.split(' ')[0])||b.t.includes(q)||b.d.includes(q)||(b.a&&q.includes(b.a)));
-    if(found.length){
-      res=found.slice(0,3).map(b=>`📚 <b>${esc(b.t)}</b> ${esc(b.a||'')}<br>${esc(b.d)}<br><i>کاربرد:</i> ${b.t.includes('نفوذ')?'از کمیابی و اثبات اجتماعی استفاده کنید.':b.t.includes('قلاب')?'باشگاه مشتریان و کد تخفیف هفتگی راه‌اندازی کنید.':b.t.includes('قیمت')?'قیمت‌ها را با لنگر و جادوی ۹۹ بازطراحی کنید.':'یک اقدام کوچک این هفته اجرا و نتیجه را اندازه‌گیری کنید.'}`).join('<hr>');
-    }else{
-      res='📚 <b>کتاب‌ها و مدل‌های موجود:</b><br>'+MKT_BOOKS.slice(0,8).map(b=>'• '+esc(b.t)+' — '+esc(b.a||'')).join('<br>')+'<br>نام کتاب یا مدل را بپرسید تا خلاصه و کاربردش را بگویم.';
-    }
-  }else if(/تورم|اقتصاد|نرخ|دینار|طلا|دلار/.test(q)){
-    res=`📈 <b>تحلیل اقتصادی و قیمت‌گذاری</b><br>نرخ روز: دینار ${fmt(r.dinar)} | دلار ${fmt(r.usd)} | طلا ${fmt(r.gold)}<br>• تورم: قیمت‌ها را پله‌ای افزایش دهید و حجم بسته را کوچک‌تر کنید.<br>• کشش قیمتی: روی کالاهای ضروری (${st.topCats.join('، ')}) حاشیه کمتر و روی لوکس‌ها بیشتر بگیرید.<br>• نقدینگی: ۱۰٪ فروش برای مالیات و ۵٪ ذخیره پیش‌بینی‌نشده کنار بگذارید.<br>• پوشش تورم: بخشی از سود را به طلا/کالای پرگردش تبدیل کنید.`;
+ const inp=document.getElementById('mktInp');if(!inp)return;
+ const q=esc(inp.value.trim());if(!q)return;
+ mktMsg(q,true);inp.value='';
+ const st=storeStats(),r=dailyRates;let res='';
+ const topName=st.topProd?esc(st.topProd.name):'محصول پرفروش';
+ const topCat=st.topCats[0]||'غذایی';
+ if(/SWOT|تحلیل|فروشگاه من|وضعیت/.test(q)){
+  res=`📊 <b>تحلیل فروشگاه هوشمند بازار</b><br>فروش کل: ${fmt(st.totalSales)} | سفارش‌ها: ${st.count.toLocaleString('fa-IR')} | میانگین سبد: ${fmt(st.aov)}<br>محصول پرفروش/پیشنهادی: ${topName}<br>دسته‌های اصلی: ${st.topCats.join('، ')||'—'}<br><br><b>SWOT:</b><br>✅ قوت: تنوع ${st.productCount.toLocaleString('fa-IR')} کالایی، ${st.discounts.toLocaleString('fa-IR')} کالای تخفیف‌دار، تحویل سریع و پلاس.<br>⚠️ ضعف: ${st.count<5?'تعداد سفارش کم است؛ به محتوا و اعتمادسازی نیاز دارید.':'نرخ تبدیل را با A/B تست بهبود دهید.'}<br>🚀 فرصت: کمپین ۷ روزه، باندل‌سازی (${topCat} + مکمل)، قیمت‌گذاری روانی، اینستاگرام و کد معرف.<br>🛡️ تهدید: رقبا، تورم/نرخ ارز، رهاسازی سبد خرید.<br><br><b>۳ اقدام فوری:</b><br>۱) باندل محصول پرفروش با مکمل + ارسال رایگان بالای ${fmt(Math.max(290000,Math.round(st.aov*1.2)))}<br>۲) کمپین ۷ روزه با تخفیف پلکانی و تایمر کمیابی<br>۳) جمع‌آوری نظر مشتریان و انتشار در صفحه محصول (اثبات اجتماعی)`;
+ }else if(/کمپین|۷ روزه|برنامه/.test(q)){
+  res=`🚀 <b>کمپین ۷ روزه فروش</b> (محور: ${topName})<br>روز ۱: تیزر و معرفی مزیت + کد HOSH10<br>روز ۲: باندل ${topCat} + مکمل با ۱۰٪ تخفیف<br>روز ۳: اثبات اجتماعی (نظرات/تصاویر مشتریان)<br>روز ۴: لایو/استوری پرسش و پاسخ + تخفیف محدود ۳ ساعته<br>روز ۵: همکاری با ۲ پیج محلی + کد معرف<br>روز ۶: یادآوری سبد رهاشده با پیام «ظرفیت محدود»<br>روز ۷: فروش ویژه پایانی + قرعه‌کشی خریداران<br><b>KPI:</b> بازدید، نرخ تبدیل، AOV، ROI. هدف AOV: ${fmt(Math.round(st.aov*1.15))}`;
+ }else if(/قیمت|تخفیف|لنگر|روانی|طعمه/.test(q)){
+  const ps=products.slice(0,3).map(p=>{
+   const charm=p.price>=100000?Math.round(p.price/10000)*10000-1000:Math.max(9000,Math.round(p.price/1000)*1000-1000);
+   return `• ${esc(p.name)}: ${fmt(p.price)} ← پیشنهاد ${fmt(charm)}`;
+  }).join('<br>');
+  res=`💰 <b>ترفندهای قیمت‌گذاری روانی</b><br>۱) لنگر قیمتی: قیمت قبل را خط‌خورده نشان دهید (${st.discounts} کالا این ویژگی را دارند).<br>۲) جادوی ۹۹: مثلاً ۸۴۹,۰۰۰ به‌جای ۸۵۰,۰۰۰.<br>۳) اثر طعمه (Decoy): یک گزینه گران‌تر بگذارید تا گزینه میانی جذاب شود.<br>۴) باندل و ارسال رایگان: آستانه ${fmt(Math.max(290000,Math.round(st.aov*1.2)))}.<br><br><b>پیشنهاد روی محصولات:</b><br>${ps}<br>💡 در تورم، کاهش حجم بسته را به‌جای افزایش شدید قیمت امتحان کنید.`;
+ }else if(/سبد|مکمل|کراس|باندل|upsell/.test(q)){
+  res=`🛒 <b>افزایش سبد خرید (Cross-sell/Upsell)</b><br>میانگین سبد فعلی: ${fmt(st.aov)}<br>۱) باندل دسته‌های مکمل: غذایی + نوشیدنی، شوینده + بهداشتی، دیجیتال + لوازم خانگی.<br>۲) آستانه ارسال رایگان: ${fmt(Math.max(290000,Math.round(st.aov*1.2)))}<br>۳) نمایش «مشتریان دیگر این را خریدند» کنار ${topName}.<br>۴) Upsell: نسخه اقتصادی → اقتصادی‌تر با ۲۰٪ حجم بیشتر.<br>۵) تخفیف پلکانی: ۲ کالا ۵٪، ۳ کالا ۱۰٪.`;
+ }else if(/اینستاگرام|محتوا|تبلیغ|پست|ریلز/.test(q)){
+  res=`📱 <b>ایده محتوای ۵ روزه اینستاگرام</b><br>۱) ریلز معرفی ${topName} با قلاب «چرا این محصول را همه می‌خرند؟»<br>۲) استوری نظرسنجی «کدام را می‌خواهید؟» (تعهد و ثبات)<br>۳) پست مقایسه قیمت/کیفیت (لنگر قیمتی)<br>۴) پشت‌صحنه بسته‌بندی و ارسال سریع (اعتماد)<br>۵) کمپین کد معرف: «برای دوستت بفرست، هر دو ۱۰٪ تخفیف»<br>هشتگ‌ها: #هوشمند_بازار #خرید_آنلاین #${topCat}`;
+ }else if(/کتاب|مدل|ترفند|قانون|خلاصه/.test(q)){
+  const found=MKT_BOOKS.filter(b=>q.includes(b.t)||q.includes(b.t.split(' ')[0])||b.t.includes(q)||b.d.includes(q)||(b.a&&q.includes(b.a)));
+  if(found.length){
+   res=found.slice(0,3).map(b=>`📚 <b>${esc(b.t)}</b> ${esc(b.a||'')}<br>${esc(b.d)}<br><i>کاربرد:</i> ${b.t.includes('نفوذ')?'از کمیابی و اثبات اجتماعی استفاده کنید.':b.t.includes('قلاب')?'باشگاه مشتریان و کد تخفیف هفتگی راه‌اندازی کنید.':b.t.includes('قیمت')?'قیمت‌ها را با لنگر و جادوی ۹۹ بازطراحی کنید.':'یک اقدام کوچک این هفته اجرا و نتیجه را اندازه‌گیری کنید.'}`).join('<hr>');
   }else{
-    res=`🧠 من همکار بازاریابی و اقتصاد شما هستم. خلاصه: فروش ${fmt(st.totalSales)} | سبد ${fmt(st.aov)} | پرفروش: ${topName}.<br>بپرسید: «SWOT فروشگاه من»، «کمپین ۷ روزه»، «قیمت‌گذاری روانی»، «افزایش سبد خرید»، «ایده اینستاگرام»، «خلاصه کتاب نفوذ» یا «تحلیل تورم».`;
+   res='📚 <b>کتاب‌ها و مدل‌های موجود:</b><br>'+MKT_BOOKS.slice(0,8).map(b=>'• '+esc(b.t)+' — '+esc(b.a||'')).join('<br>')+'<br>نام کتاب یا مدل را بپرسید تا خلاصه و کاربردش را بگویم.';
   }
-  setTimeout(()=>mktMsg(res),180);
+ }else if(/تورم|اقتصاد|نرخ|دینار|طلا|دلار/.test(q)){
+  res=`📈 <b>تحلیل اقتصادی و قیمت‌گذاری</b><br>نرخ روز: دینار ${fmt(r.dinar)} | دلار ${fmt(r.usd)} | طلا ${fmt(r.gold)}<br>• تورم: قیمت‌ها را پله‌ای افزایش دهید و حجم بسته را کوچک‌تر کنید.<br>• کشش قیمتی: روی کالاهای ضروری (${st.topCats.join('، ')}) حاشیه کمتر و روی لوکس‌ها بیشتر بگیرید.<br>• نقدینگی: ۱۰٪ فروش برای مالیات و ۵٪ ذخیره پیش‌بینی‌نشده کنار بگذارید.<br>• پوشش تورم: بخشی از سود را به طلا/کالای پرگردش تبدیل کنید.`;
+ }else{
+  res=`🧠 من همکار بازاریابی و اقتصاد شما هستم. خلاصه: فروش ${fmt(st.totalSales)} | سبد ${fmt(st.aov)} | پرفروش: ${topName}.<br>بپرسید: «SWOT فروشگاه من»، «کمپین ۷ روزه»، «قیمت‌گذاری روانی»، «افزایش سبد خرید»، «ایده اینستاگرام»، «خلاصه کتاب نفوذ» یا «تحلیل تورم».`;
+ }
+ setTimeout(()=>mktMsg(res),180);
 }
 
 /* لمس ۵ باره بنر برای ورود مخفی مدیر */
 document.querySelector('.hero-banner').addEventListener('click',()=>{
-  logoTaps++;setTimeout(()=>logoTaps=0,1500);
-  if(logoTaps===5){logoTaps=0;showAdminLogin()}
+ logoTaps++;setTimeout(()=>logoTaps=0,1500);
+ if(logoTaps===5){logoTaps=0;showAdminLogin()}
 });
 
 /* تایمر شگفت‌انگیز */
 let secLeft=7*3600+22*60;
 setInterval(()=>{
-  if(secLeft>0)secLeft--;
-  const h=String(Math.floor(secLeft/3600)).padStart(2,'0');
-  const m=String(Math.floor((secLeft%3600)/60)).padStart(2,'0');
-  const s=String(secLeft%60).padStart(2,'0');
-  const fa=n=>n.replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
-  document.getElementById('flashTimer').innerText=fa(`${h}:${m}:${s}`);
+ if(secLeft>0)secLeft--;
+ const h=String(Math.floor(secLeft/3600)).padStart(2,'0');
+ const m=String(Math.floor((secLeft%3600)/60)).padStart(2,'0');
+ const s=String(secLeft%60).padStart(2,'0');
+ const fa=n=>n.replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+ document.getElementById('flashTimer').innerText=fa(`${h}:${m}:${s}`);
 },1000);
 
+/* شروع */
+initAdminSession();
 renderHome();updateBadge();updateVerifyBadges();updateCartLockUI();
 document.body.classList.toggle('admin-mode',isAdmin);
 updateCopilotTip('home');
