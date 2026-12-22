@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shop_bazar | فروشگاه هوشمند</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
+  :root{--p:#6b21a8;--p2:#9333ea;--p3:#f3e8ff;--bg:#f6f4fa;--txt:#2d1b4e;--muted:#7c728e;--red:#d81b60}
+  body{background:var(--bg);color:var(--txt);padding-bottom:76px;font-size:13px}
+  button{cursor:pointer;font-family:inherit;border:none}
+  .hidden{display:none!important}
+
+  /* هدر بالا */
+  .top-bar{background:#fff;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;position:sticky;top:0;z-index:40}
+  .loc{font-size:11px;color:#555;display:flex;align-items:center;gap:4px;font-weight:bold}
+  .bell{background:var(--p3);color:var(--p);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;position:relative}
+  .bell::after{content:'';position:absolute;top:5px;right:6px;width:7px;height:7px;background:#ef4444;border-radius:50%}
+
+  /* کارت‌های بالای صفحه */
+  .top-cats{display:flex;gap:8px;padding:8px 10px;overflow-x:auto;background:#fff;border-bottom:1px solid #eee}
+  .tc-item{min-width:64px;background:#faf8ff;border:1px solid #eadcff;border-radius:10px;padding:6px 4px;text-align:center;font-size:10px;font-weight:bold;color:var(--txt)}
+  .tc-item span{display:block;font-size:20px;margin-bottom:3px}
+
+  /* نوار جستجو */
+  .search-bar-wrap{background:#fff;padding:8px 10px;display:flex;gap:6px;align-items:center}
+  .search-inner{flex:1;background:#f3effa;border-radius:12px;padding:8px 10px;display:flex;align-items:center;gap:6px;border:1px solid #e2d5f8}
+  .search-inner input{flex:1;border:none;background:transparent;outline:none;font-size:12px}
+  .icon-btn{background:var(--p3);color:var(--p);width:32px;height:32px;border-radius:10px;font-size:15px;display:flex;align-items:center;justify-content:center}
+
+  /* فیلترها */
+  .filter-row{display:flex;gap:12px;padding:6px 12px;background:#fff;font-size:11px;overflow-x:auto;border-bottom:1px solid #eee}
+  .f-item{padding-bottom:4px;white-space:nowrap;color:#666}
+  .f-item.active{color:var(--p);font-weight:bold;border-bottom:2px solid var(--p)}
+
+  /* بنر اصلی */
+  .hero-banner{margin:10px;border-radius:14px;padding:16px;background:linear-gradient(135deg,#4c1d95,#7e22ce,#c084fc);color:#fff;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 14px rgba(107,33,168,.2)}
+  .hero-banner h3{font-size:15px;margin-bottom:5px}
+  .hero-banner p{font-size:11px;opacity:.9;margin-bottom:8px}
+  .hero-btn{background:#fff;color:var(--p);padding:6px 12px;border-radius:20px;font-size:11px;font-weight:bold}
+
+  /* آیکون‌های دایره‌ای خدمات */
+  .quick-circles{display:flex;gap:12px;padding:8px 12px;overflow-x:auto;background:#fff;margin-bottom:8px}
+  .qc{text-align:center;font-size:10px;font-weight:bold;min-width:68px}
+  .qc-ic{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 5px;color:#fff}
+
+  /* بخش شگفت‌انگیز */
+  .flash-wrap{background:linear-gradient(180deg,#6b21a8,#a855f7);border-radius:14px;margin:8px 10px;padding:10px;color:#fff}
+  .flash-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .flash-title{font-weight:bold;font-size:14px;display:flex;align-items:center;gap:5px}
+  .timer{background:#2e1065;padding:4px 8px;border-radius:8px;font-size:12px;font-weight:bold;letter-spacing:1px}
+  .flash-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+  .flash-card{min-width:120px;background:#fff;color:var(--txt);border-radius:10px;padding:8px;text-align:center}
+  .flash-card .emoji{font-size:38px;background:var(--p3);border-radius:8px;padding:8px 0;margin-bottom:5px}
+  .flash-card h4{font-size:11px;margin-bottom:4px;height:28px;overflow:hidden}
+  .old-p{color:#999;text-decoration:line-through;font-size:10px}
+  .new-p{color:var(--p);font-weight:bold;font-size:12px}
+  .off-pill{background:var(--red);color:#fff;font-size:10px;padding:1px 6px;border-radius:10px;display:inline-block;margin:2px 0}
+
+  /* ۴ بنر تخفیف */
+  .promo-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 10px}
+  .promo-box{border-radius:12px;padding:12px;color:#fff;min-height:92px;display:flex;flex-direction:column;justify-content:space-between;font-weight:bold;font-size:12px}
+  .promo-box small{font-weight:normal;font-size:10px;opacity:.9}
+
+  /* گرید دایره‌ای دسته‌بندی‌ها */
+  .cat-circle-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:10px;background:#fff;margin:8px 0}
+  .cc{text-align:center;font-size:10px;font-weight:bold}
+  .cc-ic{width:54px;height:54px;border-radius:50%;background:var(--p3);display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 4px;border:1px solid #e2d5f8}
+
+  /* لیست پرفروش‌ترین‌ها و داغ‌ترین */
+  .section-head{display:flex;justify-content:space-between;align-items:center;padding:10px 12px 6px;font-size:14px;font-weight:bold}
+  .rank-list{padding:0 10px;display:flex;flex-direction:column;gap:8px}
+  .rank-card{background:#fff;border-radius:12px;padding:8px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 6px rgba(0,0,0,.03)}
+  .rank-num{background:var(--red);color:#fff;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:11px;flex-shrink:0}
+  .rank-img{font-size:32px;background:var(--p3);width:56px;height:56px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .rank-info{flex:1;font-size:12px;font-weight:bold;line-height:1.5}
+
+  /* نوار پایین */
+  .bottom-nav{position:fixed;bottom:0;right:0;left:0;background:#fff;box-shadow:0 -2px 12px rgba(107,33,168,.12);display:flex;justify-content:space-around;align-items:center;padding:6px 4px;z-index:60;border-top:1px solid #eee}
+  .nav-btn{background:none;color:#777;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 8px;position:relative}
+  .nav-btn span{font-size:19px}
+  .nav-btn.active{color:var(--p);font-weight:bold}
+  .badge{position:absolute;top:0;right:4px;background:var(--red);color:#fff;font-size:9px;padding:1px 5px;border-radius:10px;font-weight:bold}
+  .fab-support{position:fixed;bottom:72px;left:10px;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#6b21a8,#a855f7);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(107,33,168,.4);z-index:55}
+
+  /* صفحه محصولات / دسته‌بندی */
+  .page-pad{padding:10px}
+  .cats-scroll{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
+  .cat-chip{background:#fff;border:1px solid #ddd;padding:6px 12px;border-radius:16px;font-size:11px;white-space:nowrap;color:#444}
+  .cat-chip.active{background:var(--p);color:#fff;border-color:var(--p)}
+  .prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px}
+  .p-card{background:#fff;border-radius:12px;padding:8px;text-align:center;display:flex;flex-direction:column;justify-content:space-between;position:relative;box-shadow:0 2px 6px rgba(0,0,0,.03)}
+  .p-emoji{font-size:42px;background:var(--p3);border-radius:10px;padding:10px 0;margin-bottom:6px}
+  .p-title{font-size:11px;font-weight:bold;height:30px;overflow:hidden;margin-bottom:4px}
+  .buy-btn{background:var(--p);color:#fff;padding:6px;border-radius:8px;font-size:11px;font-weight:bold;width:100%;margin-top:6px}
+
+  /* AI Chat */
+  .ai-box{background:#fff;border-radius:14px;margin:10px;display:flex;flex-direction:column;height:calc(100vh - 165px);border:1px solid #e2d5f8;overflow:hidden}
+  .ai-head{background:linear-gradient(135deg,#4c1d95,#9333ea);color:#fff;padding:10px 12px;font-weight:bold;display:flex;justify-content:space-between;align-items:center}
+  .ai-msgs{flex:1;padding:10px;overflow-y:auto;background:#faf7ff;display:flex;flex-direction:column;gap:8px}
+  .m-bot{background:#fff;border:1px solid #e9d5ff;padding:8px 10px;border-radius:12px 12px 12px 2px;max-width:88%;line-height:1.7;align-self:flex-start}
+  .m-usr{background:var(--p);color:#fff;padding:8px 10px;border-radius:12px 12px 2px 12px;max-width:85%;align-self:flex-end}
+  .ai-chip{background:var(--p3);border-radius:8px;padding:5px 7px;margin-top:5px;display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:11px}
+  .ai-chip button{background:var(--p);color:#fff;padding:3px 7px;border-radius:6px;font-size:10px}
+  .ai-bar{display:flex;gap:5px;padding:8px;background:#fff;border-top:1px solid #eee}
+  .ai-bar input{flex:1;padding:8px;border:1px solid #d8b4fe;border-radius:8px;outline:none;font-size:12px}
+
+  /* سبد خرید و پروفایل */
+  .card-box{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:0 2px 6px rgba(0,0,0,.03)}
+  .card-box h3{font-size:13px;color:var(--p);margin-bottom:8px;border-bottom:1px solid #f0e6ff;padding-bottom:6px}
+  .inp{width:100%;padding:9px;border:1px solid #d8b4fe;border-radius:8px;margin-bottom:7px;font-size:12px;background:#fcfaff;outline:none}
+  .btn-p{background:var(--p);color:#fff;padding:10px;border-radius:8px;width:100%;font-weight:bold;font-size:12px}
+  .btn-sec{background:var(--p3);color:var(--p);padding:8px 10px;border-radius:8px;font-weight:bold;font-size:12px}
+
+  .prof-tabs{display:flex;background:#fff;border-bottom:1px solid #eee;margin-bottom:8px}
+  .ptab{flex:1;text-align:center;padding:10px 4px;font-size:12px;background:none;color:#666}
+  .ptab.active{color:var(--p);font-weight:bold;border-bottom:2px solid var(--p)}
+
+  .menu-row{display:flex;justify-content:space-between;align-items:center;padding:11px 4px;border-bottom:1px solid #f2ecfa;font-size:12px;font-weight:bold}
+  .menu-row:last-child{border-bottom:none}
+  .menu-row span.ic{font-size:16px;margin-left:6px}
+  .h-scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+  .mini-card{min-width:125px;background:#fff;border:1px solid #eee;border-radius:10px;padding:8px;text-align:center;font-size:11px}
+  .mini-card .e{font-size:32px;background:var(--p3);border-radius:8px;padding:6px 0;margin-bottom:4px}
+</style>
+</head>
+<body>
+
+<!-- ================= صفحه اصلی ================= -->
+<div id="page-home">
+  <div class="top-bar">
+    <div class="loc">📍 تحویل به خیابان آزادی، تهران</div>
+    <div class="bell">🔔</div>
+  </div>
+
+  <div class="top-cats">
+    <div class="tc-item" onclick="goCat('سوپرمارکت')"><span>🛒</span>سوپرمارکت</div>
+    <div class="tc-item" onclick="goCat('بازار')"><span>🏪</span>بازار</div>
+    <div class="tc-item" onclick="goCat('طلا و نقره')"><span>🪙</span>طلا و نقره</div>
+    <div class="tc-item" onclick="goCat('استایل')"><span>💄</span>استایل</div>
+    <div class="tc-item" onclick="goCat('دیجیتال')"><span>📱</span>دیجیتال</div>
+    <div class="tc-item" onclick="goCat('لوازم خانگی')"><span>🏠</span>لوازم خانگی</div>
+  </div>
+
+  <div class="search-bar-wrap">
+    <div class="search-inner">
+      <span>🔍</span>
+      <input id="searchMain" placeholder="جستجو در Shop_bazar..." oninput="renderHomeSearch()">
+      <button class="icon-btn" onclick="startVoice('searchMain')" title="تبدیل گفتار به نوشتار">🎤</button>
+      <button class="icon-btn" onclick="showPage('ai')" title="دستیار هوشمند">🤖</button>
+    </div>
+  </div>
+
+  <div class="filter-row">
+    <div class="f-item active">همه</div>
+    <div class="f-item">برای نقد</div>
+    <div class="f-item">برای شما</div>
+    <div class="f-item">کمپینگ و ماجراجویی</div>
+    <div class="f-item">سفر</div>
+  </div>
+
+  <div class="hero-banner">
+    <div>
+      <h3>اول ماه وقت سرمایه‌گذاریه!</h3>
+      <p>از سکه تا انگشتر طلا با قیمت ویژه</p>
+      <button class="hero-btn" onclick="goCat('طلا و نقره')">سرمایه‌گذاری کن</button>
+    </div>
+    <div style="font-size:46px">🪙</div>
+  </div>
+
+  <div class="quick-circles">
+    <div class="qc" onclick="goCat('طلا و نقره')"><div class="qc-ic" style="background:#0f766e">🪙</div>۳۰ گرم طلا ببر</div>
+    <div class="qc" onclick="goCat('استایل')"><div class="qc-ic" style="background:#d81b60">🎁</div>روز پدر</div>
+    <div class="qc" onclick="goCat('سوپرمارکت')"><div class="qc-ic" style="background:#eab308;color:#222">⚡</div>تحویل ۳ ساعته</div>
+    <div class="qc" onclick="goCat('لوازم خانگی')"><div class="qc-ic" style="background:#7e22ce">🏠</div>حراج لوازم برقی</div>
+  </div>
+
+  <!-- شگفت‌انگیز با تایمر -->
+  <div class="flash-wrap">
+    <div class="flash-head">
+      <div class="flash-title">🔥 شگفت‌انگیز فروشگاه</div>
+      <div class="timer" id="flashTimer">۰۷:۲۲:۰۰</div>
+    </div>
+    <div class="flash-row" id="flashRow"></div>
+  </div>
+
+  <!-- ۴ بنر تخفیف -->
+  <div class="promo-grid">
+    <div class="promo-box" style="background:linear-gradient(135deg,#e0f2fe,#bae6fd);color:#0c4a6e" onclick="goCat('لوازم خانگی')">
+      <div>❄️ حراج لوازم خانه و آشپزخانه</div><small>تخفیف تا ۴۰٪</small>
+    </div>
+    <div class="promo-box" style="background:linear-gradient(135deg,#7e22ce,#c084fc)" onclick="goCat('بهداشتی')">
+      <div>✨ تخفیف تا ۴۰٪ محصولات مو و پوست</div><small>اورجینال و تضمینی</small>
+    </div>
+    <div class="promo-box" style="background:linear-gradient(135deg,#0ea5e9,#38bdf8)" onclick="goCat('شوینده')">
+      <div>🧼 تخفیف تا ۴۰٪ شوینده و بهداشتی</div><small>خرید خانواده</small>
+    </div>
+    <div class="promo-box" style="background:linear-gradient(135deg,#4c1d95,#9333ea)" onclick="goCat('دیجیتال')">
+      <div>📱 حراج سرمه‌ای محصولات دیجیتال</div><small>ارسال فوری</small>
+    </div>
+  </div>
+
+  <!-- گرید دایره‌ای دسته‌بندی‌ها -->
+  <div class="cat-circle-grid">
+    <div class="cc" onclick="goCat('دیجیتال')"><div class="cc-ic">📱</div>موبایل</div>
+    <div class="cc" onclick="goCat('دیجیتال')"><div class="cc-ic">💻</div>کالای دیجیتال</div>
+    <div class="cc" onclick="goCat('لوازم خانگی')"><div class="cc-ic">🏠</div>لوازم خانگی برقی</div>
+    <div class="cc" onclick="goCat('استایل')"><div class="cc-ic">👕</div>مد و پوشاک</div>
+    <div class="cc" onclick="goCat('خودرو')"><div class="cc-ic">🏍️</div>خودرو و موتور</div>
+    <div class="cc" onclick="goCat('طلا و نقره')"><div class="cc-ic">🪙</div>طلا و نقره</div>
+    <div class="cc" onclick="goCat('بهداشتی')"><div class="cc-ic">🧴</div>آرایشی بهداشتی</div>
+    <div class="cc" onclick="goCat('سوپرمارکت')"><div class="cc-ic">🍚</div>سوپرمارکت</div>
+  </div>
+
+  <!-- پرفروش‌ترین‌ها -->
+  <div class="section-head"><span>🔥 پرفروش‌ترین‌ها</span></div>
+  <div class="rank-list" id="bestSellers"></div>
+
+  <!-- داغ‌ترین چند ساعت گذشته -->
+  <div class="section-head"><span>🔥 داغ‌ترین چند ساعت گذشته</span></div>
+  <div class="rank-list" id="hotItems" style="margin-bottom:12px"></div>
+</div>
+
+<!-- ================= صفحه دسته‌بندی / محصولات ================= -->
+<div id="page-cats" class="hidden page-pad">
+  <h3 style="margin-bottom:8px;color:var(--p)">🛍️ همه محصولات و دسته‌بندی‌ها</h3>
+  <div class="cats-scroll" id="catChips"></div>
+  <div id="searchResultCount" style="font-size:11px;color:#666;margin-bottom:8px"></div>
+  <div class="prod-grid" id="allProductsGrid"></div>
+</div>
+
+<!-- ================= صفحه هوش مصنوعی ================= -->
+<div id="page-ai" class="hidden">
+  <div class="ai-box">
+    <div class="ai-head">
+      <span>🤖 دستیار هوشمند Shop_bazar AI</span>
+      <span style="font-size:11px">گفتار به نوشتار فعال 🎤</span>
+    </div>
+    <div class="ai-msgs" id="aiMsgs">
+      <div class="m-bot">سلام! من هوش مصنوعی فروشگاه Shop_bazar هستم 🤖<br>بپرسید: «زیر ۱۰۰ هزار تومان»، «تخفیف‌دارها»، «شوینده»، «غذایی»، «سبدم چقدر شد؟» یا روی میکروفون بزنید و صحبت کنید!</div>
+    </div>
+    <div class="ai-bar">
+      <button class="icon-btn" onclick="startVoice('aiInp', true)">🎤</button>
+      <input id="aiInp" placeholder="سوال یا دستور خود را بنویسید..." onkeydown="if(event.key==='Enter')sendAI()">
+      <button class="btn-p" style="width:auto;padding:8px 12px" onclick="sendAI()">ارسال</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= صفحه سبد خرید ================= -->
+<div id="page-cart" class="hidden page-pad">
+  <div class="card-box">
+    <h3>🛒 سبد خرید شما</h3>
+    <div id="cartList"></div>
+    <div style="display:flex;gap:5px;margin:8px 0">
+      <input class="inp" id="couponInp" placeholder="کد تخفیف: HOSH10" style="margin:0">
+      <button class="btn-sec" onclick="applyCoupon()">اعمال</button>
+    </div>
+    <div id="cartTotals" style="line-height:2;font-size:12px"></div>
+  </div>
+  <div class="card-box">
+    <h3>📍 اطلاعات ارسال و پرداخت</h3>
+    <input class="inp" id="ordName" placeholder="نام و نام خانوادگی">
+    <input class="inp" id="ordPhone" placeholder="شماره موبایل">
+    <input class="inp" id="ordAddr" placeholder="آدرس کامل پستی">
+    <button class="btn-p" onclick="submitOrder()">💳 پرداخت و ثبت سفارش</button>
+  </div>
+</div>
+
+<!-- ================= صفحه حساب کاربری (طبق عکس‌های دیجی‌کالا) ================= -->
+<div id="page-profile" class="hidden">
+  <div class="prof-tabs">
+    <button class="ptab active" onclick="switchProfTab('info',this)">اطلاعات فردی</button>
+    <button class="ptab" onclick="switchProfTab('addr',this)">آدرس‌ها</button>
+    <button class="ptab" onclick="switchProfTab('fin',this)">مالی</button>
+    <button class="ptab" onclick="switchProfTab('sec',this)">امنیت حساب</button>
+  </div>
+
+  <div class="page-pad">
+    <!-- تب اطلاعات فردی -->
+    <div id="ptab-info">
+      <div class="card-box">
+        <h3>👤 اطلاعات حساب کاربری</h3>
+        <input class="inp" id="profName" placeholder="نام و نام خانوادگی" value="کاربر هوشمند">
+        <input class="inp" id="profPhone" placeholder="شماره موبایل" value="۰۹۱۲۰۰۰۰۰۰۰">
+        <input class="inp" id="profEmail" placeholder="ایمیل" value="user@shopbazar.ir">
+        <button class="btn-p" onclick="alert('اطلاعات فردی ذخیره شد ✅')">ذخیره تغییرات</button>
+      </div>
+      <div class="card-box">
+        <div class="menu-row" onclick="alert('اشتراک پلاس فعال شد ✨')"><span><span class="ic">✨</span> پلاس</span><span>‹</span></div>
+        <div class="menu-row" onclick="alert('لیست علاقه‌مندی‌ها خالی است')"><span><span class="ic">❤️</span> لیست‌های من</span><span>‹</span></div>
+        <div class="menu-row" onclick="alert('دیدگاه و پرسشی ثبت نشده')"><span><span class="ic">💬</span> دیدگاه‌ها و پرسش‌ها</span><span>‹</span></div>
+        <div class="menu-row" onclick="switchProfTab('addr')"><span><span class="ic">📌</span> آدرس‌ها</span><span>‹</span></div>
+        <div class="menu-row" onclick="alert('کارت هدیه: ۵۰,۰۰۰ تومان')"><span><span class="ic">🎁</span> کارت‌های هدیه</span><span>‹</span></div>
+        <div class="menu-row" onclick="alert('تنظیمات اعلان‌ها و پیامک‌ها')"><span><span class="ic">⚙️</span> تنظیمات اکانت</span><span>‹</span></div>
+        <div class="menu-row" onclick="showAdminLogin()"><span><span class="ic">🔐</span> پنل مدیریت فروشگاه (ویژه مدیر)</span><span>‹</span></div>
+        <div class="menu-row" onclick="alert('فرم ثبت‌نام فروشندگان Shop_bazar')"><span><span class="ic">🏪</span> در فروشگاه فروشنده شوید</span><span>‹</span></div>
+      </div>
+    </div>
+
+    <!-- تب آدرس‌ها -->
+    <div id="ptab-addr" class="hidden">
+      <div class="card-box">
+        <h3>📍 آدرس‌های ذخیره‌شده</h3>
+        <p style="font-size:12px;line-height:1.8">تهران، خیابان آزادی، پلاک ۱۲۴، واحد ۵<br>کد پستی: ۱۴۵۶۷۸۹۰۱۲</p>
+      </div>
+      <div class="card-box">
+        <h3>➕ افزودن آدرس جدید</h3>
+        <input class="inp" placeholder="استان و شهر">
+        <input class="inp" placeholder="آدرس کامل پستی">
+        <button class="btn-p" onclick="alert('آدرس جدید ثبت شد ✅')">ثبت آدرس</button>
+      </div>
+    </div>
+
+    <!-- تب مالی -->
+    <div id="ptab-fin" class="hidden">
+      <div class="card-box">
+        <h3>💳 کیف پول و تراکنش‌ها</h3>
+        <p style="font-size:12px;margin-bottom:8px">موجودی کیف پول: <b>۲۵۰,۰۰۰ تومان</b></p>
+        <button class="btn-p" onclick="alert('درگاه افزایش موجودی')">افزایش موجودی</button>
+      </div>
+    </div>
+
+    <!-- تب امنیت حساب (طبق اسکرین‌شات اول) -->
+    <div id="ptab-sec" class="hidden">
+      <div class="card-box">
+        <h3>🔑 مدیریت رمز عبور</h3>
+        <div class="menu-row" onclick="changePasswordUI()">
+          <span>🔑 تغییر رمز عبور<br><small style="font-weight:normal;color:#888">********</small></span><span>‹</span>
+        </div>
+      </div>
+      <div class="card-box">
+        <h3>🛡️ مدیریت حساب</h3>
+        <div class="menu-row" onclick="alert('سرویس‌های متصل: فروشگاه اپلیکیشن و وب')">
+          <span>🔗 سرویس‌های متصل<br><small style="font-weight:normal;color:#888">سرویس‌هایی که با حساب شما متصل شده‌اند</small></span><span>‹</span>
+        </div>
+        <div class="menu-row" onclick="alert('از حساب کاربری خارج شدید')">
+          <span>🚪 خروج از حساب کاربری</span><span>‹</span>
+        </div>
+        <div class="menu-row" onclick="if(confirm('حساب کاربری حذف شود؟'))alert('درخواست حذف ارسال شد')" style="color:#dc2626">
+          <span>💔 حذف حساب کاربری</span><span>‹</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- پرتکرارترین خریدهای شما (طبق عکس دوم) -->
+    <div class="section-head" style="padding:6px 0"><span>🛍️ پرتکرارترین خریدهای شما</span></div>
+    <div class="h-scroll" id="freqBuys"></div>
+  </div>
+</div>
+
+<!-- ================= صفحه پنل مدیریت امن ================= -->
+<div id="page-login" class="hidden page-pad">
+  <div class="card-box">
+    <h3>🔐 ورود مدیر فروشگاه</h3>
+    <input class="inp" id="adminPass" type="password" placeholder="رمز عبور مدیر">
+    <button class="btn-p" onclick="loginAdmin()">ورود به پنل</button>
+    <p id="loginMsg" style="color:#dc2626;font-size:12px;margin-top:6px"></p>
+  </div>
+</div>
+
+<div id="page-admin" class="hidden page-pad">
+  <button class="btn-sec" onclick="logoutAdmin()" style="margin-bottom:8px">⬅ خروج از پنل مدیریت</button>
+  <div class="card-box">
+    <h3>📊 آمار فروش</h3>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center">
+      <div><small>کالاها</small><br><b id="statP" style="color:var(--p);font-size:16px">۰</b></div>
+      <div><small>سفارش‌ها</small><br><b id="statO" style="color:var(--p);font-size:16px">۰</b></div>
+      <div><small>فروش</small><br><b id="statS" style="color:var(--p);font-size:13px">۰</b></div>
+    </div>
+  </div>
+  <div class="card-box">
+    <h3>➕ افزودن محصول جدید</h3>
+    <input class="inp" id="npName" placeholder="نام محصول">
+    <input class="inp" id="npCat" placeholder="دسته‌بندی (غذایی، شوینده، بهداشتی، دیجیتال، طلا و نقره...)">
+    <input class="inp" id="npPrice" type="number" placeholder="قیمت (تومان)">
+    <input class="inp" id="npOld" type="number" placeholder="قیمت قبل از تخفیف">
+    <input class="inp" id="npIcon" placeholder="ایموجی (مثلاً 🍚)">
+    <button class="btn-p" onclick="addNewProduct()">ذخیره محصول</button>
+  </div>
+  <div class="card-box">
+    <h3>📦 حذف محصولات</h3>
+    <div id="adminList"></div>
+  </div>
+</div>
+
+<!-- دکمه شناور پشتیبانی و نوار پایین -->
+<button class="fab-support" onclick="showPage('ai')" title="پشتیبانی هوشمند">🎧</button>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-home" onclick="showPage('home')"><span>🏠</span>خانه</button>
+  <button class="nav-btn" id="nav-cats" onclick="showPage('cats')"><span>☰</span>دسته‌بندی</button>
+  <button class="nav-btn" id="nav-ai" onclick="showPage('ai')"><span>🤖</span>هوش مصنوعی</button>
+  <button class="nav-btn" id="nav-cart" onclick="showPage('cart')">
+    <span>🛒</span>سبد خرید
+    <i class="badge" id="cartBadge">۰</i>
+  </button>
+  <button class="nav-btn" id="nav-profile" onclick="showPage('profile')"><span>👤</span>حساب کاربری</button>
+</nav>
+
+<script>
+/* ---------------- امنیت و داده‌ها ---------------- */
+const ADMIN_PASS = "Hoshmand@2025";
+let isAdmin = sessionStorage.getItem('sb_admin') === 'true';
+let attempts = 0, lockUntil = 0, logoTaps = 0;
+
+function sanitize(s){ return String(s).replace(/[<>"'`]/g,'').slice(0,180); }
+function fmt(n){ return Number(n).toLocaleString('fa-IR') + ' تومان'; }
+
+const defaultProducts = [
+  // سوپرمارکت / غذایی
+  {id:1,name:'برنج ایرانی درجه یک ۵ کیلو',cat:'غذایی',price:850000,old:950000,icon:'🍚'},
+  {id:2,name:'روغن زیتون فرابکر ۱ لیتر',cat:'غذایی',price:320000,old:380000,icon:'🫒'},
+  {id:3,name:'چای سیاه ممتاز ۵۰۰ گرم',cat:'غذایی',price:180000,old:220000,icon:'🍵'},
+  {id:4,name:'ماکارونی ۷۰۰ گرم',cat:'غذایی',price:35000,old:42000,icon:'🍝'},
+  {id:5,name:'عسل طبیعی کوهی ۱ کیلو',cat:'غذایی',price:650000,old:750000,icon:'🍯'},
+  {id:6,name:'خرما مضافتی ۱ کیلو',cat:'غذایی',price:120000,old:150000,icon:'🌴'},
+  {id:7,name:'زعفران سرگل ۱ مثقال',cat:'غذایی',price:950000,old:1100000,icon:'🌺'},
+  {id:8,name:'تخم مرغ ۲۰ عددی',cat:'غذایی',price:220000,old:250000,icon:'🥚'},
+  {id:9,name:'پنیر سفید ۴۰۰ گرم',cat:'غذایی',price:140000,old:160000,icon:'🧀'},
+  {id:10,name:'رب گوجه فرنگی ۸۰۰ گرم',cat:'غذایی',price:85000,old:100000,icon:'🍅'},
+  // شوینده
+  {id:11,name:'مایع لباسشویی ۳ لیتری',cat:'شوینده',price:240000,old:290000,icon:'🧴'},
+  {id:12,name:'مایع ظرفشویی ۲ لیتری',cat:'شوینده',price:120000,old:150000,icon:'🧼'},
+  {id:13,name:'پودر لباسشویی ۵ کیلو',cat:'شوینده',price:280000,old:320000,icon:'🫧'},
+  {id:14,name:'سفیدکننده و لکه‌بر ۱ لیتر',cat:'شوینده',price:65000,old:80000,icon:'🧽'},
+  {id:15,name:'مایع دستشویی ۵۰۰ میل',cat:'شوینده',price:55000,old:70000,icon:'🧴'},
+  {id:16,name:'اسپری خوشبوکننده هوا',cat:'شوینده',price:75000,old:90000,icon:'💨'},
+  {id:17,name:'پودر ماشین ظرفشویی ۲ کیلو',cat:'شوینده',price:190000,old:230000,icon:'🧴'},
+  // بهداشتی و آرایشی
+  {id:18,name:'شامپو تقویت‌کننده ۴۰۰ میل',cat:'بهداشتی',price:190000,old:230000,icon:'🧴'},
+  {id:19,name:'صابون آنتی‌باکتریال',cat:'بهداشتی',price:45000,old:55000,icon:'🧼'},
+  {id:20,name:'خمیردندان ضد پوسیدگی',cat:'بهداشتی',price:85000,old:100000,icon:'🪥'},
+  {id:21,name:'نرم‌کننده مو ۳۰۰ میل',cat:'بهداشتی',price:110000,old:140000,icon:'🧴'},
+  {id:22,name:'ژل شستشوی صورت',cat:'بهداشتی',price:95000,old:120000,icon:'🧴'},
+  {id:23,name:'دستمال کاغذی ۳۰۰ برگ',cat:'بهداشتی',price:40000,old:50000,icon:'🧻'},
+  {id:24,name:'پوشک بچه سایز ۳',cat:'بهداشتی',price:450000,old:520000,icon:'👶'},
+  {id:25,name:'کرم مرطوب‌کننده دست',cat:'بهداشتی',price:70000,old:85000,icon:'🧴'},
+  // نوشیدنی
+  {id:26,name:'آب معدنی ۱.۵ لیتری',cat:'نوشیدنی',price:12000,old:15000,icon:'💧'},
+  {id:27,name:'نوشابه خانواده',cat:'نوشیدنی',price:35000,old:45000,icon:'🥤'},
+  {id:28,name:'آبمیوه طبیعی پرتقال ۱ لیتر',cat:'نوشیدنی',price:95000,old:110000,icon:'🍊'},
+  {id:29,name:'شربت بیدمشک ۵۰۰ میل',cat:'نوشیدنی',price:80000,old:95000,icon:'🌼'},
+  {id:30,name:'دمنوش آرام‌بخش ۲۰ عددی',cat:'نوشیدنی',price:70000,old:85000,icon:'🍵'},
+  // دیجیتال و استایل و طلا و خانگی (طبق عکس‌های دیجی‌کالا)
+  {id:31,name:'گوشی هوشمند S24 Ultra',cat:'دیجیتال',price:42000000,old:45000000,icon:'📱'},
+  {id:32,name:'لپ‌تاپ گیمینگ Pro',cat:'دیجیتال',price:68000000,old:75000000,icon:'💻'},
+  {id:33,name:'هدفون بی‌سیم نویزگیر',cat:'دیجیتال',price:3200000,old:4000000,icon:'🎧'},
+  {id:34,name:'پاوربانک ۲۰۰۰۰',cat:'دیجیتال',price:1450000,old:1700000,icon:'🔋'},
+  {id:35,name:'ساعت هوشمند سری 9',cat:'استایل',price:8500000,old:9500000,icon:'⌚'},
+  {id:36,name:'کمربند مردانه چرم مدل MKM6',cat:'استایل',price:680000,old:850000,icon:'👔'},
+  {id:37,name:'ست هدیه عطر و ادکلن مردانه',cat:'استایل',price:1450000,old:1800000,icon:'🎁'},
+  {id:38,name:'ریمل حجم دهنده کالیستا',cat:'بهداشتی',price:320000,old:420000,icon:'💄'},
+  {id:39,name:'کپسول مگنیفورت ۳۲ عددی',cat:'بهداشتی',price:480000,old:560000,icon:'💊'},
+  {id:40,name:'سکه طلای بهار آزادی',cat:'طلا و نقره',price:58500000,old:61000000,icon:'🪙'},
+  {id:41,name:'انگشتر طلا و نقره',cat:'طلا و نقره',price:12400000,old:14000000,icon:'💍'},
+  {id:42,name:'ماشین اصلاح موی سر و صورت',cat:'لوازم خانگی',price:1850000,old:2200000,icon:'✂️'},
+  {id:43,name:'جاروبرقی و لوازم آشپزخانه',cat:'لوازم خانگی',price:5400000,old:6200000,icon:'🏠'},
+  {id:44,name:'موتور سیکلت و لوازم خودرو',cat:'خودرو',price:28000000,old:31000000,icon:'🏍️'},
+  {id:45,name:'تسک طبی داتیس بافت',cat:'لوازم خانگی',price:37209600,old:72960000,icon:'🛏️'}
+];
+
+let products = JSON.parse(localStorage.getItem('sb_products')) || defaultProducts;
+let cart = JSON.parse(localStorage.getItem('sb_cart')) || [];
+let orders = JSON.parse(localStorage.getItem('sb_orders')) || [];
+let currentCat = 'همه';
+let discountPct = 0;
+
+function save(){
+  localStorage.setItem('sb_products', JSON.stringify(products));
+  localStorage.setItem('sb_cart', JSON.stringify(cart));
+  localStorage.setItem('sb_orders', JSON.stringify(orders));
+}
+
+/* ---------------- ناوبری بین صفحات ---------------- */
+function showPage(p){
+  if(p==='admin' && !isAdmin) p='login';
+  ['home','cats','ai','cart','profile','login','admin'].forEach(x=>{
+    const el = document.getElementById('page-'+x);
+    if(el) el.classList.add('hidden');
+  });
+  document.getElementById('page-'+p).classList.remove('hidden');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const nav = document.getElementById('nav-'+p);
+  if(nav) nav.classList.add('active');
+  window.scrollTo(0,0);
+  if(p==='home') renderHome();
+  if(p==='cats') renderAllProducts();
+  if(p==='cart') renderCart();
+  if(p==='profile') renderFreq();
+  if(p==='admin') renderAdmin();
+}
+
+function goCat(cat){
+  currentCat = cat;
+  showPage('cats');
+}
+
+/* ---------------- رندر صفحه اصلی ---------------- */
+function renderHome(){
+  // شگفت‌انگیز
+  const flash = products.slice(0,6);
+  document.getElementById('flashRow').innerHTML = flash.map(p=>{
+    const off = p.old>p.price ? Math.round((1-p.price/p.old)*100) : 10;
+    return `<div class="flash-card" onclick="addToCart(${p.id})">
+      <div class="emoji">${p.icon}</div>
+      <h4>${sanitize(p.name)}</h4>
+      <div class="old-p">${fmt(p.old)}</div>
+      <div class="off-pill">${off}٪</div>
+      <div class="new-p">${fmt(p.price)}</div>
+    </div>`;
+  }).join('');
+
+  // پرفروش‌ترین‌ها 1-3
+  const best = [products[15], products[30], products[17]].filter(Boolean);
+  document.getElementById('bestSellers').innerHTML = best.map((p,i)=>`
+    <div class="rank-card" onclick="addToCart(${p.id})">
+      <div class="rank-num">${i+1}</div>
+      <div class="rank-img">${p.icon}</div>
+      <div class="rank-info">${sanitize(p.name)}<br><small style="color:var(--p)">${fmt(p.price)}</small></div>
+    </div>
+  `).join('');
+
+  // داغ‌ترین 4-6
+  const hot = [products[39], products[41], products[24]].filter(Boolean);
+  document.getElementById('hotItems').innerHTML = hot.map((p,i)=>`
+    <div class="rank-card" onclick="addToCart(${p.id})">
+      <div class="rank-num">${i+4}</div>
+      <div class="rank-img">${p.icon}</div>
+      <div class="rank-info">${sanitize(p.name)}<br><small style="color:var(--p)">${fmt(p.price)}</small></div>
+    </div>
+  `).join('');
+}
+
+function renderHomeSearch(){
+  const q = sanitize(document.getElementById('searchMain').value.trim());
+  if(!q) return;
+  currentCat = 'همه';
+  document.getElementById('searchMain').value = '';
+  showPage('cats');
+  document.getElementById('searchResultCount').innerText = 'نتایج جستجو برای: ' + q;
+  renderAllProducts(q);
+}
+
+/* ---------------- رندر دسته‌بندی و محصولات ---------------- */
+function renderAllProducts(qParam=''){
+  const cats = ['همه','غذایی','شوینده','بهداشتی','نوشیدنی','دیجیتال','استایل','طلا و نقره','لوازم خانگی','خودرو'];
+  document.getElementById('catChips').innerHTML = cats.map(c=>
+    `<div class="cat-chip ${c===currentCat?'active':''}" onclick="currentCat='${c}';renderAllProducts()">${c}</div>`
+  ).join('');
+
+  const q = sanitize(qParam || '');
+  const list = products.filter(p=>
+    (currentCat==='همه' || p.cat===currentCat) &&
+    (p.name.includes(q) || p.cat.includes(q))
+  );
+  document.getElementById('searchResultCount').innerText = `نمایش ${list.length.toLocaleString('fa-IR')} کالا در دسته «${currentCat}»`;
+  document.getElementById('allProductsGrid').innerHTML = list.map(p=>{
+    const off = p.old>p.price ? Math.round((1-p.price/p.old)*100) : 0;
+    return `<div class="p-card">
+      ${off?`<span class="badge" style="position:absolute;top:6px;right:6px;background:var(--red);color:#fff;padding:2px 5px;border-radius:6px;font-size:9px">${off}٪</span>`:''}
+      <div>
+        <div class="p-emoji">${p.icon}</div>
+        <div class="p-title">${sanitize(p.name)}</div>
+        <div style="font-size:10px;color:#888">${p.cat}</div>
+      </div>
+      <div>
+        ${p.old>p.price?`<div class="old-p">${fmt(p.old)}</div>`:''}
+        <div class="new-p">${fmt(p.price)}</div>
+        <button class="buy-btn" onclick="addToCart(${p.id})">افزودن به سبد</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ---------------- سبد خرید ---------------- */
+function addToCart(id){
+  const item = cart.find(i=>i.id===id);
+  if(item) item.qty++; else cart.push({id, qty:1});
+  save(); updateBadge();
+  alert('به سبد خرید اضافه شد ✅');
+}
+
+function updateBadge(){
+  const c = cart.reduce((s,i)=>s+i.qty,0);
+  document.getElementById('cartBadge').innerText = c.toLocaleString('fa-IR');
+}
+
+function renderCart(){
+  const box = document.getElementById('cartList');
+  if(!cart.length){
+    box.innerHTML = '<p style="color:#888">سبد خرید شما خالی است.</p>';
+    document.getElementById('cartTotals').innerHTML = '';
+    return;
+  }
+  let total = 0;
+  box.innerHTML = cart.map(i=>{
+    const p = products.find(x=>x.id===i.id);
+    if(!p) return '';
+    total += p.price * i.qty;
+    return `<div class="menu-row">
+      <span>${p.icon} ${sanitize(p.name)} (${i.qty.toLocaleString('fa-IR')})</span>
+      <span>${fmt(p.price*i.qty)} <button class="btn-sec" onclick="removeCart(${i.id})">حذف</button></span>
+    </div>`;
+  }).join('');
+  const off = Math.round(total * discountPct / 100);
+  document.getElementById('cartTotals').innerHTML = `
+    <div>جمع کالاها: ${fmt(total)}</div>
+    <div style="color:var(--p)">تخفیف (${discountPct.toLocaleString('fa-IR')}٪): ${fmt(off)}</div>
+    <div style="font-weight:bold;font-size:14px">مبلغ قابل پرداخت: ${fmt(total-off)}</div>
+  `;
+}
+
+function removeCart(id){ cart = cart.filter(i=>i.id!==id); save(); updateBadge(); renderCart(); }
+function applyCoupon(){
+  const c = document.getElementById('couponInp').value.trim().toUpperCase();
+  discountPct = c==='HOSH10' ? 10 : 0;
+  alert(discountPct ? 'کد تخفیف ۱۰٪ اعمال شد 🎉' : 'کد تخفیف نامعتبر است!');
+  renderCart();
+}
+function submitOrder(){
+  if(!cart.length) return alert('سبد خرید خالی است!');
+  const n = sanitize(document.getElementById('ordName').value.trim());
+  const ph = sanitize(document.getElementById('ordPhone').value.trim());
+  const ad = sanitize(document.getElementById('ordAddr').value.trim());
+  if(!n || !ph || !ad) return alert('لطفاً نام، شماره تماس و آدرس را وارد کنید.');
+  const total = cart.reduce((s,i)=>{
+    const p = products.find(x=>x.id===i.id);
+    return s + (p ? p.price*i.qty : 0);
+  },0);
+  const payable = total - Math.round(total*discountPct/100);
+  orders.unshift({id:Date.now(), customer:n, phone:ph, address:ad, total:payable, date:new Date().toLocaleDateString('fa-IR')});
+  save();
+  alert(`پرداخت با موفقیت انجام شد ✅\nمبلغ: ${fmt(payable)}`);
+  cart=[]; discountPct=0; save(); updateBadge(); showPage('home');
+}
+
+/* ---------------- گفتار به نوشتار (Voice-to-Text) ---------------- */
+function startVoice(inputId, autoSendAI=false){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ alert('مرورگر از تشخیص گفتار پشتیبانی نمی‌کند؛ لطفاً از Chrome استفاده کنید.'); return; }
+  const rec = new SR();
+  rec.lang = 'fa-IR';
+  rec.onresult = (e)=>{
+    const txt = e.results[0][0].transcript;
+    document.getElementById(inputId).value = txt;
+    if(inputId==='searchMain') renderHomeSearch();
+    if(autoSendAI) sendAI();
+  };
+  rec.onerror = ()=> alert('خطا در تشخیص صدا؛ دوباره تلاش کنید.');
+  rec.start();
+}
+
+/* ---------------- هوش مصنوعی (AI Assistant) ---------------- */
+function addMsg(html, isUser=false){
+  const box = document.getElementById('aiMsgs');
+  const d = document.createElement('div');
+  d.className = isUser ? 'm-usr' : 'm-bot';
+  d.innerHTML = html;
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+}
+function aiChips(list){
+  return list.slice(0,4).map(p=>`
+    <div class="ai-chip">
+      <span>${p.icon} ${sanitize(p.name)} — ${fmt(p.price)}</span>
+      <button onclick="addToCart(${p.id})">+ سبد</button>
+    </div>
+  `).join('');
+}
+function sendAI(){
+  const inp = document.getElementById('aiInp');
+  const q = sanitize(inp.value.trim());
+  if(!q) return;
+  addMsg(q, true);
+  inp.value = '';
+  const engQ = q.replace(/[۰-۹]/g, d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+  let res = '';
+
+  if(q.includes('سبد') || q.includes('جمع') || q.includes('خریدم')){
+    const cnt = cart.reduce((s,i)=>s+i.qty,0);
+    const tot = cart.reduce((s,i)=>{
+      const p = products.find(x=>x.id===i.id);
+      return s + (p?p.price*i.qty:0);
+    },0);
+    res = cnt ? `🛒 سبد شما ${cnt.toLocaleString('fa-IR')} کالا دارد. جمع کل: <b>${fmt(tot)}</b>` : 'سبد خرید شما خالی است.';
+  } else if(q.includes('تخفیف') || q.includes('حراج') || q.includes('ارزان')){
+    const offs = products.filter(p=>p.old>p.price).sort((a,b)=>(b.old-b.price)-(a.old-a.price));
+    res = '🔥 محصولات دارای تخفیف ویژه:<br>' + aiChips(offs);
+  } else {
+    const m = engQ.match(/(زیر|کمتر از|تا)\s*(\d+)/);
+    if(m){
+      const maxP = Number(m[2]) * (m[2].length<=3 ? 1000 : 1);
+      const cheap = products.filter(p=>p.price<=maxP).sort((a,b)=>a.price-b.price);
+      res = cheap.length ? `💰 محصولات زیر ${fmt(maxP)}:<br>` + aiChips(cheap) : `محصولی زیر ${fmt(maxP)} پیدا نکردم.`;
+    } else {
+      const found = products.filter(p=>p.name.includes(q) || p.cat.includes(q));
+      res = found.length ? `🤖 پیشنهاد هوشمند برای «${q}»:<br>` + aiChips(found) :
+        '🤖 می‌توانید بپرسید: «تخفیف‌دارها»، «زیر ۱۰۰ هزار تومان»، «شوینده»، «دیجیتال»، «طلا و نقره» یا «سبدم چقدر شد؟»';
+    }
+  }
+  setTimeout(()=>addMsg(res), 200);
+}
+
+/* ---------------- پروفایل و امنیت ---------------- */
+function switchProfTab(t, btn){
+  ['info','addr','fin','sec'].forEach(x=>document.getElementById('ptab-'+x).classList.add('hidden'));
+  document.getElementById('ptab-'+t).classList.remove('hidden');
+  document.querySelectorAll('.ptab').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+}
+function renderFreq(){
+  const list = [products[17], products[3], products[22], products[25]].filter(Boolean);
+  document.getElementById('freqBuys').innerHTML = list.map(p=>`
+    <div class="mini-card" onclick="addToCart(${p.id})">
+      <div class="e">${p.icon}</div>
+      <b>${sanitize(p.name).slice(0,18)}</b><br>
+      <small style="color:var(--p)">${fmt(p.price)}</small>
+    </div>
+  `).join('');
+}
+function changePasswordUI(){
+  const np = prompt('رمز عبور جدید را وارد کنید:');
+  if(np) alert('رمز عبور با موفقیت تغییر کرد ✅');
+}
+
+/* ---------------- پنل مدیریت امن ---------------- */
+function showAdminLogin(){
+  if(isAdmin) showPage('admin'); else showPage('login');
+}
+function loginAdmin(){
+  const now = Date.now();
+  if(now < lockUntil){ document.getElementById('loginMsg').innerText='موقتاً قفل است؛ بعداً تلاش کنید.'; return; }
+  const pass = document.getElementById('adminPass').value;
+  if(pass === ADMIN_PASS){
+    isAdmin = true;
+    sessionStorage.setItem('sb_admin','true');
+    attempts = 0;
+    document.getElementById('adminPass').value = '';
+    document.getElementById('loginMsg').innerText = '';
+    showPage('admin');
+  } else {
+    attempts++;
+    if(attempts>=5){ lockUntil = now + 60000; attempts=0; document.getElementById('loginMsg').innerText='تلاش زیاد! ۱ دقیقه قفل شد.'; }
+    else document.getElementById('loginMsg').innerText = 'رمز اشتباه است! تلاش باقی‌مانده: ' + (5-attempts);
+  }
+}
+function logoutAdmin(){
+  isAdmin = false;
+  sessionStorage.removeItem('sb_admin');
+  showPage('profile');
+}
+function renderAdmin(){
+  document.getElementById('statP').innerText = products.length.toLocaleString('fa-IR');
+  document.getElementById('statO').innerText = orders.length.toLocaleString('fa-IR');
+  const sales = orders.reduce((s,o)=>s+o.total,0);
+  document.getElementById('statS').innerText = fmt(sales);
+  document.getElementById('adminList').innerHTML = products.map(p=>`
+    <div class="menu-row">
+      <span>${p.icon} ${sanitize(p.name)}</span>
+      <button class="btn-sec" onclick="delProd(${p.id})">حذف</button>
+    </div>
+  `).join('');
+}
+function addNewProduct(){
+  const name = sanitize(document.getElementById('npName').value.trim());
+  const cat = sanitize(document.getElementById('npCat').value.trim()) || 'غذایی';
+  const price = Number(document.getElementById('npPrice').value);
+  const old = Number(document.getElementById('npOld').value) || price;
+  const icon = sanitize(document.getElementById('npIcon').value.trim()) || '📦';
+  if(!name || !price) return alert('نام و قیمت را وارد کنید.');
+  products.push({id:Date.now(), name, cat, price, old, icon});
+  save();
+  ['npName','npCat','npPrice','npOld','npIcon'].forEach(id=>document.getElementById(id).value='');
+  alert('محصول جدید ثبت شد ✅');
+  renderAdmin();
+}
+function delProd(id){
+  products = products.filter(p=>p.id!==id);
+  save(); renderAdmin();
+}
+
+/* لمس ۵ باره لوگو/عنوان برای ورود مخفی مدیر */
+document.querySelector('.hero-banner').addEventListener('click', ()=>{
+  logoTaps++;
+  setTimeout(()=>logoTaps=0, 1500);
+  if(logoTaps===5){ logoTaps=0; showAdminLogin(); }
+});
+
+/* تایمر شمارش معکوس شگفت‌انگیز */
+let secLeft = 7*3600 + 22*60;
+setInterval(()=>{
+  if(secLeft>0) secLeft--;
+  const h = String(Math.floor(secLeft/3600)).padStart(2,'0');
+  const m = String(Math.floor((secLeft%3600)/60)).padStart(2,'0');
+  const s = String(secLeft%60).padStart(2,'0');
+  const fa = n=>n.replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+  document.getElementById('flashTimer').innerText = fa(`${h}:${m}:${s}`);
+}, 1000);
+
+/* شروع */
+renderHome();
+updateBadge();
+</script>
+</body>
+</html>
