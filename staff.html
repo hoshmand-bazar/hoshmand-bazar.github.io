@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>کارکنان هوشمند بازار</title>
+<meta name="theme-color" content="#6b21a8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#f6f4fa;color:#2d1b4e;font-size:13px;padding-bottom:70px}
+button{cursor:pointer;font-family:inherit;border:none}
+.hide{display:none!important}
+.hdr{background:linear-gradient(135deg,#4c1d95,#7e22ce);color:#fff;padding:10px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.hdr .who{font-size:11px}
+.hdr .who b{font-size:13px}
+.hdr button{background:rgba(255,255,255,.2);color:#fff;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:bold}
+.page{padding:10px}
+.box{background:#fff;border-radius:12px;padding:11px;margin-bottom:9px;box-shadow:0 2px 5px rgba(0,0,0,.04)}
+.box h3{font-size:12px;color:#6b21a8;margin-bottom:7px;border-bottom:1px solid #f0e6ff;padding-bottom:5px}
+.inp{width:100%;padding:8px;border:1px solid #d8b4fe;border-radius:8px;margin-bottom:6px;font-size:12px;background:#fcfaff;outline:none}
+.bp{background:#6b21a8;color:#fff;padding:9px;border-radius:8px;width:100%;font-weight:bold;font-size:12px}
+.bs2{background:#f3e8ff;color:#6b21a8;padding:7px 9px;border-radius:8px;font-weight:bold;font-size:11px}
+.nav{position:fixed;bottom:0;right:0;left:0;background:#fff;box-shadow:0 -2px 10px rgba(107,33,168,.12);display:flex;justify-content:space-around;padding:6px 4px;z-index:60;border-top:1px solid #eee}
+.nbtn{background:none;color:#777;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 8px}
+.nbtn span{font-size:19px}
+.nbtn.act{color:#6b21a8;font-weight:bold}
+.card{background:#fff;border-radius:12px;padding:9px;margin-bottom:8px;border:1px solid #eee}
+.card .top{display:flex;justify-content:space-between;gap:6px;font-weight:bold;font-size:12px}
+.card .meta{font-size:11px;color:#555;line-height:1.7;margin-top:4px}
+.card .items{background:#faf5ff;border-radius:8px;padding:6px;margin:5px 0;font-size:11px;line-height:1.7}
+.badge{display:inline-block;padding:2px 7px;border-radius:8px;font-size:10px;font-weight:bold;background:#f3e8ff;color:#6b21a8}
+.badge.wait{background:#fef3c7;color:#92400e}
+.badge.prep{background:#e0e7ff;color:#3730a3}
+.badge.ship{background:#dbeafe;color:#1e40af}
+.badge.done{background:#dcfce7;color:#166534}
+.card .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.card .acts button{padding:6px 10px;border-radius:8px;font-size:10px;font-weight:bold}
+.okbtn{background:#16a34a;color:#fff}
+.nextbtn{background:#6b21a8;color:#fff}
+.prow{display:flex;gap:8px;align-items:center;border-bottom:1px solid #f2ecfa;padding:7px 0}
+.thumb{width:44px;height:44px;border-radius:9px;background:#f3e8ff;display:flex;align-items:center;justify-content:center;font-size:23px;overflow:hidden;flex-shrink:0}
+.thumb img{width:100%;height:100%;object-fit:contain}
+.pinfo{flex:1;font-size:11px;line-height:1.7}
+.stockrow{display:flex;gap:5px;margin:5px 0 9px}
+.stockrow button{flex:1;padding:6px;border-radius:8px;background:#f3e8ff;color:#6b21a8;font-weight:bold;font-size:11px}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.kpi div{background:#faf5ff;border:1px solid #e9d5ff;border-radius:9px;padding:7px;font-size:11px}
+.kpi b{display:block;color:#6b21a8;font-size:12px;margin-top:2px}
+.tabs{display:flex;background:#fff;border-radius:10px;overflow:hidden;margin-bottom:8px;border:1px solid #e2d5f8}
+.tabs button{flex:1;padding:8px;font-size:11px;background:none;color:#666;font-weight:bold}
+.tabs button.act{background:#6b21a8;color:#fff}
+.login{padding:16px;max-width:420px;margin:auto}
+.login h2{font-size:15px;color:#6b21a8;text-align:center;margin-bottom:10px}
+.msg{color:#dc2626;font-size:11px;margin-top:5px}
+.empty{color:#888;font-size:11px;text-align:center;padding:10px}
+</style>
+</head>
+<body>
+
+<!-- ===== صفحه ورود ===== -->
+<div id="loginView">
+  <div class="login">
+    <h2>🔐 ورود کارکنان هوشمند بازار</h2>
+    <div class="tabs">
+      <button id="tabMgr" class="act" onclick="switchTab('mgr')">مدیر</button>
+      <button id="tabEmp" onclick="switchTab('emp')">کارمند</button>
+    </div>
+    <div id="paneMgr" class="box">
+      <h3>ورود مدیر (رمز + PIN)</h3>
+      <input class="inp" id="mPass" type="password" placeholder="رمز عبور مدیر">
+      <input class="inp" id="mPin" maxlength="6" placeholder="PIN ۶ رقمی">
+      <button class="bp" onclick="loginManager()">ورود مدیر</button>
+      <p id="mMsg" class="msg"></p>
+    </div>
+    <div id="paneEmp" class="box hide">
+      <h3>ورود کارمند (نام کاربری + رمز)</h3>
+      <input class="inp" id="eUser" placeholder="نام کاربری">
+      <input class="inp" id="ePass" type="password" placeholder="رمز عبور">
+      <button class="bp" onclick="loginEmployee()">ورود کارمند</button>
+      <p id="eMsg" class="msg"></p>
+      <p style="font-size:10px;color:#888;margin-top:6px">نام کاربری و رمز را مدیر فروشگاه برای شما ساخته است.</p>
+    </div>
+    <p style="font-size:10px;color:#888;text-align:center;margin-top:10px">داده‌ها روی همین مرورگر ذخیره می‌شوند؛ برای چند دستگاه نیاز به بک‌اند است.</p>
+  </div>
+</div>
+
+<!-- ===== اپ کارکنان ===== -->
+<div id="appView" class="hide">
+  <div class="hdr">
+    <div class="who"><b id="hdrName">—</b><br><span id="hdrRole">—</span></div>
+    <button onclick="logout()">🚪 خروج</button>
+  </div>
+
+  <div id="page-orders" class="page hide">
+    <div class="box">
+      <h3>📦 سفارش‌ها</h3>
+      <input class="inp" id="ordQ" placeholder="جستجو نام مشتری یا شماره سفارش..." oninput="renderOrders()">
+      <div id="ordList"></div>
+    </div>
+  </div>
+
+  <div id="page-products" class="page hide">
+    <div class="box">
+      <h3>🏷️ لیست کالاها و موجودی</h3>
+      <input class="inp" id="prodQ" placeholder="جستجو نام یا کد کالا..." oninput="renderProducts()">
+      <div id="prodList"></div>
+    </div>
+  </div>
+
+  <div id="page-accounting" class="page hide">
+    <div class="box">
+      <h3>📊 خلاصه حسابداری</h3>
+      <div class="kpi" id="accKpi"></div>
+    </div>
+    <div class="box">
+      <h3>📘 دفتر روزنامه (آخرین سندها)</h3>
+      <div id="accList"></div>
+    </div>
+  </div>
+
+  <div id="page-employees" class="page hide">
+    <div class="box">
+      <h3>➕ افزودن کارمند جدید</h3>
+      <input class="inp" id="empName" placeholder="نام کارمند">
+      <input class="inp" id="empUser" placeholder="نام کاربری (انگلیسی، بدون فاصله)">
+      <input class="inp" id="empPass" type="password" placeholder="رمز عبور">
+      <select class="inp" id="empRole">
+        <option value="seller">فروشنده (سفارش‌ها و کالاها)</option>
+        <option value="warehouse">انباردار (موجودی و سفارش‌ها)</option>
+        <option value="accountant">حسابدار (سفارش‌ها و حسابداری)</option>
+      </select>
+      <button class="bp" onclick="addEmployee()">ذخیره کارمند</button>
+    </div>
+    <div class="box">
+      <h3>👥 لیست کارمندان</h3>
+      <div id="empList"></div>
+    </div>
+  </div>
+
+  <nav class="nav" id="bottomNav"></nav>
+</div>
+
+<script>
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function fmt(n){return Number(n||0).toLocaleString('fa-IR')+' تومان'}
+function ld(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){alert('حافظه پر است')}}
+function hsh(str){var h=2166136261;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(16)}
+function rhex(n){var s='',ch='0123456789ABCDEF';for(var i=0;i<n;i++)s+=ch[Math.floor(Math.random()*16)];return s}
+function pinNorm(v){return String(v||'').replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)}).replace(/\D/g,'').slice(0,6)}
+
+var ROLE_LABEL={admin:'مدیر',seller:'فروشنده',warehouse:'انباردار',accountant:'حسابدار'};
+var ROLE_PAGES={
+ admin:['orders','products','accounting','employees'],
+ seller:['orders','products'],
+ warehouse:['orders','products'],
+ accountant:['orders','accounting']
+};
+var PAGE_META={
+ orders:{icon:'📦',label:'سفارش‌ها'},
+ products:{icon:'🏷️',label:'کالاها'},
+ accounting:{icon:'📊',label:'حسابداری'},
+ employees:{icon:'👥',label:'کارمندان'}
+};
+
+function getSession(){try{return JSON.parse(sessionStorage.getItem('staffSession')||'null')}catch(e){return null}}
+function setSession(s){sessionStorage.setItem('staffSession',JSON.stringify(s))}
+function clearSession(){sessionStorage.removeItem('staffSession')}
+
+function switchTab(t){
+ $('tabMgr').classList.toggle('act',t==='mgr');
+ $('tabEmp').classList.toggle('act',t==='emp');
+ $('paneMgr').classList.toggle('hide',t!=='mgr');
+ $('paneEmp').classList.toggle('hide',t!=='emp');
+}
+
+function getCred(){try{var c=JSON.parse(localStorage.getItem('sbcred')||'null');if(!c||!c.s||!c.ph||!c.nh)return null;return c}catch(e){return null}}
+function loginManager(){
+ var c=getCred();
+ if(!c){$('mMsg').innerText='هنوز رمز مدیر در سایت اصلی ساخته نشده است. ابتدا در index.html رمز مدیر را بسازید.';return}
+ var p=$('mPass').value,pin=pinNorm($('mPin').value);
+ var pok=hsh(p+'|'+c.s)===c.ph,nok=hsh(pin+'|'+c.s+':p')===c.nh;
+ if(pok&&nok){
+  setSession({type:'admin',role:'admin',name:'مدیر فروشگاه',user:'admin'});
+  renderApp();
+ }else{$('mMsg').innerText='رمز یا PIN نادرست است.'}
+}
+
+function loginEmployee(){
+ var emps=ld('sbemployees',[]);
+ var u=$('eUser').value.trim(),p=$('ePass').value;
+ if(!u||!p){$('eMsg').innerText='نام کاربری و رمز را وارد کنید.';return}
+ var emp=emps.find(function(e){return e.user===u});
+ if(!emp){$('eMsg').innerText='کارمند یافت نشد.';return}
+ if(hsh(p+'|'+emp.salt)!==emp.hash){$('eMsg').innerText='رمز نادرست است.';return}
+ setSession({type:'employee',role:emp.role,name:emp.name,user:emp.user});
+ renderApp();
+}
+
+function logout(){clearSession();$('appView').classList.add('hide');$('loginView').classList.remove('hide');$('mPass').value='';$('mPin').value='';$('ePass').value=''}
+
+function can(perm){
+ var s=getSession();if(!s)return false;
+ if(s.role==='admin')return true;
+ if(perm==='changeStatus')return s.role==='seller'||s.role==='warehouse';
+ if(perm==='editStock')return s.role==='warehouse';
+ if(perm==='seeBuyPrice')return s.role==='accountant';
+ if(perm==='accounting')return s.role==='accountant';
+ if(perm==='employees')return false;
+ return false;
+}
+
+function renderApp(){
+ var s=getSession();if(!s){return}
+ $('loginView').classList.add('hide');
+ $('appView').classList.remove('hide');
+ $('hdrName').innerText=s.name;
+ $('hdrRole').innerText=ROLE_LABEL[s.role]||s.role;
+ var pages=ROLE_PAGES[s.role]||['orders'];
+ $('bottomNav').innerHTML=pages.map(function(p){
+  var m=PAGE_META[p];
+  return '<button class="nbtn" id="nav-'+p+'" onclick="showPage(\''+p+'\')"><span>'+m.icon+'</span>'+m.label+'</button>';
+ }).join('');
+ showPage(pages[0]);
+}
+function showPage(p){
+ var s=getSession();if(!s)return;
+ var pages=ROLE_PAGES[s.role]||[];
+ if(pages.indexOf(p)<0)return;
+ ['orders','products','accounting','employees'].forEach(function(x){var el=$('page-'+x);if(el)el.classList.add('hide')});
+ var t=$('page-'+p);if(t)t.classList.remove('hide');
+ document.querySelectorAll('.nbtn').forEach(function(b){b.classList.remove('act')});
+ var nb=$('nav-'+p);if(nb)nb.classList.add('act');
+ if(p==='orders')renderOrders();
+ if(p==='products')renderProducts();
+ if(p==='accounting')renderAccounting();
+ if(p==='employees')renderEmployees();
+}
+
+function statusBadge(st){
+ if(!st)return '<span class="badge">نامشخص</span>';
+ if(st.indexOf('در انتظار')===0)return '<span class="badge wait">'+esc(st)+'</span>';
+ if(st==='جمع‌آوری از فروشگاه')return '<span class="badge prep">آماده‌سازی</span>';
+ if(st==='در مسیر تحویل با راننده')return '<span class="badge ship">ارسال شده</span>';
+ if(st==='تحویل به مشتری'||st==='تحویل با کارتخوان در محل')return '<span class="badge done">تحویل شد</span>';
+ return '<span class="badge">'+esc(st)+'</span>';
+}
+function renderOrders(){
+ var O=ld('sbo',[]),SH=ld('sbs',[]);
+ var q=($('ordQ')&&$('ordQ').value||'').trim();
+ var list=O.filter(function(o){
+  if(!q)return true;
+  return (o.cust||'').indexOf(q)>-1 || String(o.id).indexOf(q)>-1;
+ });
+ var box=$('ordList');
+ if(!list.length){box.innerHTML='<div class="empty">سفارشی یافت نشد.</div>';return}
+ box.innerHTML=list.map(function(o){
+  var sh=SH.find(function(s){return s.id===o.id})||{};
+  var st=sh.status||'—';
+  var items=(o.items||[]).map(function(it){return esc(it.name)+' × '+Number(it.qty).toLocaleString('fa-IR')}).join('، ');
+  var pay=o.pay==='pos'?'کارتخوان در محل':'آنلاین';
+  var acts='';
+  if(can('changeStatus')){
+   if(st.indexOf('در انتظار')===0){
+    acts+='<button class="okbtn" onclick="advanceOrder('+o.id+')">✅ پذیرش و آماده‌سازی</button>';
+   }else if(st==='جمع‌آوری از فروشگاه'){
+    acts+='<button class="nextbtn" onclick="advanceOrder('+o.id+')">🚚 ارسال شد</button>';
+   }else if(st==='در مسیر تحویل با راننده'){
+    acts+='<button class="okbtn" onclick="advanceOrder('+o.id+')">📦 تحویل شد</button>';
+   }
+  }
+  return '<div class="card">'+
+   '<div class="top"><span>#'+String(o.id).slice(-5)+' — '+esc(o.cust||'')+'</span>'+statusBadge(st)+'</div>'+
+   '<div class="meta">📞 '+esc(o.phone||'—')+'<br>📍 '+esc(o.addr||'—')+'<br>⏰ '+esc(o.del||'—')+'</div>'+
+   '<div class="items"><b>اقلام:</b> '+(items||'—')+'</div>'+
+   '<div class="meta">💰 جمع: <b>'+fmt(o.total||0)+'</b> | 💳 '+pay+' | 🚚 '+fmt(o.ship||0)+'</div>'+
+   (sh.staff?'<div class="meta">👤 پذیرش‌کننده: '+esc(sh.staff)+'</div>':'')+
+   (acts?'<div class="acts">'+acts+'</div>':'')+
+  '</div>';
+ }).join('');
+}
+function advanceOrder(orderId){
+ var SH=ld('sbs',[]),O=ld('sbo',[]);
+ var idx=SH.findIndex(function(s){return s.id===orderId});
+ if(idx<0){alert('رکورد حمل یافت نشد');return}
+ var sh=SH[idx],st=sh.status||'',s=getSession();
+ if(st.indexOf('در انتظار')===0){
+  sh.staff=s?s.name:'کارمند';
+  sh.status='جمع‌آوری از فروشگاه';
+ }else if(st==='جمع‌آوری از فروشگاه'){
+  sh.status='در مسیر تحویل با راننده';
+ }else if(st==='در مسیر تحویل با راننده'){
+  if(sh.pay==='pos'&&!sh.posPaid){sh.posPaid=true;sh.status='تحویل با کارتخوان در محل'}
+  else sh.status='تحویل به مشتری';
+ }else{alert('این سفارش تحویل شده است');return}
+ sv('sbs',SH);
+ renderOrders();
+}
+
+function mm(p){return p.img?'<img src="'+p.img+'">':(p.icon||'📦')}
+function renderProducts(){
+ var P=ld('sbp',[]),s=getSession();
+ var q=($('prodQ')&&$('prodQ').value||'').trim();
+ var showBuy=can('seeBuyPrice');
+ var canStock=can('editStock');
+ var list=P.filter(function(p){
+  if(!q)return true;
+  return (p.name||'').indexOf(q)>-1 || (p.code||'').indexOf(q)>-1;
+ });
+ var box=$('prodList');
+ if(!list.length){box.innerHTML='<div class="empty">کالایی یافت نشد.</div>';return}
+ box.innerHTML=list.map(function(p){
+  var oos=(p.qty!=null&&Number(p.qty)<=0);
+  return '<div class="prow">'+
+   '<div class="thumb">'+mm(p)+'</div>'+
+   '<div class="pinfo">'+
+    '<b>'+esc(p.name)+'</b><br>'+
+    'کد: '+esc(p.code||'—')+' | '+esc(p.mainCat||'')+' / '+esc(p.subCat||'')+'<br>'+
+    'فروش: '+fmt(p.price)+(showBuy?' | خرید: '+fmt(p.buyPrice||0):'')+'<br>'+
+    'موجودی: <b>'+Number(p.qty||0).toLocaleString('fa-IR')+'</b> '+esc(p.unit||'')+(oos?' ⛔':'')+
+   '</div>'+
+  '</div>'+
+  (canStock?'<div class="stockrow">'+
+   '<button onclick="adjStock('+p.id+',-10)">−۱۰</button>'+
+   '<button onclick="adjStock('+p.id+',-1)">−</button>'+
+   '<button onclick="adjStock('+p.id+',1)">+</button>'+
+   '<button onclick="adjStock('+p.id+',10)">+۱۰</button>'+
+  '</div>':'');
+ }).join('');
+}
+function adjStock(id,delta){
+ if(!can('editStock'))return alert('فقط انباردار یا مدیر می‌تواند موجودی را تغییر دهد');
+ var P=ld('sbp',[]),idx=P.findIndex(function(p){return p.id===id});
+ if(idx<0)return;
+ P[idx].qty=Math.max(0,Number(P[idx].qty||0)+delta);
+ sv('sbp',P);
+ renderProducts();
+}
+
+function accSum(){
+ var ACC=ld('sba',[]),P=ld('sbp',[]);
+ var dr={},cr={};
+ ACC.forEach(function(e){dr[e.d]=(dr[e.d]||0)+Number(e.a||0);cr[e.c]=(cr[e.c]||0)+Number(e.a||0)});
+ function gd(x){return dr[x]||0}function gc(x){return cr[x]||0}
+ var rev=(gc('درآمد فروش')-gd('درآمد فروش'))-(gd('تخفیف فروش')-gc('تخفیف فروش'));
+ var shipRev=gc('درآمد حمل و ارسال')-gd('درآمد حمل و ارسال');
+ var cogs=gd('بهای تمام‌شده کالای فروش‌رفته')-gc('بهای تمام‌شده کالای فروش‌رفته');
+ var exp=(gd('هزینه‌های عملیاتی')-gc('هزینه‌های عملیاتی'))+(gd('حقوق و دستمزد')-gc('حقوق و دستمزد'));
+ var cash=(gd('صندوق')+gd('بانک'))-(gc('صندوق')+gc('بانک'));
+ var totRev=rev+shipRev,gross=totRev-cogs,pbt=totRev-cogs-exp;
+ var tax=Math.max(0,Math.round(pbt*0.1));
+ var net=pbt-tax;
+ var catCost=P.reduce(function(s,p){return s+Math.round((p.buyPrice||p.price*0.7)*(p.qty||1))},0);
+ return {rev:rev,shipRev:shipRev,totRev:totRev,cogs:cogs,exp:exp,gross:gross,pbt:pbt,tax:tax,net:net,cash:cash,inv:catCost};
+}
+function renderAccounting(){
+ if(!can('accounting')){return}
+ var s=accSum();
+ $('accKpi').innerHTML=
+  '<div>درآمد فروش<b>'+fmt(s.rev)+'</b></div>'+
+  '<div>درآمد حمل<b>'+fmt(s.shipRev)+'</b></div>'+
+  '<div>بهای تمام‌شده<b>'+fmt(s.cogs)+'</b></div>'+
+  '<div>هزینه‌ها<b>'+fmt(s.exp)+'</b></div>'+
+  '<div>سود ناخالص<b>'+fmt(s.gross)+'</b></div>'+
+  '<div>مالیات ۱۰٪<b>'+fmt(s.tax)+'</b></div>'+
+  '<div>سود خالص<b>'+fmt(s.net)+'</b></div>'+
+  '<div>صندوق/بانک<b>'+fmt(s.cash)+'</b></div>'+
+  '<div>ارزش موجودی<b>'+fmt(s.inv)+'</b></div>';
+ var ACC=ld('sba',[]);
+ $('accList').innerHTML=ACC.length?ACC.slice(0,40).map(function(e){
+  return '<div class="card" style="padding:7px"><div class="meta"><b>'+esc(e.t)+'</b> — '+esc(e.s)+'<br>بدهکار: <b>'+esc(e.d)+'</b> '+fmt(e.a)+' | بستانکار: <b>'+esc(e.c)+'</b> '+fmt(e.a)+'</div></div>';
+ }).join(''):'<div class="empty">سندی ثبت نشده.</div>';
+}
+
+function renderEmployees(){
+ var s=getSession();if(!s||s.role!=='admin')return;
+ var emps=ld('sbemployees',[]);
+ $('empList').innerHTML=emps.length?emps.map(function(e){
+  return '<div class="prow"><div class="pinfo"><b>'+esc(e.name)+'</b> — '+esc(ROLE_LABEL[e.role]||e.role)+'<br>کاربر: '+esc(e.user)+'</div><button class="bs2" style="background:#fee2e2;color:#991b1b" onclick="delEmployee('+e.id+')">حذف</button></div>';
+ }).join(''):'<div class="empty">کارمندی ثبت نشده.</div>';
+}
+function addEmployee(){
+ var s=getSession();if(!s||s.role!=='admin')return alert('فقط مدیر');
+ var name=$('empName').value.trim(),user=$('empUser').value.trim(),pass=$('empPass').value,role=$('empRole').value;
+ if(!name||!user||!pass)return alert('نام، نام کاربری و رمز را کامل وارد کنید');
+ if(!/^[a-zA-Z0-9_.-]+$/.test(user))return alert('نام کاربری فقط حروف انگلیسی، عدد، نقطه و خط تیره');
+ var emps=ld('sbemployees',[]);
+ if(emps.some(function(e){return e.user===user}))return alert('این نام کاربری قبلاً ثبت شده');
+ var salt=rhex(16);
+ emps.push({id:Date.now(),name:name,user:user,role:role,salt:salt,hash:hsh(pass+'|'+salt)});
+ sv('sbemployees',emps);
+ $('empName').value='';$('empUser').value='';$('empPass').value='';
+ renderEmployees();
+ alert('✅ کارمند '+name+' اضافه شد ('+ROLE_LABEL[role]+')');
+}
+function delEmployee(id){
+ var s=getSession();if(!s||s.role!=='admin')return alert('فقط مدیر');
+ if(!confirm('این کارمند حذف شود؟'))return;
+ var emps=ld('sbemployees',[]).filter(function(e){return e.id!==id});
+ sv('sbemployees',emps);
+ renderEmployees();
+}
+
+(function(){
+ var s=getSession();
+ if(s){renderApp()}
+ else{$('loginView').classList.remove('hide');$('appView').classList.add('hide')}
+})();
+</script>
+</body>
+</html>
