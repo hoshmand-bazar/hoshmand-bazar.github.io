@@ -1,0 +1,11 @@
+{
+  "name": "هوشمند بازار",
+  "short_name": "هوشمند بازار",
+  "start_url": "./index.html?app=customer",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f4fa",
+  "theme_color": "#6b21a8",
+  "dir": "rtl",
+  "lang": "fa"
+}
