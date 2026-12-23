@@ -6,132 +6,148 @@
 <title>هوشمند بازار | Hoshmand Bazar</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
-body{background:#f6f4fa;color:#2d1b4e;font-size:13px;padding-bottom:74px}
+:root{--p:#6b21a8;--p3:#f3e8ff;--bg:#f6f4fa;--txt:#2d1b4e;--red:#d81b60;--ok:#16a34a}
+body{background:var(--bg);color:var(--txt);font-size:13px;padding-bottom:74px}
 button{cursor:pointer;font-family:inherit;border:none}
 .hide{display:none!important}
 .topbar{background:#fff;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;position:sticky;top:0;z-index:40}
 .loc{font-size:11px;font-weight:bold;color:#555}
-.bell{background:#f3e8ff;color:#6b21a8;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.bell{background:var(--p3);color:var(--p);width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center}
 .cats{display:flex;gap:8px;padding:8px 10px;overflow-x:auto;background:#fff;border-bottom:1px solid #eee}
-.tcat{min-width:62px;background:#faf8ff;border:1px solid #eadcff;border-radius:10px;padding:6px 4px;text-align:center;font-size:10px;font-weight:bold}
+.tcat{min-width:64px;background:#faf8ff;border:1px solid #eadcff;border-radius:10px;padding:6px 4px;text-align:center;font-size:10px;font-weight:bold;cursor:pointer}
 .tcat span{display:block;font-size:19px}
-.search{background:#fff;padding:8px 10px}
+.tcat.act{background:var(--p);color:#fff;border-color:var(--p)}
+.search{background:#fff;padding:8px 10px;position:relative}
 .sbox{background:#f3effa;border-radius:12px;padding:7px 9px;display:flex;align-items:center;gap:5px;border:1px solid #e2d5f8}
 .sbox input{flex:1;border:none;background:transparent;outline:none;font-size:12px;min-width:60px}
-.ibtn{background:#f3e8ff;color:#6b21a8;width:30px;height:30px;border-radius:9px;font-size:15px;display:flex;align-items:center;justify-content:center}
+.ibtn{background:var(--p3);color:var(--p);width:30px;height:30px;border-radius:9px;font-size:15px;display:flex;align-items:center;justify-content:center}
+.sugg{position:absolute;right:10px;left:10px;top:52px;background:#fff;border:1px solid #e2d5f8;border-radius:10px;z-index:80;box-shadow:0 6px 18px rgba(0,0,0,.12);overflow:hidden}
+.sugg div{padding:8px 10px;border-bottom:1px solid #f0e6ff;font-size:12px;cursor:pointer;display:flex;justify-content:space-between}
 .filters{display:flex;gap:12px;padding:6px 12px;background:#fff;font-size:11px;overflow-x:auto;border-bottom:1px solid #eee}
 .fitem{white-space:nowrap;color:#666;padding-bottom:3px}
-.fitem.act{color:#6b21a8;font-weight:bold;border-bottom:2px solid #6b21a8}
+.fitem.act{color:var(--p);font-weight:bold;border-bottom:2px solid var(--p)}
 .hero{margin:10px;border-radius:14px;padding:15px;background:linear-gradient(135deg,#4c1d95,#7e22ce,#c084fc);color:#fff;display:flex;justify-content:space-between;align-items:center}
 .hero h3{font-size:15px;margin-bottom:4px}
 .hero p{font-size:11px;opacity:.9;margin-bottom:7px}
-.hbtn{background:#fff;color:#6b21a8;padding:6px 11px;border-radius:18px;font-size:11px;font-weight:bold}
+.hbtn{background:#fff;color:var(--p);padding:6px 11px;border-radius:18px;font-size:11px;font-weight:bold}
 .circles{display:flex;gap:12px;padding:8px 12px;overflow-x:auto;background:#fff;margin-bottom:8px}
-.qc{text-align:center;font-size:10px;font-weight:bold;min-width:66px}
+.qc{text-align:center;font-size:10px;font-weight:bold;min-width:66px;cursor:pointer}
 .qcic{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;margin:0 auto 4px;color:#fff}
+.trust{display:flex;gap:6px;padding:8px 10px;overflow-x:auto;background:#fff;margin-bottom:8px}
+.trust div{font-size:10px;background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;padding:4px 8px;border-radius:10px;white-space:nowrap}
 .flash{background:linear-gradient(180deg,#6b21a8,#a855f7);border-radius:14px;margin:8px 10px;padding:10px;color:#fff}
 .fhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px}
 .timer{background:#2e1065;padding:3px 7px;border-radius:8px;font-size:11px;font-weight:bold}
 .frow{display:flex;gap:8px;overflow-x:auto}
-.fcard{min-width:114px;background:#fff;color:#2d1b4e;border-radius:10px;padding:7px;text-align:center}
-.fcard .em{font-size:34px;background:#f3e8ff;border-radius:8px;padding:6px 0;margin-bottom:4px;height:60px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.fcard{min-width:114px;background:#fff;color:var(--txt);border-radius:10px;padding:7px;text-align:center;cursor:pointer}
+.fcard .em{font-size:34px;background:var(--p3);border-radius:8px;padding:6px 0;margin-bottom:4px;height:60px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .fcard h4{font-size:10px;height:26px;overflow:hidden;margin-bottom:3px}
 .oldp{color:#999;text-decoration:line-through;font-size:10px}
-.newp{color:#6b21a8;font-weight:bold;font-size:11px}
-.offp{background:#d81b60;color:#fff;font-size:9px;padding:1px 5px;border-radius:8px;display:inline-block;margin:2px 0}
+.newp{color:var(--p);font-weight:bold;font-size:11px}
+.offp{background:var(--red);color:#fff;font-size:9px;padding:1px 5px;border-radius:8px;display:inline-block;margin:2px 0}
 .promo{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 10px}
-.pbox{border-radius:12px;padding:11px;color:#fff;min-height:88px;font-weight:bold;font-size:11px;display:flex;flex-direction:column;justify-content:space-between}
+.pbox{border-radius:12px;padding:11px;color:#fff;min-height:88px;font-weight:bold;font-size:11px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer}
 .pbox small{font-weight:normal;font-size:9px;opacity:.9}
 .cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;padding:10px;background:#fff;margin:8px 0}
-.cc{text-align:center;font-size:10px;font-weight:bold}
-.ccic{width:50px;height:50px;border-radius:50%;background:#f3e8ff;display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 4px;border:1px solid #e2d5f8}
-.sect{padding:9px 12px 5px;font-size:13px;font-weight:bold}
+.cc{text-align:center;font-size:10px;font-weight:bold;cursor:pointer}
+.ccic{width:50px;height:50px;border-radius:50%;background:var(--p3);display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 4px;border:1px solid #e2d5f8}
+.sect{padding:9px 12px 5px;font-size:13px;font-weight:bold;display:flex;justify-content:space-between}
+.sect small{font-weight:normal;font-size:10px;color:var(--p);cursor:pointer}
 .rlist{padding:0 10px;display:flex;flex-direction:column;gap:7px}
-.rcard{background:#fff;border-radius:12px;padding:7px;display:flex;align-items:center;gap:9px}
-.rnum{background:#d81b60;color:#fff;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:10px}
-.rimg{font-size:29px;background:#f3e8ff;width:52px;height:52px;border-radius:9px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.rcard{background:#fff;border-radius:12px;padding:7px;display:flex;align-items:center;gap:9px;cursor:pointer}
+.rnum{background:var(--red);color:#fff;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:10px}
+.rimg{font-size:29px;background:var(--p3);width:52px;height:52px;border-radius:9px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .rinfo{flex:1;font-size:11px;font-weight:bold;line-height:1.5}
+.hscroll{display:flex;gap:8px;overflow-x:auto;padding:0 10px 4px}
+.mini{min-width:118px;background:#fff;border:1px solid #eee;border-radius:10px;padding:7px;text-align:center;font-size:10px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between}
+.mini .e{font-size:29px;background:var(--p3);border-radius:8px;padding:5px 0;margin-bottom:4px;height:60px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .nav{position:fixed;bottom:0;right:0;left:0;background:#fff;box-shadow:0 -2px 10px rgba(107,33,168,.12);display:flex;justify-content:space-around;padding:6px 4px;z-index:60;border-top:1px solid #eee}
 .nbtn{background:none;color:#777;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 6px;position:relative}
 .nbtn span{font-size:18px}
-.nbtn.act{color:#6b21a8;font-weight:bold}
-.bdg{position:absolute;top:0;right:2px;background:#d81b60;color:#fff;font-size:9px;padding:1px 4px;border-radius:9px;font-weight:bold}
+.nbtn.act{color:var(--p);font-weight:bold}
+.bdg{position:absolute;top:0;right:2px;background:var(--red);color:#fff;font-size:9px;padding:1px 4px;border-radius:9px;font-weight:bold}
+.minicart{position:fixed;bottom:66px;right:8px;left:8px;background:var(--p);color:#fff;border-radius:12px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:bold;z-index:58;box-shadow:0 4px 12px rgba(107,33,168,.4)}
+.minicart button{background:#fff;color:var(--p);padding:6px 10px;border-radius:8px;font-weight:bold;font-size:11px}
 .fab{position:fixed;bottom:72px;left:10px;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#6b21a8,#a855f7);color:#fff;font-size:19px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(107,33,168,.4);z-index:55}
 #adminFabs{position:fixed;bottom:172px;left:10px;flex-direction:column;gap:6px;z-index:70;display:none}
 body.admin-mode #adminFabs{display:flex}
 .faba{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#6b21a8,#a855f7);color:#fff;font-size:18px;box-shadow:0 4px 10px rgba(107,33,168,.4)}
-#copilot{position:fixed;bottom:104px;right:10px;max-width:215px;background:#1e1b4b;color:#e0e7ff;font-size:10px;font-weight:bold;padding:6px 9px;border-radius:14px;z-index:65;line-height:1.5;display:none}
+#copilot{position:fixed;bottom:104px;right:10px;max-width:215px;background:#1e1b4b;color:#e0e7ff;font-size:10px;font-weight:bold;padding:6px 9px;border-radius:14px;z-index:65;line-height:1.5;display:none;cursor:pointer}
 body.admin-mode #copilot{display:block}
 .page{padding:10px}
 .box{background:#fff;border-radius:12px;padding:11px;margin-bottom:9px;box-shadow:0 2px 5px rgba(0,0,0,.03)}
-.box h3{font-size:12px;color:#6b21a8;margin-bottom:7px;border-bottom:1px solid #f0e6ff;padding-bottom:5px}
-.ph{font-size:13px;color:#6b21a8;margin-bottom:8px}
+.box h3{font-size:12px;color:var(--p);margin-bottom:7px;border-bottom:1px solid #f0e6ff;padding-bottom:5px}
+.ph{font-size:13px;color:var(--p);margin-bottom:8px}
 .inp{width:100%;padding:8px;border:1px solid #d8b4fe;border-radius:8px;margin-bottom:6px;font-size:12px;background:#fcfaff;outline:none}
-.bp{background:#6b21a8;color:#fff;padding:9px;border-radius:8px;width:100%;font-weight:bold;font-size:12px}
-.bs2{background:#f3e8ff;color:#6b21a8;padding:8px 9px;border-radius:8px;font-weight:bold;font-size:11px}
+.bp{background:var(--p);color:#fff;padding:9px;border-radius:8px;width:100%;font-weight:bold;font-size:12px}
+.bs2{background:var(--p3);color:var(--p);padding:8px 9px;border-radius:8px;font-weight:bold;font-size:11px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
 .drow{background:#faf5ff;border:1px solid #e2d5f8;border-radius:10px;padding:9px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;font-size:11px;gap:5px}
-.dbtn{background:#fff;color:#d81b60;border:1.5px solid #d81b60;padding:7px 9px;border-radius:9px;font-weight:bold;font-size:10px}
+.dbtn{background:#fff;color:var(--red);border:1.5px solid var(--red);padding:7px 9px;border-radius:9px;font-weight:bold;font-size:10px}
 .shipinfo{font-size:11px;line-height:1.8;background:#faf5ff;border:1px solid #e2d5f8;border-radius:8px;padding:7px;margin-bottom:6px}
 .substat{font-size:11px;line-height:1.8;margin-top:6px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:7px}
 .rad{display:flex;gap:6px;align-items:center;font-size:12px;margin-bottom:5px}
 .lock{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:10px;padding:9px;font-size:11px;margin-bottom:9px;line-height:1.7}
-.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
-.pcard{background:#fff;border-radius:12px;padding:8px;text-align:center;position:relative}
-.pem{font-size:38px;background:#f3e8ff;border-radius:9px;padding:8px 0;margin-bottom:5px;height:84px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.pname{font-size:11px;font-weight:bold;height:28px;overflow:hidden;margin-bottom:3px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:8px}
+.pcard{background:#fff;border-radius:12px;padding:8px;text-align:center;position:relative;display:flex;flex-direction:column;justify-content:space-between}
+.pem{font-size:38px;background:var(--p3);border-radius:9px;padding:8px 0;margin-bottom:5px;height:92px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pname{font-size:11px;font-weight:bold;height:28px;overflow:hidden;margin-bottom:2px}
+.unitp{font-size:9px;color:#888;margin-bottom:2px}
 .pimg{width:100%;height:100%;object-fit:contain;border-radius:8px;background:#fff;display:block}
 .thmb{width:24px;height:24px;object-fit:cover;border-radius:5px;vertical-align:middle;margin-left:4px}
-.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f2ecfa;font-size:12px;align-items:center}
+.oospan{background:#fee2e2;color:#991b1b;font-size:9px;padding:1px 5px;border-radius:6px;position:absolute;top:5px;left:5px;font-weight:bold}
+.qtyrow{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:5px}
+.qbtn{width:28px;height:28px;border-radius:8px;background:var(--p3);color:var(--p);font-weight:bold;font-size:15px}
+.qnum{font-weight:bold;font-size:12px;min-width:18px;text-align:center}
+.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f2ecfa;font-size:12px;align-items:center;gap:4px}
 .tabs{display:flex;background:#fff;border-bottom:1px solid #eee;margin-bottom:8px;overflow-x:auto}
 .tab{flex:1;min-width:92px;text-align:center;padding:9px 4px;font-size:11px;background:none;color:#666;white-space:nowrap}
-.tab.act{color:#6b21a8;font-weight:bold;border-bottom:2px solid #6b21a8}
+.tab.act{color:var(--p);font-weight:bold;border-bottom:2px solid var(--p)}
 .vb{background:#dcfce7;color:#166534;padding:3px 7px;border-radius:9px;font-size:10px;font-weight:bold;display:inline-block;margin-bottom:5px}
 .vp{background:#fef3c7;color:#92400e;padding:3px 7px;border-radius:9px;font-size:10px;font-weight:bold;display:inline-block;margin-bottom:5px}
-.mrow{display:flex;justify-content:space-between;align-items:center;padding:10px 3px;border-bottom:1px solid #f2ecfa;font-size:12px;font-weight:bold}
-.hscroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
-.mini{min-width:118px;background:#fff;border:1px solid #eee;border-radius:10px;padding:7px;text-align:center;font-size:10px}
-.mini .e{font-size:29px;background:#f3e8ff;border-radius:8px;padding:5px 0;margin-bottom:4px;height:60px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.mrow{display:flex;justify-content:space-between;align-items:center;padding:10px 3px;border-bottom:1px solid #f2ecfa;font-size:12px;font-weight:bold;cursor:pointer}
 .aibox{background:#fff;border-radius:14px;margin:10px;display:flex;flex-direction:column;height:calc(100vh - 168px);border:1px solid #e2d5f8;overflow:hidden}
 .aihead{background:linear-gradient(135deg,#4c1d95,#9333ea);color:#fff;padding:9px 11px;font-weight:bold;font-size:12px;display:flex;justify-content:space-between}
 .aimsgs{flex:1;padding:9px;overflow-y:auto;background:#faf7ff;display:flex;flex-direction:column;gap:7px}
 .mbot{background:#fff;border:1px solid #e9d5ff;padding:7px 9px;border-radius:12px 12px 12px 2px;max-width:90%;line-height:1.7;align-self:flex-start}
-.musr{background:#6b21a8;color:#fff;padding:7px 9px;border-radius:12px 12px 2px 12px;max-width:85%;align-self:flex-end}
-.aichip{background:#f3e8ff;border-radius:8px;padding:5px 6px;margin-top:4px;display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:10px}
-.aichip button{background:#6b21a8;color:#fff;padding:3px 6px;border-radius:5px;font-size:9px}
+.musr{background:var(--p);color:#fff;padding:7px 9px;border-radius:12px 12px 2px 12px;max-width:85%;align-self:flex-end}
+.aichip{background:var(--p3);border-radius:8px;padding:5px 6px;margin-top:4px;display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:10px}
+.aichip button{background:var(--p);color:#fff;padding:3px 6px;border-radius:5px;font-size:9px}
 .aibar{display:flex;gap:4px;padding:7px;background:#fff;border-top:1px solid #eee}
 .aibar input{flex:1;padding:7px;border:1px solid #d8b4fe;border-radius:8px;outline:none;font-size:12px}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90}
-.sheet{position:fixed;bottom:0;right:0;left:0;background:#fff;border-radius:16px 16px 0 0;padding:11px 13px 16px;z-index:95;max-height:88vh;overflow-y:auto;box-shadow:0 -4px 20px rgba(0,0,0,.2)}
+.sheet{position:fixed;bottom:0;right:0;left:0;background:#fff;border-radius:16px 16px 0 0;padding:11px 13px 16px;z-index:95;max-height:90vh;overflow-y:auto;box-shadow:0 -4px 20px rgba(0,0,0,.2)}
 .hnd{width:40px;height:4px;background:#ddd;border-radius:4px;margin:0 auto 9px}
 .shead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .sx{background:none;font-size:17px;color:#555;padding:2px 6px}
-.stitle{font-size:13px;font-weight:bold;color:#6b21a8;text-align:center;flex:1}
+.stitle{font-size:13px;font-weight:bold;color:var(--p);text-align:center;flex:1}
 .stitle small{display:block;font-size:9px;color:#777;font-weight:normal}
 .days{display:flex;gap:7px;overflow-x:auto;padding-bottom:10px}
-.bday{min-width:86px;border:1.5px solid #e5e5e5;border-radius:11px;padding:9px 5px;text-align:center;background:#fff;position:relative;flex-shrink:0;cursor:pointer}
+.bday{min-width:92px;border:1.5px solid #e5e5e5;border-radius:11px;padding:9px 5px;text-align:center;background:#fff;position:relative;flex-shrink:0;cursor:pointer}
 .bday.sel{border-color:#111;box-shadow:0 0 0 1px #111}
+.bday.full{opacity:.45;cursor:not-allowed}
 .bday b{display:block;font-size:11px}
 .bday .dt{font-size:12px;margin:4px 0 6px}
-.bday .pr{background:#f5edff;color:#6b21a8;border-radius:7px;padding:4px 2px;font-size:9px;font-weight:bold}
+.bday .pr{background:#f5edff;color:var(--p);border-radius:7px;padding:4px 2px;font-size:9px;font-weight:bold}
 .bday .pr s{display:block;color:#999;font-weight:normal}
 .slot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #eee;padding:10px 3px;font-size:11px;font-weight:bold}
 .note{font-size:10px;color:#777;text-align:center;margin:7px 0 10px}
 .invrow{display:flex;justify-content:space-between;border-bottom:1px dashed #e9d5ff;padding:5px 0;font-size:12px}
-.invtot{font-weight:bold;color:#6b21a8;font-size:13px}
+.invtot{font-weight:bold;color:var(--p);font-size:13px}
 .subtag{background:#dcfce7;color:#166534;border-radius:5px;padding:1px 4px;font-size:9px;font-weight:bold}
 .kpig{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .kpi{background:#faf5ff;border:1px solid #e9d5ff;border-radius:9px;padding:7px;font-size:11px}
-.kpi b{display:block;font-size:12px;color:#6b21a8;margin-top:2px}
+.kpi b{display:block;font-size:12px;color:var(--p);margin-top:2px}
 .accrow{background:#faf5ff;border:1px solid #ede9fe;border-radius:8px;padding:6px;margin-bottom:5px;font-size:11px;line-height:1.7}
 .tag{background:#ede9fe;color:#5b21b6;border-radius:5px;padding:1px 4px;font-size:9px;font-weight:bold}
 .atable{width:100%;border-collapse:collapse;font-size:10px;margin-top:5px}
 .atable th,.atable td{border-bottom:1px solid #eee;padding:4px 2px;text-align:right}
 .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .book{background:#faf5ff;border:1px solid #e9d5ff;border-radius:9px;padding:7px;font-size:10px;line-height:1.6;cursor:pointer}
-.book b{display:block;color:#6b21a8;font-size:11px;margin-bottom:2px}
+.book b{display:block;color:var(--p);font-size:11px;margin-bottom:2px}
 .shipcard{background:#fff;border:1px solid #e2d5f8;border-radius:11px;padding:9px;margin-bottom:7px}
-.sstat{font-size:11px;font-weight:bold;padding:3px 7px;border-radius:8px;display:inline-block;margin:3px 0;background:#f3e8ff;color:#6b21a8}
+.sstat{font-size:11px;font-weight:bold;padding:3px 7px;border-radius:8px;display:inline-block;margin:3px 0;background:var(--p3);color:var(--p)}
 #secBar{position:fixed;top:0;right:0;left:0;background:#b91c1c;color:#fff;font-size:11px;font-weight:bold;text-align:center;padding:7px;z-index:9998;display:none}
 .secpanel{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:92%;max-width:420px;max-height:84vh;background:#0f172a;color:#e2e8f0;border-radius:14px;z-index:9991;overflow:hidden;border:1px solid #1e293b}
 .sechead{background:#0f766e;padding:10px;display:flex;justify-content:space-between;align-items:center;font-weight:bold;font-size:12px}
@@ -143,7 +159,7 @@ body.admin-mode #copilot{display:block}
 .seclogs{max-height:130px;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
 .seclog{background:#1e293b;padding:5px 6px;border-radius:6px;font-size:10px}
 .imgbox{background:#faf5ff;border:1px dashed #c084fc;border-radius:10px;padding:9px;margin-bottom:7px;text-align:center}
-.imgbox label{display:block;font-size:11px;font-weight:bold;color:#6b21a8;margin-bottom:5px}
+.imgbox label{display:block;font-size:11px;font-weight:bold;color:var(--p);margin-bottom:5px}
 .preview{width:84px;height:84px;margin:6px auto 0;border-radius:10px;background:#fff;border:1px solid #d8b4fe;display:flex;align-items:center;justify-content:center;font-size:28px;overflow:hidden}
 </style>
 </head>
@@ -151,63 +167,58 @@ body.admin-mode #copilot{display:block}
 
 <div id="secBar">🚨 قفل اضطراری امنیتی توسط مدیر فعال است — خرید و پرداخت مسدود می‌باشد.</div>
 
-<!-- ============ خانه ============ -->
+<!-- ============ صفحه اصلی ============ -->
 <div id="page-home">
   <div class="topbar">
     <div class="loc" onclick="openMap('خیابان آزادی، تهران')">📍 تحویل به خیابان آزادی (نقشه)</div>
     <div class="bell">🔔</div>
   </div>
-  <div class="cats">
-    <div class="tcat" onclick="goCat('غذایی')"><span>🛒</span>سوپرمارکت</div>
-    <div class="tcat" onclick="goCat('همه')"><span>🏪</span>بازار</div>
-    <div class="tcat" onclick="goCat('طلا و نقره')"><span>🪙</span>طلا و نقره</div>
-    <div class="tcat" onclick="goCat('استایل')"><span>💄</span>استایل</div>
-    <div class="tcat" onclick="goCat('دیجیتال')"><span>📱</span>دیجیتال</div>
-    <div class="tcat" onclick="goCat('لوازم خانگی')"><span>🏠</span>لوازم خانگی</div>
-  </div>
+  <div class="cats" id="topCats"></div>
   <div class="search">
     <div class="sbox">
       <span>🔍</span>
-      <input id="qmain" placeholder="جستجو در هوشمند بازار..." onkeydown="if(event.key==='Enter')homeSearch()">
+      <input id="qmain" placeholder="جستجو در هوشمند بازار..." oninput="renderSugg()" onkeydown="if(event.key==='Enter')homeSearch()">
       <button class="ibtn" onclick="voice('qmain','search')">🎤</button>
       <button class="ibtn" onclick="showPage('ai')">🤖</button>
     </div>
+    <div id="suggBox" class="sugg hide"></div>
   </div>
   <div class="filters"><div class="fitem act">همه</div><div class="fitem">برای نقد</div><div class="fitem">برای شما</div><div class="fitem">کمپینگ</div><div class="fitem">سفر</div></div>
   <div class="hero" id="banner" onclick="tapBanner()">
     <div>
       <h3>اول ماه وقت سرمایه‌گذاریه!</h3>
-      <p>از سکه تا انگشتر طلا با قیمت ویژه</p>
-      <button class="hbtn" onclick="event.stopPropagation();goCat('طلا و نقره')">سرمایه‌گذاری کن</button>
+      <p>تخفیف ویژه مواد غذایی و شوینده تا ۴۰٪</p>
+      <button class="hbtn" onclick="event.stopPropagation();goCat('مواد غذایی')">مشاهده تخفیف‌ها</button>
     </div>
     <div style="font-size:44px">🪙</div>
   </div>
+  <div class="trust">
+    <div>✅ گارانتی تازگی کالا</div>
+    <div>↩️ مرجوعی آسان</div>
+    <div>💳 پرداخت در محل (POS)</div>
+    <div>🛡️ تایید هویت و آدرس</div>
+  </div>
   <div class="circles">
-    <div class="qc" onclick="goCat('طلا و نقره')"><div class="qcic" style="background:#0f766e">🪙</div>۳۰ گرم طلا ببر</div>
-    <div class="qc" onclick="goCat('استایل')"><div class="qcic" style="background:#d81b60">🎁</div>روز پدر</div>
-    <div class="qc" onclick="goCat('غذایی')"><div class="qcic" style="background:#eab308;color:#222">⚡</div>تحویل ۳ ساعته</div>
+    <div class="qc" onclick="goCat('مواد غذایی')"><div class="qcic" style="background:#d81b60">🍚</div>مواد غذایی</div>
+    <div class="qc" onclick="goCat('آرایشی بهداشتی')"><div class="qcic" style="background:#0f766e">💄</div>آرایشی</div>
+    <div class="qc" onclick="goCat('شوینده')"><div class="qcic" style="background:#eab308;color:#222">🧼</div>شوینده</div>
     <div class="qc" onclick="showPage('logistics')"><div class="qcic" style="background:#4c1d95">🚚</div>حمل و رانندگان</div>
   </div>
   <div class="flash">
     <div class="fhead"><b>🔥 شگفت‌انگیز هوشمند بازار</b><span class="timer" id="timer">۰۷:۲۲:۰۰</span></div>
     <div class="frow" id="flashRow"></div>
   </div>
+  <div class="sect"><span>🔁 خرید مجدد شما</span><small onclick="showPage('cats')">مشاهده همه</small></div>
+  <div class="hscroll" id="buyAgain"></div>
+  <div class="sect"><span>✨ پیشنهاد برای شما</span><small onclick="showPage('cats')">مشاهده همه</small></div>
+  <div class="hscroll" id="forYou"></div>
   <div class="promo">
-    <div class="pbox" style="background:linear-gradient(135deg,#e0f2fe,#bae6fd);color:#0c4a6e" onclick="goCat('لوازم خانگی')"><div>❄️ حراج لوازم خانه</div><small>تخفیف تا ۴۰٪</small></div>
-    <div class="pbox" style="background:linear-gradient(135deg,#7e22ce,#c084fc)" onclick="goCat('بهداشتی')"><div>✨ تخفیف مو و پوست</div><small>اورجینال</small></div>
+    <div class="pbox" style="background:linear-gradient(135deg,#e0f2fe,#bae6fd);color:#0c4a6e" onclick="goCat('مواد غذایی')"><div>❄️ حراج مواد غذایی</div><small>تخفیف تا ۴۰٪</small></div>
+    <div class="pbox" style="background:linear-gradient(135deg,#7e22ce,#c084fc)" onclick="goCat('آرایشی بهداشتی')"><div>✨ تخفیف مو و پوست</div><small>اورجینال</small></div>
     <div class="pbox" style="background:linear-gradient(135deg,#0ea5e9,#38bdf8)" onclick="goCat('شوینده')"><div>🧼 تخفیف شوینده</div><small>خرید خانواده</small></div>
-    <div class="pbox" style="background:linear-gradient(135deg,#4c1d95,#9333ea)" onclick="goCat('دیجیتال')"><div>📱 حراج دیجیتال</div><small>ارسال فوری</small></div>
+    <div class="pbox" style="background:linear-gradient(135deg,#4c1d95,#9333ea)" onclick="goCat('سلولزی')"><div>🧻 محصولات سلولزی</div><small>ارسال فوری</small></div>
   </div>
-  <div class="cgrid">
-    <div class="cc" onclick="goCat('دیجیتال')"><div class="ccic">📱</div>موبایل</div>
-    <div class="cc" onclick="goCat('دیجیتال')"><div class="ccic">💻</div>دیجیتال</div>
-    <div class="cc" onclick="goCat('لوازم خانگی')"><div class="ccic">🏠</div>لوازم خانگی</div>
-    <div class="cc" onclick="goCat('استایل')"><div class="ccic">👕</div>پوشاک</div>
-    <div class="cc" onclick="goCat('خودرو')"><div class="ccic">🏍️</div>خودرو</div>
-    <div class="cc" onclick="goCat('طلا و نقره')"><div class="ccic">🪙</div>طلا و نقره</div>
-    <div class="cc" onclick="goCat('بهداشتی')"><div class="ccic">🧴</div>بهداشتی</div>
-    <div class="cc" onclick="goCat('غذایی')"><div class="ccic">🍚</div>سوپرمارکت</div>
-  </div>
+  <div class="cgrid" id="catGrid"></div>
   <div class="sect"><span>🔥 پرفروش‌ترین‌ها</span></div>
   <div class="rlist" id="best"></div>
   <div class="sect"><span>🔥 داغ‌ترین‌ها</span></div>
@@ -216,8 +227,9 @@ body.admin-mode #copilot{display:block}
 
 <!-- ============ دسته‌بندی ============ -->
 <div id="page-cats" class="page hide">
-  <h3 class="ph">🛍️ همه محصولات</h3>
-  <div id="chips" class="cats" style="padding:0 0 8px;background:transparent;border:none"></div>
+  <h3 class="ph">🛍️ گروه اصلی و زیرگروه کالاها</h3>
+  <div id="mainChips" class="cats" style="padding:0 0 6px;background:transparent;border:none"></div>
+  <div id="subChips" class="cats" style="padding:0 0 8px;background:transparent;border:none"></div>
   <div id="cntRes" style="font-size:11px;color:#666;margin-bottom:6px"></div>
   <div id="gridAll" class="pgrid"></div>
 </div>
@@ -226,7 +238,7 @@ body.admin-mode #copilot{display:block}
 <div id="page-ai" class="hide">
   <div class="aibox">
     <div class="aihead"><span>🤖 دستیار هوشمند هوشمند بازار</span><span style="font-size:10px">گفتار به نوشتار 🎤</span></div>
-    <div class="aimsgs" id="aiMsgs"><div class="mbot">سلام! بپرسید: «زیر ۱۰۰ هزار تومان»، «تخفیف‌دارها»، «شوینده»، «یارانه»، «هزینه حمل»، «سبدم چقدر شد؟» یا با میکروفون صحبت کنید.</div></div>
+    <div class="aimsgs" id="aiMsgs"><div class="mbot">سلام! بپرسید: «زیر ۱۰۰ هزار تومان»، «تخفیف‌دارها»، «شوینده»، «آرایشی»، «یارانه»، «هزینه حمل»، «سبدم چقدر شد؟» یا با میکروفون صحبت کنید.</div></div>
     <div class="aibar">
       <button class="ibtn" onclick="voice('aiIn','ai')">🎤</button>
       <input id="aiIn" placeholder="سوال یا دستور..." onkeydown="if(event.key==='Enter')sendAI()">
@@ -245,8 +257,8 @@ body.admin-mode #copilot{display:block}
     <h3>🛒 سبد خرید شما</h3>
     <div id="cartList"></div>
     <div class="drow">
-      <div>⏰ زمان ارسال: <b id="delStatus" style="color:#6b21a8">انتخاب نشده</b><br><small>ارسال با راننده / پیک</small></div>
-      <button class="dbtn" onclick="openDelivery()">انتخاب زمان ارسال</button>
+      <div>⏰ زمان ارسال: <b id="delStatus" style="color:var(--p)">انتخاب نشده</b><br><small>ارسال با راننده / پیک</small></div>
+      <button class="dbtn" onclick="openDel()">انتخاب زمان ارسال</button>
     </div>
     <div style="display:flex;gap:5px;margin:7px 0">
       <input class="inp" id="coupon" placeholder="کد تخفیف: HOSH10" style="margin:0">
@@ -254,7 +266,6 @@ body.admin-mode #copilot{display:block}
     </div>
     <div id="cartTot" style="line-height:2;font-size:12px"></div>
   </div>
-
   <div class="box">
     <h3>🚚 حمل و ارسال درب منزل (شهر / روستا)</h3>
     <div class="two">
@@ -264,24 +275,20 @@ body.admin-mode #copilot{display:block}
     <div id="shipInfo" class="shipinfo"></div>
     <button class="bs2" style="width:100%" onclick="coordDriver()">📞 هماهنگی با راننده برای تحویل درب منزل</button>
   </div>
-
   <div class="box">
     <h3>🎫 سبد کالای یارانه‌ای (کالابرگ)</h3>
-    <div style="font-size:11px;line-height:1.8;margin-bottom:6px">سهمیه ماهانه هر نفر خانوار: <b>۲۵۰,۰۰۰ تومان</b> (طبق قواعد سازمان هدفمندی یارانه‌ها)</div>
+    <div style="font-size:11px;line-height:1.8;margin-bottom:6px">سهمیه ماهانه هر نفر خانوار: <b>۲۵۰,۰۰۰ تومان</b></div>
     <div class="two">
       <input class="inp" id="hh" type="number" min="1" max="6" placeholder="تعداد نفرات خانوار" onchange="saveHH()">
-      <button class="bp" onclick="addSubsidy()">➕ افزودن سبد کالا به فاکتور</button>
+      <button class="bp" onclick="addSubsidy()">➕ افزودن به فاکتور</button>
     </div>
     <div id="subStat" class="substat"></div>
   </div>
-
   <div class="box">
     <h3>💳 روش پرداخت</h3>
     <label class="rad"><input type="radio" name="pay" value="online" checked> پرداخت آنلاین (درگاه بانکی)</label>
-    <label class="rad"><input type="radio" name="pay" value="pos"> پرداخت در محل با کارتخوان (POS) هنگام تحویل درب منزل</label>
-    <p style="font-size:10px;color:#777;margin-top:5px">در روش کارتخوان، راننده هنگام تحویل POS همراه دارد و سبد یارانه‌ای و اقلام عادی همان‌جا پرداخت می‌شود.</p>
+    <label class="rad"><input type="radio" name="pay" value="pos"> پرداخت در محل با کارتخوان (POS) هنگام تحویل</label>
   </div>
-
   <div class="box">
     <h3>📍 اطلاعات ارسال و پرداخت</h3>
     <input class="inp" id="oName" placeholder="نام و نام خانوادگی">
@@ -300,15 +307,14 @@ body.admin-mode #copilot{display:block}
     <button class="tab" onclick="ptab('sec',this)">امنیت حساب</button>
   </div>
   <div id="profBanner" class="lock">🔒 برای فعال شدن خرید، <b>تایید ثبت احوال</b> و <b>تایید آدرس سامانه املاک و اسکان</b> را کامل کنید.</div>
-
   <div id="ptab-info">
     <div class="box">
       <h3>👤 اطلاعات حساب کاربری</h3>
       <span id="sabtBadge" class="vp">تایید ثبت احوال: در انتظار استعلام</span>
       <input class="inp" id="pName" placeholder="نام و نام خانوادگی" value="کاربر هوشمند">
       <input class="inp" id="pPhone" placeholder="شماره موبایل" value="۰۹۱۲۰۰۰۰۰۰۰">
-      <input class="inp" id="pNat" maxlength="10" placeholder="کد ملی ۱۰ رقمی برای تایید ثبت احوال">
-      <input class="inp" id="pBirth" placeholder="تاریخ تولد (مثلاً ۱۳۷۰/۰۵/۱۲)">
+      <input class="inp" id="pNat" maxlength="10" placeholder="کد ملی ۱۰ رقمی">
+      <input class="inp" id="pBirth" placeholder="تاریخ تولد (مثلاً 1370/05/12)">
       <input class="inp" id="pMail" placeholder="ایمیل" value="user@hoshmand-bazar.ir">
       <button class="bp" onclick="verifySabt()">🔎 استعلام و تایید ثبت احوال</button>
       <button class="bs2" style="width:100%;margin-top:6px" onclick="alert('اطلاعات فردی ذخیره شد ✅')">ذخیره اطلاعات فردی</button>
@@ -321,13 +327,12 @@ body.admin-mode #copilot{display:block}
       <div class="mrow" onclick="ptab('addr')"><span>📌 آدرس‌ها و املاک اسکان</span><span>‹</span></div>
       <div class="mrow" onclick="ptab('fin')"><span>🎁 کارت هدیه و کیف پول</span><span>‹</span></div>
       <div class="mrow" onclick="showPage('logistics')"><span>🚚 حمل کالا و رانندگان</span><span>‹</span></div>
-      <div class="mrow" onclick="showPage('cart')"><span>🎫 سبد کالای یارانه‌ای</span><span>‹</span></div>
+      <div class="mrow" onclick="tryCart()"><span>🎫 سبد کالای یارانه‌ای</span><span>‹</span></div>
       <div class="mrow" onclick="alert('تنظیمات اکانت')"><span>⚙️ تنظیمات اکانت</span><span>‹</span></div>
       <div class="mrow" onclick="showPage('login')"><span>🔐 پنل مدیریت فروشگاه (ویژه مدیر)</span><span>‹</span></div>
       <div class="mrow" onclick="alert('فرم ثبت‌نام فروشندگان')"><span>🏪 فروشنده شوید</span><span>‹</span></div>
     </div>
   </div>
-
   <div id="ptab-addr" class="hide">
     <div class="box">
       <h3>🏠 تایید آدرس سامانه املاک و اسکان</h3>
@@ -337,18 +342,11 @@ body.admin-mode #copilot{display:block}
       <button class="bp" onclick="verifySakan()">🏛️ استعلام از سامانه املاک و اسکان</button>
       <button class="bs2" style="width:100%;margin-top:6px" onclick="openMap(document.getElementById('pAddr').value)">🗺️ نقشه و مسیریابی گوگل مپ / نشان</button>
     </div>
-    <div class="box">
-      <h3>📍 آدرس‌های ذخیره‌شده</h3>
-      <p style="font-size:11px;line-height:1.8">تهران، خیابان آزادی، پلاک ۱۲۴، واحد ۵<br>کد پستی: ۱۴۵۶۷۸۹۰۱۲</p>
-      <button class="bs2" onclick="openMap('تهران، خیابان آزادی، پلاک ۱۲۴')">🧭 مسیریابی نشان / گوگل مپ</button>
-    </div>
   </div>
-
   <div id="ptab-fin" class="hide">
     <div class="box"><h3>💳 کیف پول</h3><p style="font-size:11px;margin-bottom:7px">موجودی: <b>۲۵۰,۰۰۰ تومان</b></p><button class="bp" onclick="alert('افزایش موجودی نیازمند درگاه بانکی است')">افزایش موجودی</button></div>
     <div class="box"><h3>🎁 کارت هدیه</h3><p style="font-size:11px;margin-bottom:7px">کارت فعال: <b>۵۰,۰۰۰ تومان</b></p><button class="bs2" onclick="alert('کد کارت هدیه اعمال شد ✅')">افزودن کارت هدیه</button></div>
   </div>
-
   <div id="ptab-sec" class="hide">
     <div class="box"><h3>🔑 مدیریت رمز عبور</h3><div class="mrow" onclick="alert('تغییر رمز حساب')"><span>🔑 تغییر رمز عبور</span><span>‹</span></div></div>
     <div class="box">
@@ -358,7 +356,6 @@ body.admin-mode #copilot{display:block}
       <div class="mrow" style="color:#dc2626" onclick="if(confirm('حساب حذف شود؟'))alert('درخواست حذف ارسال شد')"><span>💔 حذف حساب کاربری</span><span>‹</span></div>
     </div>
   </div>
-
   <div class="sect" style="padding:6px 0">🛍️ پرتکرارترین خریدهای شما</div>
   <div class="hscroll" id="freq"></div>
 </div>
@@ -367,7 +364,6 @@ body.admin-mode #copilot{display:block}
 <div id="page-login" class="page hide">
   <div class="box">
     <h3>🔐 ورود امن مدیر فروشگاه</h3>
-
     <div id="setupBox" class="hide">
       <div class="lock" style="background:#fffbeb;border-color:#fde68a;color:#92400e">⚠️ <b>راه‌اندازی اولیه:</b> کد راه‌اندازی، رمز قوی و PIN ۶ رقمی را وارد کنید.</div>
       <input class="inp" id="suKey" placeholder="کد راه‌اندازی اولیه (SETUP KEY)">
@@ -378,7 +374,6 @@ body.admin-mode #copilot{display:block}
       <button class="bp" onclick="setupAdmin()">🛡️ ایجاد رمز و فعال‌سازی</button>
       <p id="suMsg" style="color:#dc2626;font-size:11px;margin-top:5px"></p>
     </div>
-
     <div id="loginBox" class="hide">
       <input class="inp" id="adPass" type="password" placeholder="رمز عبور مدیر">
       <input class="inp" id="adPin" maxlength="6" placeholder="PIN امنیتی ۶ رقمی">
@@ -389,7 +384,6 @@ body.admin-mode #copilot{display:block}
       </div>
       <p id="loginMsg" style="color:#dc2626;font-size:11px;margin-top:5px"></p>
     </div>
-
     <div id="recBox" class="hide">
       <p style="font-size:11px;color:#666;margin-bottom:5px">کد بازیابی ۱۲ رقمی و رمز/PIN جدید:</p>
       <input class="inp" id="recCode" placeholder="کد بازیابی">
@@ -399,7 +393,6 @@ body.admin-mode #copilot{display:block}
       <button class="bs2" style="margin-top:6px" onclick="renderLogin()">بازگشت</button>
       <p id="recMsg" style="color:#dc2626;font-size:11px;margin-top:5px"></p>
     </div>
-
     <div id="recShowBox" class="hide">
       <div class="lock" style="background:#fffbeb;border-color:#fde68a;color:#92400e">⚠️ این <b>کد بازیابی</b> فقط یک بار نمایش داده می‌شود؛ ذخیره کنید:</div>
       <div id="recText" style="font-size:19px;font-weight:bold;letter-spacing:3px;text-align:center;background:#f3e8ff;border-radius:10px;padding:9px;color:#6b21a8;user-select:all"></div>
@@ -413,10 +406,10 @@ body.admin-mode #copilot{display:block}
   <button class="bs2" onclick="logoutAdmin()" style="margin-bottom:8px">⬅ خروج از پنل مدیریت</button>
   <div class="box">
     <h3>📊 آمار فروش</h3>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center">
-      <div><small>کالاها</small><br><b id="stP" style="color:#6b21a8">۰</b></div>
-      <div><small>سفارش‌ها</small><br><b id="stO" style="color:#6b21a8">۰</b></div>
-      <div><small>فروش</small><br><b id="stS" style="color:#6b21a8;font-size:11px">۰</b></div>
+    <div class="three" style="text-align:center">
+      <div><small>کالاها</small><br><b id="stP" style="color:var(--p)">۰</b></div>
+      <div><small>سفارش‌ها</small><br><b id="stO" style="color:var(--p)">۰</b></div>
+      <div><small>فروش</small><br><b id="stS" style="color:var(--p);font-size:11px">۰</b></div>
     </div>
   </div>
   <div style="display:flex;gap:6px;margin-bottom:9px">
@@ -427,23 +420,69 @@ body.admin-mode #copilot{display:block}
     <h3>🔐 امنیت حساب مدیر</h3>
     <button class="bp" style="margin-bottom:6px" onclick="changeCreds()">🔑 تغییر رمز عبور و PIN مدیر</button>
     <button class="bs2" style="width:100%;margin-bottom:6px" onclick="openSec()">🛡️ مرکز امنیت هوشمند AI</button>
-    <p style="font-size:10px;color:#888;line-height:1.7">نشست مدیر با اثر انگشت دستگاه قفل است و پس از ۱۵ دقیقه عدم فعالیت خودکار خارج می‌شود؛ بعد از ۳ تلاش ناموفق ورود ۵ دقیقه قفل می‌شود.</p>
   </div>
   <div class="box">
-    <h3>➕ افزودن محصول جدید</h3>
-    <input class="inp" id="npName" placeholder="نام محصول">
-    <input class="inp" id="npCat" placeholder="دسته‌بندی">
-    <input class="inp" id="npPrice" type="number" placeholder="قیمت (تومان)">
-    <input class="inp" id="npOld" type="number" placeholder="قیمت قبل از تخفیف">
+    <h3 id="prodFormTitle">➕ افزودن محصول جدید (مطابق نرم‌افزار انبار)</h3>
+    <input class="inp" id="npName" placeholder="نام کالا">
+    <div class="two">
+      <input class="inp" id="npCode" placeholder="کد اتوماتیک کالا">
+      <select class="inp" id="npUnit">
+        <option value="عدد">واحد: عدد</option><option value="کیلوگرم">کیلوگرم</option><option value="بسته">بسته</option><option value="کیسه">کیسه</option><option value="لیتر">لیتر</option><option value="کارتن">کارتن</option>
+      </select>
+    </div>
+    <div class="two">
+      <select class="inp" id="npMainCat" onchange="fillSubCats()"></select>
+      <select class="inp" id="npSubCat"></select>
+    </div>
+    <div class="two">
+      <input class="inp" id="npPrice" type="number" placeholder="قیمت فروش (تومان)">
+      <input class="inp" id="npOld" type="number" placeholder="قیمت قبل از تخفیف">
+    </div>
+    <div class="three">
+      <input class="inp" id="npBuy" type="number" placeholder="قیمت خرید">
+      <input class="inp" id="npLastBuy" type="number" placeholder="آخرین خرید">
+      <input class="inp" id="npQty" type="number" placeholder="موجودی">
+    </div>
+    <div class="three">
+      <input class="inp" id="npMinQty" type="number" placeholder="حداقل مقدار">
+      <input class="inp" id="npMaxQty" type="number" placeholder="حداکثر مقدار">
+      <input class="inp" id="npTax" type="number" placeholder="مالیات ٪" value="6">
+    </div>
+    <div class="three">
+      <input class="inp" id="npToll" type="number" placeholder="عوارض ٪" value="3">
+      <input class="inp" id="npModel" placeholder="مدل">
+      <input class="inp" id="npMaker" placeholder="سازنده">
+    </div>
+    <div class="two">
+      <input class="inp" id="npDate" placeholder="تاریخ">
+      <input class="inp" id="npLoc" placeholder="مکان (قفسه / انبار)">
+    </div>
+    <div class="two">
+      <input class="inp" id="npConsumer" placeholder="مصرف‌کننده">
+      <input class="inp" id="npRetail" placeholder="تک‌فروشی (بله/خیر)">
+    </div>
+    <input class="inp" id="npDesc" placeholder="توضیحات">
     <div class="imgbox">
       <label>🖼️ عکس کالا (جایگزین ایموجی)</label>
       <input type="file" id="npFile" accept="image/*" onchange="pickImg(event)">
       <div class="preview" id="npPrev">🖼️</div>
     </div>
     <input class="inp" id="npIcon" placeholder="ایموجی (اختیاری مثلاً 🍚)">
-    <button class="bp" onclick="addProd()">ذخیره محصول</button>
+    <div class="two" style="margin-bottom:6px">
+      <input class="inp" id="sp1" placeholder="مشخصات فنی ۱"><input class="inp" id="sp2" placeholder="مشخصات فنی ۲">
+      <input class="inp" id="sp3" placeholder="مشخصات فنی ۳"><input class="inp" id="sp4" placeholder="مشخصات فنی ۴">
+      <input class="inp" id="sp5" placeholder="مشخصات فنی ۵"><input class="inp" id="sp6" placeholder="مشخصات فنی ۶">
+      <input class="inp" id="sp7" placeholder="مشخصات فنی ۷"><input class="inp" id="sp8" placeholder="مشخصات فنی ۸">
+      <input class="inp" id="sp9" placeholder="مشخصات فنی ۹"><input class="inp" id="sp10" placeholder="مشخصات فنی ۱۰">
+    </div>
+    <button class="bp" id="saveProdBtn" onclick="saveProduct()">ذخیره محصول</button>
+    <button class="bs2 hide" id="cancelEditBtn" style="width:100%;margin-top:6px;background:#fee2e2;color:#991b1b" onclick="resetProdForm()">لغو ویرایش</button>
   </div>
-  <div class="box"><h3>📦 حذف محصولات</h3><div id="adminList"></div></div>
+  <div class="box">
+    <h3>📦 لیست محصولات (ویرایش و حذف فقط توسط مدیر)</h3>
+    <input class="inp" id="adminSearch" placeholder="جستجو در لیست محصولات..." oninput="renderAdmin()">
+    <div id="adminList"></div>
+  </div>
 </div>
 
 <!-- ============ حسابداری AI ============ -->
@@ -465,7 +504,7 @@ body.admin-mode #copilot{display:block}
   <div class="box">
     <h3>📘 دفتر روزنامه / روز دینار</h3>
     <input class="inp" id="jDate" type="date">
-    <input class="inp" id="jDesc" placeholder="شرح رویداد (فروش، خرید کالا، اجاره...)">
+    <input class="inp" id="jDesc" placeholder="شرح رویداد">
     <div class="two">
       <input class="inp" id="jDr" placeholder="بدهکار (مثلاً صندوق)" list="accl">
       <input class="inp" id="jCr" placeholder="بستانکار (مثلاً درآمد فروش)" list="accl">
@@ -481,7 +520,7 @@ body.admin-mode #copilot{display:block}
   <div class="box"><h3>📊 سود و زیان و تراز آزمایشی</h3><div id="accRep"></div></div>
   <div class="box">
     <h3>💱 نرخ روز دینار، دلار و طلا</h3>
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+    <div class="three">
       <input class="inp" id="rDinar" type="number" placeholder="دینار">
       <input class="inp" id="rUsd" type="number" placeholder="دلار">
       <input class="inp" id="rGold" type="number" placeholder="طلا">
@@ -554,7 +593,7 @@ body.admin-mode #copilot{display:block}
       <input class="inp" id="srFee" type="number" placeholder="هزینه حمل درب منزل (تومان)">
       <input class="inp" id="srDrv" placeholder="نام راننده منطقه">
       <input class="inp" id="srPh" placeholder="تلفن راننده منطقه">
-      <input class="inp" id="srNote" placeholder="توضیح هماهنگی / زمان ارسال">
+      <input class="inp" id="srNote" placeholder="توضیح هماهنگی">
     </div>
     <button class="bp" onclick="addRate()">➕ ذخیره نرخ حمل</button>
     <div id="ratesList" style="margin-top:7px"></div>
@@ -562,7 +601,7 @@ body.admin-mode #copilot{display:block}
   <div class="box"><h3>📦 سفارش‌های آماده حمل</h3><div id="shipList"></div></div>
 </div>
 
-<!-- ============ دکمه‌ها و ناوبری ============ -->
+<!-- ============ دکمه‌ها ============ -->
 <button class="fab" onclick="showPage('ai')">🎧</button>
 <div id="adminFabs">
   <button class="faba" onclick="showPage('accounting')" title="حسابداری AI">📊</button>
@@ -571,6 +610,10 @@ body.admin-mode #copilot{display:block}
   <button class="faba" onclick="openSec()" title="مرکز امنیت">🛡️</button>
 </div>
 <div id="copilot" onclick="showPage('marketing')"></div>
+<div id="miniCart" class="minicart hide">
+  <span id="miniCartText">سبد خرید</span>
+  <button onclick="tryCart()">مشاهده سبد</button>
+</div>
 
 <nav class="nav">
   <button class="nbtn act" id="nav-home" onclick="showPage('home')"><span>🏠</span>خانه</button>
@@ -580,25 +623,31 @@ body.admin-mode #copilot{display:block}
   <button class="nbtn" id="nav-profile" onclick="showPage('profile')"><span>👤</span>حساب کاربری</button>
 </nav>
 
-<!-- ============ مودال زمان ارسال ============ -->
+<!-- مودال جزئیات محصول -->
+<div id="prodModal" class="hide">
+  <div class="ov" onclick="closeProdModal()"></div>
+  <div class="sheet">
+    <div class="hnd"></div>
+    <div class="shead"><button class="sx" onclick="closeProdModal()">✕</button><div class="stitle">🧾 مشخصات کالا<small>هوشمند بازار</small></div><div style="width:24px"></div></div>
+    <div id="prodModalBody" style="font-size:12px;line-height:1.9"></div>
+    <button class="bp" style="margin-top:8px" onclick="closeProdModal()">بستن</button>
+  </div>
+</div>
+
+<!-- مودال زمان ارسال -->
 <div id="delModal" class="hide">
   <div class="ov" onclick="closeDel()"></div>
   <div class="sheet">
     <div class="hnd"></div>
-    <div class="shead"><button class="sx" onclick="closeDel()">✕</button><div class="stitle">🚚 انتخاب زمان ارسال<small>ارسال عادی با راننده</small></div><div style="width:24px"></div></div>
-    <div class="days">
-      <div class="bday sel" data-day="دوشنبه ۷ دی" onclick="selDay(this)"><b>دوشنبه</b><div class="dt">۷ دی</div><div class="pr"><s>۲۴۹,۰۰۰</s>رایگان پلاس</div></div>
-      <div class="bday" data-day="سه‌شنبه ۸ دی" onclick="selDay(this)"><b>سه‌شنبه</b><div class="dt">۸ دی</div><div class="pr"><s>۲۴۹,۰۰۰</s>رایگان پلاس</div></div>
-      <div class="bday" data-day="چهارشنبه ۹ دی" onclick="selDay(this)"><b>چهارشنبه</b><div class="dt">۹ دی</div><div class="pr"><s>۲۴۹,۰۰۰</s>رایگان پلاس</div></div>
-      <div class="bday" data-day="پنجشنبه ۱۰ دی" onclick="selDay(this)"><b>پنجشنبه</b><div class="dt">۱۰ دی</div><div class="pr"><s>۲۴۹,۰۰۰</s>رایگان پلاس</div></div>
-    </div>
+    <div class="shead"><button class="sx" onclick="closeDel()">✕</button><div class="stitle">🚚 انتخاب زمان ارسال<small>ظرفیت زنده روزها</small></div><div style="width:24px"></div></div>
+    <div class="days" id="daysBox"></div>
     <div class="slot"><span>⏰ ساعت ۱۰ تا ۲۳</span><span>✦ اختصاصی پلاس</span><input type="radio" checked></div>
-    <p class="note">✦ بازه‌های دارای ظرفیت اختصاصی برای اعضای پلاس</p>
+    <p class="note">✦ ظرفیت هر روز محدود است؛ روزهای «تکمیل» قابل انتخاب نیستند.</p>
     <button class="bp" onclick="confirmDel()">تأیید زمان ارسال</button>
   </div>
 </div>
 
-<!-- ============ مودال نقشه ============ -->
+<!-- مودال نقشه -->
 <div id="mapModal" class="hide">
   <div class="ov" onclick="closeMap()"></div>
   <div class="sheet">
@@ -614,7 +663,7 @@ body.admin-mode #copilot{display:block}
   </div>
 </div>
 
-<!-- ============ مودال فاکتور ============ -->
+<!-- مودال فاکتور -->
 <div id="invModal" class="hide">
   <div class="ov" onclick="closeInv()"></div>
   <div class="sheet">
@@ -628,7 +677,7 @@ body.admin-mode #copilot{display:block}
   </div>
 </div>
 
-<!-- ============ مرکز امنیت (فقط مدیر) ============ -->
+<!-- مرکز امنیت -->
 <div id="secModal" class="hide">
   <div class="ov" onclick="closeSec()"></div>
   <div class="secpanel">
@@ -643,7 +692,7 @@ body.admin-mode #copilot{display:block}
         <button class="sbtn dgr" id="secLockBtn" onclick="secToggle()">🚨 قفل اضطراری</button>
         <button class="sbtn dgr" onclick="secClear()">🧹 پاک‌سازی گزارش</button>
       </div>
-      <div style="font-size:10px;color:#94a3b8;line-height:1.7;margin-bottom:6px">این پنل فقط برای مدیر است و محافظت پس‌زمینه برای همه کاربران فعال می‌باشد. قفل اضطراری فقط دستی توسط مدیر فعال/غیرفعال می‌شود.</div>
+      <div style="font-size:10px;color:#94a3b8;line-height:1.7;margin-bottom:6px">این پنل فقط برای مدیر است و محافظت پس‌زمینه برای همه کاربران فعال می‌باشد.</div>
       <b style="color:#5eead4;font-size:11px">📜 گزارش زنده</b>
       <div class="seclogs" id="secLogs" style="margin-top:5px"></div>
     </div>
@@ -651,794 +700,848 @@ body.admin-mode #copilot{display:block}
 </div>
 
 <script>
-/* ========== پایه ========== */
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function fmt(n){return Number(n||0).toLocaleString('fa-IR')+' تومان'}
 function ld(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
 function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){alert('حافظه پر است')}}
 
+var CATS={
+ 'آرایشی بهداشتی':['الکل','اکسیدان','پودر بچه','دستمال مرطوب','شورت دوگه','گوش پاک کن','ماسک','موبر','وازلین','کرم'],
+ 'پلاستیک':['ظروف یکبار مصرف','سلفون و نایلون','سبد و جانمایی'],
+ 'تنقلات':['چیپس و پفک','شکلات و ویفر','آجیل و تخمه','نوشیدنی'],
+ 'خدمات':['ارسال و پیک','خدمات فروشگاه'],
+ 'خواربار':['روغن و رب','قند و شکر','ماکارونی و حبوبات','چای و قهوه'],
+ 'خشکبار حبوبات':['لوبیا و عدس','نخود و کشمش','برنج و غلات'],
+ 'سلولزی':['دستمال کاغذی','پوشک','دستمال مرطوب'],
+ 'شوینده':['مایع ظرفشویی','پودر و مایع لباسشویی','سفیدکننده','شامپو و صابون'],
+ 'عطاری':['دمنوش و گیاهان','ادویه و زعفران','عسل و روغن طبیعی'],
+ 'مواد غذایی':['برنج','پنیر و لبنیات','تخم مرغ','کنسرو و رب','مواد پروتئینی']
+};
+var CATICON={'آرایشی بهداشتی':'💄','پلاستیک':'🛍️','تنقلات':'🍬','خدمات':'🛠️','خواربار':'🛒','خشکبار حبوبات':'🫘','سلولزی':'🧻','شوینده':'🧼','عطاری':'🌿','مواد غذایی':'🍚'};
 var SETUP_KEY='HSB-2026-SETUP';
-var P=ld('sbp',null), C=ld('sbc',[]), O=ld('sbo',[]), SH=ld('sbs',[]), ACC=ld('sba',[]), RT=ld('sbr',{dinar:0,usd:0,gold:0,hist:[]}), SR=ld('sbrt',null);
-var isAdmin=false, curCat='همه', discPct=0, tmpImg='', selDel=null, taps=0, tapT=null, lastAct=Date.now();
+var P=ld('sbp',null),C=ld('sbc',[]),O=ld('sbo',[]),SH=ld('sbs',[]),ACC=ld('sba',[]),RT=ld('sbr',{dinar:0,usd:0,gold:0,hist:[]}),SR=ld('sbrt',null),BUY=ld('sbbuy',{});
+var isAdmin=false,curMain='همه',curSub='همه',discPct=0,tmpImg='',selDel=null,editingId=null,taps=0,tapT=null,lastAct=Date.now();
 
 if(!P){
-  P=[
-   {id:1,n:'برنج ایرانی ۵ کیلو',c:'غذایی',p:850000,o:950000,i:'🍚'},
-   {id:2,n:'روغن زیتون ۱ لیتر',c:'غذایی',p:320000,o:380000,i:'🫒'},
-   {id:3,n:'چای سیاه ۵۰۰ گرم',c:'غذایی',p:180000,o:220000,i:'🍵'},
-   {id:4,n:'ماکارونی ۷۰۰ گرم',c:'غذایی',p:35000,o:42000,i:'🍝'},
-   {id:5,n:'عسل طبیعی ۱ کیلو',c:'غذایی',p:650000,o:750000,i:'🍯'},
-   {id:6,n:'تخم مرغ ۲۰ عددی',c:'غذایی',p:220000,o:250000,i:'🥚'},
-   {id:7,n:'پنیر سفید ۴۰۰ گرم',c:'غذایی',p:140000,o:160000,i:'🧀'},
-   {id:8,n:'رب گوجه ۸۰۰ گرم',c:'غذایی',p:85000,o:100000,i:'🍅'},
-   {id:9,n:'مایع لباسشویی ۳ لیتری',c:'شوینده',p:240000,o:290000,i:'🧴'},
-   {id:10,n:'مایع ظرفشویی ۲ لیتری',c:'شوینده',p:120000,o:150000,i:'🧼'},
-   {id:11,n:'پودر لباسشویی ۵ کیلو',c:'شوینده',p:280000,o:320000,i:'🫧'},
-   {id:12,n:'شامپو تقویت‌کننده ۴۰۰ میل',c:'بهداشتی',p:190000,o:230000,i:'🧴'},
-   {id:13,n:'صابون آنتی‌باکتریال',c:'بهداشتی',p:45000,o:55000,i:'🧼'},
-   {id:14,n:'خمیردندان ضد پوسیدگی',c:'بهداشتی',p:85000,o:100000,i:'🪥'},
-   {id:15,n:'آب معدنی ۱.۵ لیتری',c:'نوشیدنی',p:12000,o:15000,i:'💧'},
-   {id:16,n:'نوشابه خانواده',c:'نوشیدنی',p:35000,o:45000,i:'🥤'},
-   {id:17,n:'گوشی هوشمند S24',c:'دیجیتال',p:42000000,o:45000000,i:'📱'},
-   {id:18,n:'هدفون بی‌سیم نویزگیر',c:'دیجیتال',p:3200000,o:4000000,i:'🎧'},
-   {id:19,n:'ساعت هوشمند سری 9',c:'استایل',p:8500000,o:9500000,i:'⌚'},
-   {id:20,n:'سکه طلای بهار آزادی',c:'طلا و نقره',p:58500000,o:61000000,i:'🪙'},
-   {id:21,n:'جاروبرقی و لوازم آشپزخانه',c:'لوازم خانگی',p:5400000,o:6200000,i:'🏠'},
-   {id:22,n:'موتور سیکلت و لوازم خودرو',c:'خودرو',p:28000000,o:31000000,i:'🏍️'}
-  ];
-  sv('sbp',P);
+ P=[
+  {id:1,name:'اسکاج جگیر',code:'004060001',mainCat:'سلولزی',subCat:'دستمال کاغذی',price:100000,old:120000,buyPrice:85000,lastBuy:88000,qty:40,unit:'عدد',minQty:5,maxQty:100,taxRate:6,tollRate:3,model:'جگیر',manufacturer:'ایران',date:'1405/10/02',location:'قفسه A1',consumer:'خانوار',retail:'بله',desc:'اسکاج جگیر باکیفیت',icon:'🧽',img:'',specs:['ضد خش','جاذب آب']},
+  {id:2,name:'برنج هندی گل بانو ۵ کیلویی',code:'004060013',mainCat:'مواد غذایی',subCat:'برنج',price:1525000,old:1625000,buyPrice:1400000,lastBuy:1480000,qty:25,unit:'کیسه',minQty:5,maxQty:80,taxRate:6,tollRate:3,model:'گل بانو ۵ کیلو',manufacturer:'هند',date:'1405/10/02',location:'قفسه B2',consumer:'خانوار',retail:'بله',desc:'برنج هندی درجه یک گل بانو',icon:'🍚',img:'',specs:['وزن ۵ کیلو','کیفیت درجه یک']},
+  {id:3,name:'اکسیدان ۹٪ آرایشی',code:'004060014',mainCat:'آرایشی بهداشتی',subCat:'اکسیدان',price:180000,old:210000,buyPrice:150000,lastBuy:160000,qty:30,unit:'لیتر',minQty:5,maxQty:60,taxRate:6,tollRate:3,model:'۹٪',manufacturer:'ایران',date:'1405/10/02',location:'قفسه C1',consumer:'آرایشگاه',retail:'بله',desc:'اکسیدان کرم',icon:'🧴',img:'',specs:['حجم ۱ لیتر']},
+  {id:4,name:'پودر بچه',code:'004060015',mainCat:'آرایشی بهداشتی',subCat:'پودر بچه',price:95000,old:110000,buyPrice:78000,lastBuy:82000,qty:50,unit:'عدد',minQty:10,maxQty:120,taxRate:6,tollRate:3,model:'کلاسیک',manufacturer:'ایران',date:'1405/10/02',location:'قفسه C2',consumer:'خانوار',retail:'بله',desc:'پودر بچه خوشبو',icon:'🧴',img:'',specs:['وزن ۱۰۰ گرم']},
+  {id:5,name:'دستمال مرطوب',code:'004060016',mainCat:'آرایشی بهداشتی',subCat:'دستمال مرطوب',price:85000,old:100000,buyPrice:70000,lastBuy:75000,qty:60,unit:'بسته',minQty:10,maxQty:150,taxRate:6,tollRate:3,model:'پاک‌کننده',manufacturer:'ایران',date:'1405/10/02',location:'قفسه C3',consumer:'خانوار',retail:'بله',desc:'دستمال مرطوب کودک',icon:'🧻',img:'',specs:['۸۰ عدد']},
+  {id:6,name:'مایع ظرفشویی ۲ لیتری',code:'004060017',mainCat:'شوینده',subCat:'مایع ظرفشویی',price:120000,old:150000,buyPrice:98000,lastBuy:105000,qty:45,unit:'لیتر',minQty:8,maxQty:100,taxRate:6,tollRate:3,model:'لیمویی',manufacturer:'ایران',date:'1405/10/02',location:'قفسه D1',consumer:'خانوار',retail:'بله',desc:'مایع ظرفشویی غلیظ',icon:'🧼',img:'',specs:['حجم ۲ لیتر']},
+  {id:7,name:'دستمال کاغذی ۳۰۰ برگ',code:'004060018',mainCat:'سلولزی',subCat:'دستمال کاغذی',price:40000,old:50000,buyPrice:32000,lastBuy:35000,qty:80,unit:'بسته',minQty:15,maxQty:200,taxRate:6,tollRate:3,model:'۳۰۰ برگ',manufacturer:'ایران',date:'1405/10/02',location:'قفسه A2',consumer:'خانوار',retail:'بله',desc:'دستمال کاغذی نرم',icon:'🧻',img:'',specs:['۳۰۰ برگ']},
+  {id:8,name:'چای سیاه ممتاز ۵۰۰ گرم',code:'004060019',mainCat:'خواربار',subCat:'چای و قهوه',price:180000,old:220000,buyPrice:150000,lastBuy:160000,qty:35,unit:'بسته',minQty:5,maxQty:100,taxRate:6,tollRate:3,model:'ممتاز',manufacturer:'ایران',date:'1405/10/02',location:'قفسه B1',consumer:'خانوار',retail:'بله',desc:'چای سیاه بهاره',icon:'🍵',img:'',specs:['۵۰۰ گرم']},
+  {id:9,name:'تخم مرغ ۲۰ عددی',code:'004060020',mainCat:'مواد غذایی',subCat:'تخم مرغ',price:220000,old:250000,buyPrice:190000,lastBuy:200000,qty:0,unit:'بسته',minQty:5,maxQty:50,taxRate:6,tollRate:3,model:'۲۰ عددی',manufacturer:'ایران',date:'1405/10/02',location:'قفسه B3',consumer:'خانوار',retail:'بله',desc:'تخم مرغ تازه',icon:'🥚',img:'',specs:['۲۰ عدد']},
+  {id:10,name:'کرم مرطوب‌کننده دست',code:'004060021',mainCat:'آرایشی بهداشتی',subCat:'کرم',price:70000,old:85000,buyPrice:55000,lastBuy:60000,qty:40,unit:'عدد',minQty:5,maxQty:100,taxRate:6,tollRate:3,model:'مرطوب‌کننده',manufacturer:'ایران',date:'1405/10/02',location:'قفسه C4',consumer:'خانوار',retail:'بله',desc:'کرم دست',icon:'🧴',img:'',specs:['وزن ۵۰ گرم']}
+ ];
+ sv('sbp',P);
 }
 if(!SR){
-  SR=[
-   {cid:'1',city:'تهران',type:'شهر',fee:50000,drv:'علی رضایی',ph:'۰۹۱۲۱۱۱۱۱۱۱',note:'تحویل درب منزل ۳ ساعته'},
-   {cid:'2',city:'تهران',type:'روستا',fee:80000,drv:'حسن محمدی',ph:'۰۹۱۲۲۲۲۲۲۲۲',note:'هماهنگی تلفنی قبل از ارسال'},
-   {cid:'3',city:'کرج',type:'شهر',fee:70000,drv:'رضا کریمی',ph:'۰۹۱۲۳۳۳۳۳۳۳',note:'ارسال روزانه درب منزل'},
-   {cid:'4',city:'کرج',type:'روستا',fee:100000,drv:'رضا کریمی',ph:'۰۹۱۲۳۳۳۳۳۳۳',note:'هماهنگی با راننده منطقه'},
-   {cid:'5',city:'اصفهان',type:'شهر',fee:90000,drv:'مهدی صادقی',ph:'۰۹۱۲۴۴۴۴۴۴۴',note:'ارسال ۲۴ ساعته'},
-   {cid:'6',city:'مشهد',type:'شهر',fee:95000,drv:'سعید احمدی',ph:'۰۹۱۲۵۵۵۵۵۵۵',note:'ارسال به تمام نقاط'},
-   {cid:'7',city:'سایر شهرها',type:'شهر',fee:120000,drv:'پیک منطقه',ph:'۰۹۱۲۰۰۰۰۰۰۰',note:'راننده پس از ثبت سفارش هماهنگ می‌کند'},
-   {cid:'8',city:'سایر روستاها',type:'روستا',fee:150000,drv:'پیک روستایی',ph:'۰۹۱۲۰۰۰۰۰۰۱',note:'هماهنگی برای تحویل درب روستا'}
-  ];
-  sv('sbrt',SR);
+ SR=[
+  {cid:'1',city:'تهران',type:'شهر',fee:50000,drv:'علی رضایی',ph:'۰۹۱۲۱۱۱۱۱۱۱',note:'تحویل درب منزل ۳ ساعته'},
+  {cid:'2',city:'تهران',type:'روستا',fee:80000,drv:'حسن محمدی',ph:'۰۹۱۲۲۲۲۲۲۲۲',note:'هماهنگی تلفنی قبل از ارسال'},
+  {cid:'3',city:'کرج',type:'شهر',fee:70000,drv:'رضا کریمی',ph:'۰۹۱۲۳۳۳۳۳۳۳',note:'ارسال روزانه درب منزل'},
+  {cid:'4',city:'کرج',type:'روستا',fee:100000,drv:'رضا کریمی',ph:'۰۹۱۲۳۳۳۳۳۳۳',note:'هماهنگی با راننده منطقه'},
+  {cid:'5',city:'سایر شهرها',type:'شهر',fee:120000,drv:'پیک منطقه',ph:'۰۹۱۲۰۰۰۰۰۰۰',note:'راننده پس از ثبت سفارش هماهنگ می‌کند'},
+  {cid:'6',city:'سایر روستاها',type:'روستا',fee:150000,drv:'پیک روستایی',ph:'۰۹۱۲۰۰۰۰۰۰۱',note:'هماهنگی برای تحویل درب روستا'}
+ ];
+ sv('sbrt',SR);
 }
-
-/* سبد یارانه‌ای */
 var DS=[
- {id:'sub1',n:'برنج یارانه‌ای ۱ کیلو',p:25000,i:'🍚',q:1},
- {id:'sub2',n:'روغن مایع ۸۱۰ گرم',p:30000,i:'🫒',q:1},
- {id:'sub3',n:'مرغ منجمد ۱ کیلو',p:40000,i:'🍗',q:1},
- {id:'sub4',n:'تخم مرغ ۱۰ عددی',p:25000,i:'🥚',q:1},
- {id:'sub5',n:'شیر کم‌چرب ۱ لیتری',p:12000,i:'🥛',q:2},
- {id:'sub6',n:'ماکارونی ۷۰۰ گرم',p:10000,i:'🍝',q:1},
- {id:'sub7',n:'عدس ۱ کیلو',p:18000,i:'🫘',q:1},
- {id:'sub8',n:'قند ۱ کیلو',p:15000,i:'🍬',q:1},
- {id:'sub9',n:'پنیر ۴۰۰ گرم',p:20000,i:'🧀',q:1}
+ {id:'sub1',name:'برنج یارانه‌ای ۱ کیلو',price:25000,icon:'🍚',quota:1},
+ {id:'sub2',name:'روغن مایع ۸۱۰ گرم',price:30000,icon:'🫒',quota:1},
+ {id:'sub3',name:'مرغ منجمد ۱ کیلو',price:40000,icon:'🍗',quota:1},
+ {id:'sub4',name:'تخم مرغ ۱۰ عددی',price:25000,icon:'🥚',quota:1},
+ {id:'sub5',name:'شیر کم‌چرب ۱ لیتری',price:12000,icon:'🥛',quota:2},
+ {id:'sub6',name:'ماکارونی ۷۰۰ گرم',price:10000,icon:'🍝',quota:1},
+ {id:'sub7',name:'عدس ۱ کیلو',price:18000,icon:'🫘',quota:1},
+ {id:'sub8',name:'قند ۱ کیلو',price:15000,icon:'🍬',quota:1},
+ {id:'sub9',name:'پنیر ۴۰۰ گرم',price:20000,icon:'🧀',quota:1}
 ];
+var DELDAYS=[{d:'دوشنبه ۷ دی',cap:5},{d:'سه‌شنبه ۸ دی',cap:0},{d:'چهارشنبه ۹ دی',cap:3},{d:'پنجشنبه ۱۰ دی',cap:8}];
 
-function saveAll(){sv('sbp',P);sv('sbc',C);sv('sbo',O);sv('sbs',SH);sv('sba',ACC);sv('sbr',RT);sv('sbrt',SR)}
-function getItem(id){ if(typeof id==='string'&&id.indexOf('sub')===0){return DS.find(function(x){return x.id===id})||null} return P.find(function(x){return x.id===id})||null }
-function mm(p){return p.img?'<img class="thmb" src="'+p.img+'">':(p.i||'📦')}
-function mmBig(p){return p.img?'<img class="pimg" src="'+p.img+'">':(p.i||'📦')}
+function saveAll(){sv('sbp',P);sv('sbc',C);sv('sbo',O);sv('sbs',SH);sv('sba',ACC);sv('sbr',RT);sv('sbrt',SR);sv('sbbuy',BUY)}
+function getItem(id){if(typeof id==='string'&&id.indexOf('sub')===0)return DS.find(function(x){return x.id===id})||null;return P.find(function(x){return x.id===id})||null}
+function mm(p){return p.img?'<img class="thmb" src="'+p.img+'">':(p.icon||'📦')}
+function mmBig(p){return p.img?'<img class="pimg" src="'+p.img+'">':(p.icon||'📦')}
+function getQty(id){var it=C.find(function(x){return x.id===id});return it?it.qty:0}
 
-/* پروفایل/تایید */
 function profileOk(){return localStorage.getItem('sbv1')==='true'&&localStorage.getItem('sbv2')==='true'}
 function requireProfile(act){
-  if(profileOk())return true;
-  var s1=localStorage.getItem('sbv1')==='true';
-  alert('🔒 برای «'+act+'» ابتدا اطلاعات حساب کاربری را کامل و تایید کنید.\n'+(s1?'✅ ثبت احوال تایید شده':'❌ ثبت احوال تایید نشده')+'\n'+(localStorage.getItem('sbv2')==='true'?'✅ املاک اسکان تایید شده':'❌ املاک اسکان تایید نشده'));
-  showPage('profile'); ptab(s1?'addr':'info'); return false;
+ if(profileOk())return true;
+ var s1=localStorage.getItem('sbv1')==='true';
+ alert('🔒 برای «'+act+'» ابتدا اطلاعات حساب کاربری را کامل و تایید کنید.\n'+(s1?'✅ ثبت احوال تایید شده':'❌ ثبت احوال تایید نشده')+'\n'+(localStorage.getItem('sbv2')==='true'?'✅ املاک اسکان تایید شده':'❌ املاک اسکان تایید نشده'));
+ showPage('profile');ptab(s1?'addr':'info');return false;
 }
 function updateProfileUI(){
-  var s1=$('sabtBadge'),s2=$('sakanBadge'),b=$('profBanner');
-  if(localStorage.getItem('sbv1')==='true'&&s1){s1.className='vb';s1.innerText='✅ تایید ثبت احوال: تایید شده'}
-  if(localStorage.getItem('sbv2')==='true'&&s2){s2.className='vb';s2.innerText='✅ تایید املاک اسکان: تایید شده'}
-  if(b){
-    if(profileOk()){b.style.background='#dcfce7';b.style.borderColor='#86efac';b.style.color='#166534';b.innerHTML='✅ اطلاعات حساب کاربری کامل و تایید شده است. خرید فعال است.'}
-    else{b.style.background='#fef2f2';b.style.borderColor='#fecaca';b.style.color='#991b1b';b.innerHTML='🔒 برای فعال شدن خرید، <b>تایید ثبت احوال</b> و <b>تایید آدرس سامانه املاک و اسکان</b> را کامل کنید.'}
-  }
-  updateCartLock();
+ var s1=$('sabtBadge'),s2=$('sakanBadge'),b=$('profBanner');
+ if(localStorage.getItem('sbv1')==='true'&&s1){s1.className='vb';s1.innerText='✅ تایید ثبت احوال: تایید شده'}
+ if(localStorage.getItem('sbv2')==='true'&&s2){s2.className='vb';s2.innerText='✅ تایید املاک اسکان: تایید شده'}
+ if(b){
+  if(profileOk()){b.style.background='#dcfce7';b.style.borderColor='#86efac';b.style.color='#166534';b.innerHTML='✅ اطلاعات حساب کاربری کامل و تایید شده است. خرید فعال است.'}
+  else{b.style.background='#fef2f2';b.style.borderColor='#fecaca';b.style.color='#991b1b';b.innerHTML='🔒 برای فعال شدن خرید، <b>تایید ثبت احوال</b> و <b>تایید آدرس سامانه املاک و اسکان</b> را کامل کنید.'}
+ }
+ updateCartLock();
 }
 function verifySabt(){
-  var name=esc($('pName').value.trim()), ph=$('pPhone').value.trim(), code=$('pNat').value.trim(), birth=$('pBirth').value.trim();
-  if(!name)return alert('نام را وارد کنید');
-  if(ph.length<10)return alert('شماره موبایل معتبر وارد کنید');
-  if(!/^\d{10}$/.test(code))return alert('کد ملی باید ۱۰ رقم باشد');
-  if(!birth)return alert('تاریخ تولد را وارد کنید');
-  var sum=0;for(var i=0;i<9;i++)sum+=Number(code[i])*(10-i);
-  var r=sum%11,chk=Number(code[9]);
-  var ok=(r<2&&chk===r)||(r>=2&&chk===11-r);
-  if(!ok)return alert('کد ملی نامعتبر است (استعلام ثبت احوال ناموفق)');
-  localStorage.setItem('sbv1','true');
-  localStorage.setItem('sbun',name);
-  localStorage.setItem('sbup',ph);
-  updateProfileUI();
-  alert('✅ استعلام ثبت احوال موفق بود.');
-  if(localStorage.getItem('sbv2')!=='true')ptab('addr');
+ var name=esc($('pName').value.trim()),ph=$('pPhone').value.trim(),code=$('pNat').value.trim(),birth=$('pBirth').value.trim();
+ if(!name)return alert('نام را وارد کنید');
+ if(ph.length<10)return alert('شماره موبایل معتبر وارد کنید');
+ if(!/^\d{10}$/.test(code))return alert('کد ملی باید ۱۰ رقم باشد');
+ if(!birth)return alert('تاریخ تولد را وارد کنید');
+ var sum=0;for(var i=0;i<9;i++)sum+=Number(code[i])*(10-i);
+ var r=sum%11,chk=Number(code[9]);
+ var ok=(r<2&&chk===r)||(r>=2&&chk===11-r);
+ if(!ok)return alert('کد ملی نامعتبر است (استعلام ثبت احوال ناموفق)');
+ localStorage.setItem('sbv1','true');localStorage.setItem('sbun',name);localStorage.setItem('sbup',ph);
+ updateProfileUI();alert('✅ استعلام ثبت احوال موفق بود.');
+ if(localStorage.getItem('sbv2')!=='true')ptab('addr');
 }
 function verifySakan(){
-  var postal=$('pPostal').value.trim(), addr=esc($('pAddr').value.trim());
-  if(!/^\d{10}$/.test(postal))return alert('کد پستی باید ۱۰ رقم باشد');
-  if(addr.length<8)return alert('آدرس کامل را وارد کنید');
-  localStorage.setItem('sbv2','true');
-  localStorage.setItem('sbsa',addr);
-  localStorage.setItem('sbsp',postal);
-  updateProfileUI();
-  alert('🏛️ آدرس در سامانه املاک و اسکان تایید شد ✅\nاکنون خرید فعال شد.');
+ var postal=$('pPostal').value.trim(),addr=esc($('pAddr').value.trim());
+ if(!/^\d{10}$/.test(postal))return alert('کد پستی باید ۱۰ رقم باشد');
+ if(addr.length<8)return alert('آدرس کامل را وارد کنید');
+ localStorage.setItem('sbv2','true');localStorage.setItem('sbsa',addr);localStorage.setItem('sbsp',postal);
+ updateProfileUI();alert('🏛️ آدرس در سامانه املاک و اسکان تایید شد ✅\nاکنون خرید فعال شد.');
 }
 function updateCartLock(){
-  var ok=profileOk(), ic=$('cartIcon');
-  if(ic)ic.innerText=ok?'🛒':'🔒';
-  var b=$('lockBanner');if(b)b.classList.toggle('hide',ok);
-  var sb=$('submitBtn');if(sb){sb.innerText=ok?'💳 ثبت سفارش و صدور فاکتور':'🔒 ابتدا اطلاعات حساب را تایید کنید'}
+ var ok=profileOk(),ic=$('cartIcon');
+ if(ic)ic.innerText=ok?'🛒':'🔒';
+ var b=$('lockBanner');if(b)b.classList.toggle('hide',ok);
+ var sb=$('submitBtn');if(sb)sb.innerText=ok?'💳 ثبت سفارش و صدور فاکتور':'🔒 ابتدا اطلاعات حساب را تایید کنید';
 }
 function tryCart(){if(!requireProfile('ورود به سبد خرید'))return;showPage('cart')}
 
-/* ناوبری */
 function showPage(p){
-  if(p==='cart'&&!profileOk()){requireProfile('ورود به سبد خرید');return}
-  if((p==='accounting'||p==='marketing')&&!isAdmin){alert('🔒 این بخش ویژه مدیر است');p='login'}
-  if(p==='admin'&&!isAdmin)p='login';
-  document.body.classList.toggle('admin-mode',isAdmin);
-  ['home','cats','ai','cart','profile','login','admin','accounting','marketing','logistics'].forEach(function(x){
-    var e=$('page-'+x);if(e)e.classList.add('hide');
-  });
-  var el=$('page-'+p);if(el)el.classList.remove('hide');
-  document.querySelectorAll('.nbtn').forEach(function(b){b.classList.remove('act')});
-  var nb=$('nav-'+p);if(nb)nb.classList.add('act');
-  window.scrollTo(0,0);
-  if(p==='home')renderHome();
-  if(p==='cats')renderChips(),renderGrid();
-  if(p==='cart'){initShip();var hh=$('hh');if(hh&&!hh.value)hh.value=getHH();renderSubStat();renderCart()}
-  if(p==='profile'){renderFreq();updateProfileUI()}
-  if(p==='login')renderLogin();
-  if(p==='admin')renderAdmin();
-  if(p==='accounting')renderAcc();
-  if(p==='marketing')renderMkt();
-  if(p==='logistics'){renderLogi();renderRates()}
-  updateCopilot(p);
-  updateCartLock();
+ if(p==='cart'&&!profileOk()){requireProfile('ورود به سبد خرید');return}
+ if((p==='accounting'||p==='marketing')&&!isAdmin){alert('🔒 این بخش ویژه مدیر است');p='login'}
+ if(p==='admin'&&!isAdmin)p='login';
+ document.body.classList.toggle('admin-mode',isAdmin);
+ ['home','cats','ai','cart','profile','login','admin','accounting','marketing','logistics'].forEach(function(x){var e=$('page-'+x);if(e)e.classList.add('hide')});
+ var el=$('page-'+p);if(el)el.classList.remove('hide');
+ document.querySelectorAll('.nbtn').forEach(function(b){b.classList.remove('act')});
+ var nb=$('nav-'+p);if(nb)nb.classList.add('act');
+ window.scrollTo(0,0);
+ if(p==='home')renderHome();
+ if(p==='cats'){renderChips();renderGrid()}
+ if(p==='cart'){initShip();var hh=$('hh');if(hh&&!hh.value)hh.value=getHH();renderSubStat();renderCart()}
+ if(p==='profile'){renderFreq();updateProfileUI()}
+ if(p==='login')renderLogin();
+ if(p==='admin'){initCatSelects();renderAdmin()}
+ if(p==='accounting')renderAcc();
+ if(p==='marketing')renderMkt();
+ if(p==='logistics'){renderLogi();renderRates()}
+ updateCopilot(p);updateCartLock();updateMiniCart();
 }
-function goCat(c){curCat=c;showPage('cats')}
+function goCat(c){curMain=c;curSub='همه';showPage('cats')}
 function ptab(t,btn){
-  ['info','addr','fin','sec'].forEach(function(x){var e=$('ptab-'+x);if(e)e.classList.add('hide')});
-  var el=$('ptab-'+t);if(el)el.classList.remove('hide');
-  document.querySelectorAll('.tab').forEach(function(b){b.classList.remove('act')});
-  if(btn)btn.classList.add('act');else{var tb=document.querySelectorAll('.tab');if(t==='info'&&tb[0])tb[0].classList.add('act');if(t==='addr'&&tb[1])tb[1].classList.add('act')}
+ ['info','addr','fin','sec'].forEach(function(x){var e=$('ptab-'+x);if(e)e.classList.add('hide')});
+ var el=$('ptab-'+t);if(el)el.classList.remove('hide');
+ document.querySelectorAll('.tab').forEach(function(b){b.classList.remove('act')});
+ if(btn)btn.classList.add('act');
 }
 
-/* خانه و محصولات */
-function renderHome(){
-  var fr=$('flashRow');
-  fr.innerHTML=P.slice(0,6).map(function(p){
-    var off=p.o&&p.o>p.p?Math.round((1-p.p/p.o)*100):10;
-    return '<div class="fcard" onclick="addToCart('+p.id+')"><div class="em">'+mmBig(p)+'</div><h4>'+esc(p.n)+'</h4><div class="oldp">'+fmt(p.o)+'</div><div class="offp">'+off+'٪</div><div class="newp">'+fmt(p.p)+'</div></div>';
-  }).join('');
-  var best=[P[15],P[8],P[11]].filter(Boolean);
-  $('best').innerHTML=best.map(function(p,i){return '<div class="rcard" onclick="addToCart('+p.id+')"><div class="rnum">'+(i+1)+'</div><div class="rimg">'+mmBig(p)+'</div><div class="rinfo">'+esc(p.n)+'<br><small style="color:#6b21a8">'+fmt(p.p)+'</small></div></div>'}).join('');
-  var hot=[P[19],P[18],P[6]].filter(Boolean);
-  $('hot').innerHTML=hot.map(function(p,i){return '<div class="rcard" onclick="addToCart('+p.id+')"><div class="rnum">'+(i+4)+'</div><div class="rimg">'+mmBig(p)+'</div><div class="rinfo">'+esc(p.n)+'<br><small style="color:#6b21a8">'+fmt(p.p)+'</small></div></div>'}).join('');
+/* خانه */
+function renderTopCats(){
+ $('topCats').innerHTML=Object.keys(CATS).slice(0,6).map(function(c){
+  return '<div class="tcat" onclick="goCat(\''+esc(c)+'\')"><span>'+(CATICON[c]||'📦')+'</span>'+esc(c)+'</div>';
+ }).join('');
 }
+function renderCatGrid(){
+ $('catGrid').innerHTML=Object.keys(CATS).map(function(c){
+  return '<div class="cc" onclick="goCat(\''+esc(c)+'\')"><div class="ccic">'+(CATICON[c]||'📦')+'</div>'+esc(c)+'</div>';
+ }).join('');
+}
+function renderHome(){
+ renderTopCats();renderCatGrid();
+ $('flashRow').innerHTML=P.slice(0,6).map(function(p){
+  var off=p.old&&p.old>p.price?Math.round((1-p.price/p.old)*100):10;
+  return '<div class="fcard" onclick="openProd('+p.id+')"><div class="em">'+mmBig(p)+'</div><h4>'+esc(p.name)+'</h4><div class="oldp">'+fmt(p.old)+'</div><div class="offp">'+off+'٪</div><div class="newp">'+fmt(p.price)+'</div></div>';
+ }).join('');
+ // خرید مجدد
+ var ids=Object.keys(BUY).sort(function(a,b){return BUY[b]-BUY[a]});
+ var again=ids.map(function(id){return P.find(function(p){return String(p.id)===String(id)})}).filter(Boolean).slice(0,8);
+ if(!again.length)again=P.slice(0,4);
+ $('buyAgain').innerHTML=again.map(function(p){
+  return '<div class="mini"><div onclick="openProd('+p.id+')"><div class="e">'+mmBig(p)+'</div><b>'+esc(p.name).slice(0,16)+'</b><br><small style="color:var(--p)">'+fmt(p.price)+'</small></div><button class="bp" style="margin-top:4px;padding:5px;font-size:10px" onclick="addToCart('+p.id+')">افزودن سریع</button></div>';
+ }).join('');
+ // پیشنهاد برای شما
+ var fyou=P.filter(function(p){return p.old>p.price&&ids.indexOf(String(p.id))<0}).slice(0,8);
+ if(!fyou.length)fyou=P.slice(4,10);
+ $('forYou').innerHTML=fyou.map(function(p){
+  var off=p.old&&p.old>p.price?Math.round((1-p.price/p.old)*100):0;
+  return '<div class="mini"><div onclick="openProd('+p.id+')"><div class="e">'+mmBig(p)+'</div><b>'+esc(p.name).slice(0,16)+'</b><br>'+(off?'<span class="offp">'+off+'٪</span><br>':'')+'<small style="color:var(--p)">'+fmt(p.price)+'</small></div><button class="bp" style="margin-top:4px;padding:5px;font-size:10px" onclick="addToCart('+p.id+')">افزودن سریع</button></div>';
+ }).join('');
+ var best=[P[0],P[1],P[5]].filter(Boolean);
+ $('best').innerHTML=best.map(function(p,i){return '<div class="rcard" onclick="openProd('+p.id+')"><div class="rnum">'+(i+1)+'</div><div class="rimg">'+mmBig(p)+'</div><div class="rinfo">'+esc(p.name)+'<br><small style="color:var(--p)">'+fmt(p.price)+'</small></div></div>'}).join('');
+ var hot=[P[2],P[6],P[8]].filter(Boolean);
+ $('hot').innerHTML=hot.map(function(p,i){return '<div class="rcard" onclick="openProd('+p.id+')"><div class="rnum">'+(i+4)+'</div><div class="rimg">'+mmBig(p)+'</div><div class="rinfo">'+esc(p.name)+'<br><small style="color:var(--p)">'+fmt(p.price)+'</small></div></div>'}).join('');
+ updateMiniCart();
+}
+function renderSugg(){
+ var box=$('suggBox');var q=esc($('qmain').value.trim());
+ if(!q){box.classList.add('hide');return}
+ var list=P.filter(function(p){return p.name.indexOf(q)>-1||(p.mainCat||'').indexOf(q)>-1||(p.subCat||'').indexOf(q)>-1}).slice(0,5);
+ if(!list.length){box.classList.add('hide');return}
+ box.innerHTML=list.map(function(p){
+  return '<div onclick="pickSugg('+p.id+')"><span>'+mm(p)+' '+esc(p.name)+'</span><span style="color:var(--p)">'+fmt(p.price)+'</span></div>';
+ }).join('');
+ box.classList.remove('hide');
+}
+function pickSugg(id){$('suggBox').classList.add('hide');$('qmain').value='';openProd(id)}
 function homeSearch(){
-  var q=esc($('qmain').value.trim());if(!q)return;
-  $('qmain').value='';curCat='همه';showPage('cats');renderGrid(q);
-  $('cntRes').innerText='نتایج جستجو برای: '+q;
+ var q=esc($('qmain').value.trim());if(!q)return;
+ $('qmain').value='';$('suggBox').classList.add('hide');
+ curMain='همه';curSub='همه';showPage('cats');renderGrid(q);
+ $('cntRes').innerText='نتایج جستجو برای: '+q;
 }
 function renderChips(){
-  var cats=['همه'];P.forEach(function(p){if(cats.indexOf(p.c)<0)cats.push(p.c)});
-  $('chips').innerHTML=cats.map(function(c){return '<div class="tcat '+(c===curCat?'act':'')+'" style="min-width:70px" onclick="curCat=\''+esc(c)+'\';renderChips();renderGrid()">'+esc(c)+'</div>'}).join('');
+ var mains=['همه'].concat(Object.keys(CATS));
+ $('mainChips').innerHTML=mains.map(function(c){return '<div class="tcat '+(c===curMain?'act':'')+'" style="min-width:76px" onclick="curMain=\''+esc(c)+'\';curSub=\'همه\';renderChips();renderGrid()">'+esc(c)+'</div>'}).join('');
+ var subs=(curMain!=='همه'&&CATS[curMain])?['همه'].concat(CATS[curMain]):[];
+ $('subChips').innerHTML=subs.map(function(s){return '<div class="tcat '+(s===curSub?'act':'')+'" style="min-width:70px;background:#fff" onclick="curSub=\''+esc(s)+'\';renderChips();renderGrid()">'+esc(s)+'</div>'}).join('');
 }
 function renderGrid(q){
-  q=esc(q||'');
-  var list=P.filter(function(p){return (curCat==='همه'||p.c===curCat)&&(p.n.indexOf(q)>-1||p.c.indexOf(q)>-1)});
-  $('cntRes').innerText='نمایش '+list.length.toLocaleString('fa-IR')+' کالا در دسته «'+curCat+'»';
-  $('gridAll').innerHTML=list.map(function(p){
-    var off=p.o&&p.o>p.p?Math.round((1-p.p/p.o)*100):0;
-    return '<div class="pcard">'+(off?'<div style="position:absolute;top:5px;right:5px;background:#d81b60;color:#fff;font-size:9px;padding:1px 5px;border-radius:6px">'+off+'٪</div>':'')+'<div class="pem">'+mmBig(p)+'</div><div class="pname">'+esc(p.n)+'</div><div style="font-size:9px;color:#888">'+esc(p.c)+'</div>'+(p.o&&p.o>p.p?'<div class="oldp">'+fmt(p.o)+'</div>':'')+'<div class="newp">'+fmt(p.p)+'</div><button class="bp" style="margin-top:5px;padding:6px;font-size:10px" onclick="addToCart('+p.id+')">افزودن به سبد</button></div>';
-  }).join('');
+ q=esc(q||'');
+ var list=P.filter(function(p){
+  var m=(curMain==='همه'||p.mainCat===curMain)&&(curSub==='همه'||p.subCat===curSub);
+  return m&&(p.name.indexOf(q)>-1||(p.mainCat||'').indexOf(q)>-1||(p.subCat||'').indexOf(q)>-1);
+ });
+ $('cntRes').innerText='نمایش '+list.length.toLocaleString('fa-IR')+' کالا در «'+curMain+(curSub!=='همه'?' / '+curSub:'')+'»';
+ $('gridAll').innerHTML=list.map(function(p){
+  var off=p.old&&p.old>p.price?Math.round((1-p.price/p.old)*100):0;
+  var oos=(p.qty!=null&&Number(p.qty)<=0);
+  var inq=getQty(p.id);
+  return '<div class="pcard">'+
+   '<div onclick="openProd('+p.id+')">'+
+    (off?'<div style="position:absolute;top:5px;right:5px;background:var(--red);color:#fff;font-size:9px;padding:1px 5px;border-radius:6px">'+off+'٪</div>':'')+
+    (oos?'<div class="oospan">اتمام موجودی</div>':'')+
+    '<div class="pem">'+mmBig(p)+'</div>'+
+    '<div class="pname">'+esc(p.name)+'</div>'+
+    '<div class="unitp">'+esc(p.mainCat||'')+' · '+fmt(p.price)+' / '+esc(p.unit||'عدد')+'</div>'+
+    (p.old&&p.old>p.price?'<div class="oldp">'+fmt(p.old)+'</div>':'')+
+    '<div class="newp">'+fmt(p.price)+'</div>'+
+   '</div>'+
+   (oos?'<button class="bp" style="margin-top:5px;padding:6px;font-size:10px;background:#9ca3af" onclick="suggestSub(\''+esc(p.subCat||'')+'\','+p.id+')">پیشنهاد جایگزین</button>':
+    inq>0?'<div class="qtyrow"><button class="qbtn" onclick="addQty('+p.id+',-1)">−</button><span class="qnum">'+inq+'</span><button class="qbtn" onclick="addQty('+p.id+',1)">+</button></div>':
+    '<button class="bp" style="margin-top:5px;padding:6px;font-size:10px" onclick="addToCart('+p.id+')">افزودن به سبد</button>')+
+  '</div>';
+ }).join('');
+ updateMiniCart();
 }
+function suggestSub(sub,ex){
+ var alt=P.find(function(p){return p.subCat===sub&&p.id!==ex&&Number(p.qty)>0});
+ if(!alt)alt=P.find(function(p){return Number(p.qty)>0&&p.id!==ex});
+ if(alt){alert('کالای پیشنهادی جایگزین: '+alt.name);openProd(alt.id)}
+ else alert('جایگزینی موجود نیست.');
+}
+
+/* جزئیات محصول */
+function openProd(id){
+ var p=P.find(function(x){return x.id===id});if(!p)return;
+ var specs=(p.specs||[]).filter(Boolean).map(function(s){return '<div>• '+esc(s)+'</div>'}).join('');
+ var tax=Number(p.taxRate||0),toll=Number(p.tollRate||0);
+ var finalP=Math.round(p.price*(1+(tax+toll)/100));
+ var oos=(p.qty!=null&&Number(p.qty)<=0);
+ $('prodModalBody').innerHTML=
+  '<div style="text-align:center;font-size:56px;background:var(--p3);border-radius:10px;padding:10px;margin-bottom:6px">'+mmBig(p)+'</div>'+
+  '<b style="font-size:14px;color:var(--p)">'+esc(p.name)+'</b>'+
+  '<div>کد کالا: '+esc(p.code||'—')+' | واحد: '+esc(p.unit||'عدد')+'</div>'+
+  '<div>گروه: '+esc(p.mainCat||'—')+' / '+esc(p.subCat||'—')+'</div>'+
+  '<div>قیمت فروش: <b>'+fmt(p.price)+'</b>'+' / '+esc(p.unit||'عدد')+(p.old&&p.old>p.price?' (قبل: <s>'+fmt(p.old)+'</s>)':'')+'</div>'+
+  '<div>مالیات '+tax+'٪ و عوارض '+toll+'٪ → قیمت با احتساب: <b>'+fmt(finalP)+'</b></div>'+
+  '<div>موجودی: '+(p.qty!=null?Number(p.qty).toLocaleString('fa-IR'):'—')+' '+esc(p.unit||'')+(oos?' <span class="oospan" style="position:static">اتمام موجودی</span>':'')+'</div>'+
+  (p.model?'<div>مدل: '+esc(p.model)+'</div>':'')+
+  (p.manufacturer?'<div>سازنده: '+esc(p.manufacturer)+'</div>':'')+
+  (p.location?'<div>مکان: '+esc(p.location)+'</div>':'')+
+  (p.desc?'<div>توضیحات: '+esc(p.desc)+'</div>':'')+
+  (specs?'<div style="margin-top:4px"><b>مشخصات فنی:</b>'+specs+'</div>':'')+
+  (oos?'<button class="bp" style="margin-top:8px;background:#9ca3af" onclick="closeProdModal();suggestSub(\''+esc(p.subCat||'')+'\','+p.id+')">پیشنهاد جایگزین</button>':
+      '<button class="bp" style="margin-top:8px" onclick="addToCart('+p.id+');closeProdModal()">🛒 افزودن به سبد خرید</button>');
+ $('prodModal').classList.remove('hide');
+}
+function closeProdModal(){$('prodModal').classList.add('hide')}
 
 /* سبد */
 function addToCart(id){
-  if(!requireProfile('افزودن به سبد خرید'))return;
-  if(secLocked()){alert('🚨 قفل اضطراری امنیتی فعال است');return}
-  var it=C.find(function(x){return x.id===id});
-  if(it)it.qty++;else C.push({id:id,qty:1});
-  sv('sbc',C);updateBadge();alert('به سبد اضافه شد ✅');
+ if(!requireProfile('افزودن به سبد خرید'))return;
+ if(secLocked()){alert('🚨 قفل اضطراری امنیتی فعال است');return}
+ var p=getItem(id);if(!p)return;
+ if(typeof id!=='string'||id.indexOf('sub')!==0){if(p.qty!=null&&Number(p.qty)<=0)return alert('این کالا اتمام موجودی دارد')}
+ var it=C.find(function(x){return x.id===id});
+ if(it)it.qty++;else C.push({id:id,qty:1});
+ sv('sbc',C);updateBadge();renderCart();updateMiniCart();
 }
-function updateBadge(){
-  var c=C.reduce(function(s,i){return s+i.qty},0);
-  $('cartBadge').innerText=c.toLocaleString('fa-IR');
+function addQty(id,delta){
+ if(delta>0){addToCart(id);return}
+ var it=C.find(function(x){return x.id===id});if(!it)return;
+ it.qty+=delta;
+ if(it.qty<=0)C=C.filter(function(x){return x.id!==id});
+ sv('sbc',C);updateBadge();
+ if(!$('page-cats').classList.contains('hide'))renderGrid();
+ if(!$('page-cart').classList.contains('hide'))renderCart();
+ updateMiniCart();
+}
+function updateBadge(){var c=C.reduce(function(s,i){return s+i.qty},0);$('cartBadge').innerText=c.toLocaleString('fa-IR')}
+function updateMiniCart(){
+ var bar=$('miniCart');if(!bar)return;
+ var show=C.length>0&&(!$('page-home').classList.contains('hide')||!$('page-cats').classList.contains('hide'));
+ bar.classList.toggle('hide',!show);
+ if(show){
+  var cnt=C.reduce(function(s,i){return s+i.qty},0);
+  var tot=C.reduce(function(s,i){var p=getItem(i.id);return s+(p?p.price*i.qty:0)},0);
+  $('miniCartText').innerText='🛒 '+cnt.toLocaleString('fa-IR')+' کالا — '+fmt(tot);
+ }
 }
 function applyCoupon(){
-  if(!requireProfile('اعمال کد تخفیف'))return;
-  var c=$('coupon').value.trim().toUpperCase();
-  discPct=(c==='HOSH10')?10:0;
-  alert(discPct?'کد تخفیف ۱۰٪ اعمال شد 🎉':'کد تخفیف نامعتبر است');
-  renderCart();
+ if(!requireProfile('اعمال کد تخفیف'))return;
+ var c=$('coupon').value.trim().toUpperCase();discPct=(c==='HOSH10')?10:0;
+ alert(discPct?'کد تخفیف ۱۰٪ اعمال شد 🎉':'کد تخفیف نامعتبر است');renderCart();
 }
 function renderCart(){
-  var box=$('cartList');
-  if(!C.length){box.innerHTML='<p style="color:#888">سبد خرید شما خالی است.</p>';$('cartTot').innerHTML='';renderSubStat();return}
-  var goods=0,sub=0;
-  box.innerHTML=C.map(function(i){
-    var p=getItem(i.id);if(!p)return '';
-    var line=p.p*i.qty;
-    if(i.sub)sub+=line;else goods+=line;
-    return '<div class="row"><span>'+mm(p)+' '+esc(p.n)+' × '+i.qty.toLocaleString('fa-IR')+'</span><span>'+fmt(line)+' <button class="bs2" style="padding:2px 6px;font-size:9px" onclick="rmCart(\''+i.id+'\')">حذف</button></span></div>';
-  }).join('');
-  var off=Math.round(goods*discPct/100);
-  var sh=getShip();
-  var total=goods+sub+sh.fee-off;
-  $('cartTot').innerHTML='<div>جمع اقلام عادی: '+fmt(goods)+'</div><div>🎫 سبد کالای یارانه‌ای: '+fmt(sub)+'</div><div>🚚 هزینه حمل ('+esc(sh.city)+' - '+esc(sh.type)+'): '+fmt(sh.fee)+'</div><div>تخفیف ('+discPct.toLocaleString('fa-IR')+'٪): '+fmt(off)+'</div><div style="font-weight:bold;font-size:14px;color:#6b21a8">مبلغ قابل پرداخت: '+fmt(total)+'</div>';
-  renderSubStat();
+ var box=$('cartList');if(!box)return;
+ if(!C.length){box.innerHTML='<p style="color:#888">سبد خرید شما خالی است.</p>';$('cartTot').innerHTML='';renderSubStat();return}
+ var goods=0,sub=0;
+ box.innerHTML=C.map(function(i){
+  var p=getItem(i.id);if(!p)return '';
+  var line=p.price*i.qty;if(i.sub)sub+=line;else goods+=line;
+  return '<div class="row"><span>'+mm(p)+' '+esc(p.name)+' × '+i.qty.toLocaleString('fa-IR')+'</span><span>'+fmt(line)+' <button class="bs2" style="padding:2px 6px;font-size:9px" onclick="rmCart(\''+i.id+'\')">حذف</button></span></div>';
+ }).join('');
+ var off=Math.round(goods*discPct/100),sh=getShip(),total=goods+sub+sh.fee-off;
+ $('cartTot').innerHTML='<div>جمع اقلام عادی: '+fmt(goods)+'</div><div>🎫 سبد کالای یارانه‌ای: '+fmt(sub)+'</div><div>🚚 هزینه حمل ('+esc(sh.city)+' - '+esc(sh.type)+'): '+fmt(sh.fee)+'</div><div>تخفیف ('+discPct.toLocaleString('fa-IR')+'٪): '+fmt(off)+'</div><div style="font-weight:bold;font-size:14px;color:var(--p)">مبلغ قابل پرداخت: '+fmt(total)+'</div>';
+ renderSubStat();updateMiniCart();
 }
-function rmCart(id){
-  C=C.filter(function(i){return String(i.id)!==String(id)});
-  sv('sbc',C);updateBadge();renderCart();
-}
+function rmCart(id){C=C.filter(function(i){return String(i.id)!==String(id)});sv('sbc',C);updateBadge();renderCart();updateMiniCart()}
 
 /* یارانه */
 function ymKey(){var d=new Date();return 'sbused_'+d.getFullYear()+'-'+(d.getMonth()+1)}
 function getUsed(){return ld(ymKey(),{})}
 function saveUsed(o){sv(ymKey(),o)}
 function getHH(){var v=Number(localStorage.getItem('sbhh')||1);if(!v||v<1)v=1;if(v>6)v=6;return v}
-function saveHH(){
-  var el=$('hh');var v=Number(el.value);
-  if(!v||v<1)v=1;if(v>6)v=6;
-  el.value=v;localStorage.setItem('sbhh',String(v));
-  renderSubStat();renderCart();
-}
+function saveHH(){var el=$('hh'),v=Number(el.value);if(!v||v<1)v=1;if(v>6)v=6;el.value=v;localStorage.setItem('sbhh',String(v));renderSubStat();renderCart()}
 function inCartSub(id){var it=C.find(function(x){return x.id===id});return it?it.qty:0}
 function renderSubStat(){
-  var box=$('subStat');if(!box)return;
-  var hh=getHH(),used=getUsed(),rows='',credit=0;
-  DS.forEach(function(it){
-    var tot=it.q*hh, u=(used[it.id]||0)+inCartSub(it.id), rem=Math.max(0,tot-u);
-    credit+=rem*it.p;
-    rows+='<div>'+it.i+' '+esc(it.n)+': سهمیه '+tot.toLocaleString('fa-IR')+' | مصرف/سبد '+u.toLocaleString('fa-IR')+' | باقی‌مانده <b>'+rem.toLocaleString('fa-IR')+'</b></div>';
-  });
-  box.innerHTML='<b>خانوار: '+hh.toLocaleString('fa-IR')+' نفر</b> — اعتبار باقی‌مانده تقریبی این ماه: <b>'+fmt(credit)+'</b><br>'+rows;
+ var box=$('subStat');if(!box)return;
+ var hh=getHH(),used=getUsed(),rows='',credit=0;
+ DS.forEach(function(it){
+  var tot=it.quota*hh,u=(used[it.id]||0)+inCartSub(it.id),rem=Math.max(0,tot-u);
+  credit+=rem*it.price;
+  rows+='<div>'+it.icon+' '+esc(it.name)+': سهمیه '+tot.toLocaleString('fa-IR')+' | مصرف/سبد '+u.toLocaleString('fa-IR')+' | باقی‌مانده <b>'+rem.toLocaleString('fa-IR')+'</b></div>';
+ });
+ box.innerHTML='<b>خانوار: '+hh.toLocaleString('fa-IR')+' نفر</b> — اعتبار باقی‌مانده تقریبی: <b>'+fmt(credit)+'</b><br>'+rows;
 }
 function addSubsidy(){
-  if(!requireProfile('افزودن سبد کالای یارانه‌ای'))return;
-  if(secLocked()){alert('🚨 قفل اضطراری امنیتی فعال است');return}
-  var hh=getHH(), used=getUsed(), added=0;
-  DS.forEach(function(it){
-    var tot=it.q*hh, u=(used[it.id]||0)+inCartSub(it.id), rem=Math.max(0,tot-u);
-    if(rem>0){
-      var ex=C.find(function(x){return x.id===it.id});
-      if(ex)ex.qty+=rem;else C.push({id:it.id,qty:rem,sub:true});
-      added+=rem;
-    }
-  });
-  if(!added){alert('سهمیه سبد کالای یارانه‌ای این ماه تکمیل شده است');renderSubStat();return}
-  sv('sbc',C);updateBadge();renderCart();
-  alert('✅ سبد کالای یارانه‌ای بر اساس سهمیه خانوار به فاکتور اضافه شد');
+ if(!requireProfile('افزودن سبد کالای یارانه‌ای'))return;
+ if(secLocked()){alert('🚨 قفل اضطراری امنیتی فعال است');return}
+ var hh=getHH(),used=getUsed(),added=0;
+ DS.forEach(function(it){
+  var tot=it.quota*hh,u=(used[it.id]||0)+inCartSub(it.id),rem=Math.max(0,tot-u);
+  if(rem>0){var ex=C.find(function(x){return x.id===it.id});if(ex)ex.qty+=rem;else C.push({id:it.id,qty:rem,sub:true});added+=rem}
+ });
+ if(!added){alert('سهمیه سبد کالای یارانه‌ای این ماه تکمیل شده است');renderSubStat();return}
+ sv('sbc',C);updateBadge();renderCart();updateMiniCart();alert('✅ سبد کالای یارانه‌ای به فاکتور اضافه شد');
 }
 
-/* حمل و نرخ‌نامه */
+/* حمل */
 function getShip(){
-  var cityEl=$('shipCity'),typeEl=$('shipType');
-  var city=cityEl&&cityEl.value?cityEl.value:'تهران';
-  var type=typeEl&&typeEl.value?typeEl.value:'شهر';
-  var r=SR.find(function(x){return x.city===city&&x.type===type});
-  if(!r)r=SR.find(function(x){return x.city==='سایر شهرها'&&x.type===type})||SR.find(function(x){return x.type===type});
-  if(!r)r={city:city,type:type,fee:type==='روستا'?100000:90000,drv:'پیک فروشگاه',ph:'—',note:'هماهنگی تلفنی'};
-  return {city:city,type:type,fee:Number(r.fee||0),drv:r.drv||'پیک فروشگاه',ph:r.ph||'—',note:r.note||''};
+ var cityEl=$('shipCity'),typeEl=$('shipType');
+ var city=cityEl&&cityEl.value?cityEl.value:'تهران',type=typeEl&&typeEl.value?typeEl.value:'شهر';
+ var r=SR.find(function(x){return x.city===city&&x.type===type});
+ if(!r)r=SR.find(function(x){return x.city==='سایر شهرها'&&x.type===type})||SR.find(function(x){return x.type===type});
+ if(!r)r={city:city,type:type,fee:type==='روستا'?100000:90000,drv:'پیک فروشگاه',ph:'—',note:'هماهنگی تلفنی'};
+ return {city:city,type:type,fee:Number(r.fee||0),drv:r.drv||'پیک فروشگاه',ph:r.ph||'—',note:r.note||''};
 }
 function initShip(){
-  var sel=$('shipCity');if(!sel)return;
-  var cities=[];SR.forEach(function(r){if(cities.indexOf(r.city)<0)cities.push(r.city)});
-  var cur=sel.value;
-  sel.innerHTML=cities.map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+'</option>'}).join('');
-  if(cur&&cities.indexOf(cur)>-1)sel.value=cur;
-  updateShipping();
+ var sel=$('shipCity');if(!sel)return;
+ var cities=[];SR.forEach(function(r){if(cities.indexOf(r.city)<0)cities.push(r.city)});
+ var cur=sel.value;
+ sel.innerHTML=cities.map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+'</option>'}).join('');
+ if(cur&&cities.indexOf(cur)>-1)sel.value=cur;
+ updateShipping();
 }
 function updateShipping(){
-  var s=getShip(),box=$('shipInfo');
-  if(box)box.innerHTML='🚚 شهر/منطقه: <b>'+esc(s.city)+'</b> ('+esc(s.type)+') — هزینه حمل درب منزل: <b>'+fmt(s.fee)+'</b><br>راننده: <b>'+esc(s.drv)+'</b> | تلفن: '+esc(s.ph)+'<br>هماهنگی: '+esc(s.note);
-  renderCart();
+ var s=getShip(),box=$('shipInfo');
+ if(box)box.innerHTML='🚚 شهر/منطقه: <b>'+esc(s.city)+'</b> ('+esc(s.type)+') — هزینه حمل درب منزل: <b>'+fmt(s.fee)+'</b><br>راننده: <b>'+esc(s.drv)+'</b> | تلفن: '+esc(s.ph)+'<br>هماهنگی: '+esc(s.note);
+ renderCart();
 }
 function coordDriver(){
-  var s=getShip();
-  alert('📞 هماهنگی با راننده:\nراننده: '+s.drv+'\nتلفن: '+s.ph+'\nمنطقه: '+s.city+' ('+s.type+')\nهزینه حمل: '+fmt(s.fee)+'\nتوضیح: '+s.note);
+ var s=getShip();
+ alert('📞 هماهنگی با راننده:\nراننده: '+s.drv+'\nتلفن: '+s.ph+'\nمنطقه: '+s.city+' ('+s.type+')\nهزینه حمل: '+fmt(s.fee)+'\nتوضیح: '+s.note);
 }
 function renderRates(){
-  var box=$('ratesList');if(!box)return;
-  box.innerHTML=SR.map(function(r,i){
-    return '<div class="accrow"><div>🚚 <b>'+esc(r.city)+'</b> ('+esc(r.type)+') — هزینه: <b>'+fmt(r.fee)+'</b></div><div>راننده: '+esc(r.drv||'—')+' | تلفن: '+esc(r.ph||'—')+'</div><div style="color:#666">'+esc(r.note||'')+'</div><button class="bs2" style="padding:2px 6px;font-size:9px;margin-top:3px" onclick="delRate('+i+')">حذف نرخ</button></div>';
-  }).join('');
+ var box=$('ratesList');if(!box)return;
+ box.innerHTML=SR.map(function(r,i){
+  return '<div class="accrow"><div>🚚 <b>'+esc(r.city)+'</b> ('+esc(r.type)+') — هزینه: <b>'+fmt(r.fee)+'</b></div><div>راننده: '+esc(r.drv||'—')+' | تلفن: '+esc(r.ph||'—')+'</div><div style="color:#666">'+esc(r.note||'')+'</div><button class="bs2" style="padding:2px 6px;font-size:9px;margin-top:3px" onclick="delRate('+i+')">حذف نرخ</button></div>';
+ }).join('');
 }
 function addRate(){
-  var city=esc($('srCity').value.trim()), type=$('srType').value, fee=Number($('srFee').value);
-  var drv=esc($('srDrv').value.trim()), ph=esc($('srPh').value.trim()), note=esc($('srNote').value.trim());
-  if(!city||!fee)return alert('نام شهر/روستا و هزینه حمل را وارد کنید');
-  SR.push({cid:String(Date.now()),city:city,type:type,fee:fee,drv:drv||'پیک منطقه',ph:ph||'—',note:note||'هماهنگی تلفنی'});
-  saveAll();
-  ['srCity','srFee','srDrv','srPh','srNote'].forEach(function(id){$(id).value=''});
-  renderRates();initShip();updateShipping();
-  alert('نرخ حمل ذخیره شد ✅');
+ var city=esc($('srCity').value.trim()),type=$('srType').value,fee=Number($('srFee').value);
+ var drv=esc($('srDrv').value.trim()),ph=esc($('srPh').value.trim()),note=esc($('srNote').value.trim());
+ if(!city||!fee)return alert('نام شهر/روستا و هزینه حمل را وارد کنید');
+ SR.push({cid:String(Date.now()),city:city,type:type,fee:fee,drv:drv||'پیک منطقه',ph:ph||'—',note:note||'هماهنگی تلفنی'});
+ saveAll();['srCity','srFee','srDrv','srPh','srNote'].forEach(function(id){$(id).value=''});
+ renderRates();initShip();updateShipping();alert('نرخ حمل ذخیره شد ✅');
 }
 function delRate(i){SR.splice(i,1);saveAll();renderRates();initShip();updateShipping()}
 
-/* زمان ارسال */
-function openDel(){$('delModal').classList.remove('hide')}
+/* زمان ارسال با ظرفیت */
+function openDel(){
+ $('daysBox').innerHTML=DELDAYS.map(function(x,i){
+  var full=x.cap<=0;
+  return '<div class="bday '+(full?'full':'')+'" data-day="'+esc(x.d)+'" '+(full?'':'onclick="selDay(this)"')+'><b>'+esc(x.d.split(' ')[0])+'</b><div class="dt">'+esc(x.d.split(' ').slice(1).join(' '))+'</div><div class="pr">'+(full?'تکمیل':'ظرفیت: '+x.cap.toLocaleString('fa-IR'))+'</div></div>';
+ }).join('');
+ $('delModal').classList.remove('hide');
+}
 function closeDel(){$('delModal').classList.add('hide')}
 function selDay(el){document.querySelectorAll('.bday').forEach(function(d){d.classList.remove('sel')});el.classList.add('sel')}
 function confirmDel(){
-  var s=document.querySelector('.bday.sel');
-  var day=s?s.getAttribute('data-day'):'دوشنبه ۷ دی';
-  selDel={day:day,slot:'ساعت ۱۰ تا ۲۳'};
-  $('delStatus').innerText=day+' ('+selDel.slot+')';
-  closeDel();renderCart();
+ var s=document.querySelector('.bday.sel');
+ if(!s){alert('لطفاً یک روز دارای ظرفیت انتخاب کنید');return}
+ var day=s.getAttribute('data-day');
+ selDel={day:day,slot:'ساعت ۱۰ تا ۲۳'};
+ $('delStatus').innerText=day+' ('+selDel.slot+')';closeDel();renderCart();
 }
-
-/* نقشه */
 function openMap(addr){
-  var q=esc(addr||'تهران، خیابان آزادی');
-  $('mapAddr').innerText='آدرس: '+q;
-  $('gLink').href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q);
-  $('nLink').href='https://neshan.org/maps/search/'+encodeURIComponent(q);
-  $('mapIf').src='https://maps.google.com/maps?q='+encodeURIComponent(q)+'&output=embed';
-  $('mapModal').classList.remove('hide');
+ var q=esc(addr||'تهران، خیابان آزادی');
+ $('mapAddr').innerText='آدرس: '+q;
+ $('gLink').href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q);
+ $('nLink').href='https://neshan.org/maps/search/'+encodeURIComponent(q);
+ $('mapIf').src='https://maps.google.com/maps?q='+encodeURIComponent(q)+'&output=embed';
+ $('mapModal').classList.remove('hide');
 }
 function closeMap(){$('mapModal').classList.add('hide')}
 
 /* فاکتور */
 function invHTML(o){
-  var items=(o.items||[]).map(function(it){
-    return '<div class="invrow"><span>'+(it.sub?'<span class="subtag">یارانه‌ای</span> ':'')+esc(it.n)+' × '+it.qty.toLocaleString('fa-IR')+'</span><span>'+fmt(it.p*it.qty)+'</span></div>';
-  }).join('');
-  var pay=o.pay==='pos'?'پرداخت در محل با کارتخوان (POS)':'پرداخت آنلاین (درگاه بانکی)';
-  return '<div style="font-weight:bold;color:#6b21a8">فاکتور #'+String(o.id).slice(-6)+' — '+esc(o.date)+'</div>'+
-   '<div>مشتری: <b>'+esc(o.cust)+'</b> | تلفن: '+esc(o.phone)+'</div>'+
-   '<div>آدرس: '+esc(o.addr)+'</div>'+
-   '<div>زمان ارسال: '+esc(o.del)+'</div><hr style="border:none;border-top:1px solid #e9d5ff;margin:6px 0">'+
-   (items||'<div style="color:#888">اقلام ثبت نشده</div>')+
-   '<hr style="border:none;border-top:1px solid #e9d5ff;margin:6px 0">'+
-   '<div class="invrow"><span>جمع اقلام عادی</span><span>'+fmt(o.goods)+'</span></div>'+
-   '<div class="invrow"><span>🎫 سبد یارانه‌ای</span><span>'+fmt(o.sub)+'</span></div>'+
-   '<div class="invrow"><span>🚚 هزینه حمل ('+esc(o.city)+' - '+esc(o.type)+')</span><span>'+fmt(o.ship)+'</span></div>'+
-   (o.disc?'<div class="invrow"><span>تخفیف</span><span>-'+fmt(o.disc)+'</span></div>':'')+
-   '<div class="invrow invtot"><span>مبلغ قابل پرداخت</span><span>'+fmt(o.total)+'</span></div>'+
-   '<div style="margin-top:5px">روش پرداخت: <b>'+pay+'</b></div>'+
-   '<div>راننده منطقه: <b>'+esc(o.drvName||'—')+'</b> | تلفن: '+esc(o.drvPhone||'—')+'</div>'+
-   '<div style="color:#666">هماهنگی: '+esc(o.note||'—')+'</div>'+
-   '<div style="margin-top:7px;font-size:10px;color:#888">صادر شده توسط هوشمند بازار</div>';
+ var items=(o.items||[]).map(function(it){
+  return '<div class="invrow"><span>'+(it.sub?'<span class="subtag">یارانه‌ای</span> ':'')+esc(it.name)+' × '+it.qty.toLocaleString('fa-IR')+'</span><span>'+fmt(it.price*it.qty)+'</span></div>';
+ }).join('');
+ var pay=o.pay==='pos'?'پرداخت در محل با کارتخوان (POS)':'پرداخت آنلاین (درگاه بانکی)';
+ return '<div style="font-weight:bold;color:var(--p)">فاکتور #'+String(o.id).slice(-6)+' — '+esc(o.date)+'</div>'+
+  '<div>مشتری: <b>'+esc(o.cust)+'</b> | تلفن: '+esc(o.phone)+'</div>'+
+  '<div>آدرس: '+esc(o.addr)+'</div>'+
+  '<div>زمان ارسال: '+esc(o.del)+'</div><hr style="border:none;border-top:1px solid #e9d5ff;margin:6px 0">'+
+  (items||'<div style="color:#888">اقلام ثبت نشده</div>')+
+  '<hr style="border:none;border-top:1px solid #e9d5ff;margin:6px 0">'+
+  '<div class="invrow"><span>جمع اقلام عادی</span><span>'+fmt(o.goods)+'</span></div>'+
+  '<div class="invrow"><span>🎫 سبد یارانه‌ای</span><span>'+fmt(o.sub)+'</span></div>'+
+  '<div class="invrow"><span>🚚 هزینه حمل ('+esc(o.city)+' - '+esc(o.type)+')</span><span>'+fmt(o.ship)+'</span></div>'+
+  (o.disc?'<div class="invrow"><span>تخفیف</span><span>-'+fmt(o.disc)+'</span></div>':'')+
+  '<div class="invrow invtot"><span>مبلغ قابل پرداخت</span><span>'+fmt(o.total)+'</span></div>'+
+  '<div style="margin-top:5px">روش پرداخت: <b>'+pay+'</b></div>'+
+  '<div>راننده منطقه: <b>'+esc(o.drvName||'—')+'</b> | تلفن: '+esc(o.drvPhone||'—')+'</div>'+
+  '<div style="color:#666">هماهنگی: '+esc(o.note||'—')+'</div>'+
+  '<div style="margin-top:7px;font-size:10px;color:#888">صادر شده توسط هوشمند بازار</div>';
 }
 function showInv(o){$('invBody').innerHTML=invHTML(o);$('invModal').classList.remove('hide')}
 function closeInv(){$('invModal').classList.add('hide')}
-function showInvById(id){
-  var o=O.find(function(x){return x.id===id})||SH.find(function(x){return x.id===id});
-  if(o)showInv(o);else alert('فاکتور یافت نشد');
-}
+function showInvById(id){var o=O.find(function(x){return x.id===id})||SH.find(function(x){return x.id===id});if(o)showInv(o);else alert('فاکتور یافت نشد')}
 
-/* ثبت سفارش */
 function submitOrder(){
-  if(!requireProfile('ثبت سفارش و پرداخت'))return;
-  if(secLocked()){alert('🚨 قفل اضطراری امنیتی فعال است');return}
-  if(!C.length)return alert('سبد خرید خالی است');
-  if(!selDel)return alert('لطفاً ابتدا زمان ارسال را انتخاب کنید');
-  var name=esc($('oName').value.trim())||localStorage.getItem('sbun')||'';
-  var ph=esc($('oPhone').value.trim())||localStorage.getItem('sbup')||'';
-  var ad=esc($('oAddr').value.trim())||localStorage.getItem('sbsa')||'';
-  if(!name||!ph||!ad)return alert('نام، شماره تماس و آدرس را وارد کنید');
-  var sh=getShip();
-  var pe=document.querySelector('input[name="pay"]:checked');
-  var pay=pe?pe.value:'online';
-  var goods=0,sub=0,items=[];
-  C.forEach(function(i){
-    var p=getItem(i.id);if(!p)return;
-    var line=p.p*i.qty;
-    if(i.sub)sub+=line;else goods+=line;
-    items.push({id:i.id,n:p.n,p:p.p,qty:i.qty,sub:!!i.sub});
-  });
-  var disc=Math.round(goods*discPct/100);
-  var total=goods+sub+sh.fee-disc;
-  var id=Date.now();
-  var order={
-    id:id,cust:name,phone:ph,addr:ad,del:selDel.day+' ('+selDel.slot+')',
-    items:items,goods:goods,sub:sub,ship:sh.fee,disc:disc,total:total,
-    city:sh.city,type:sh.type,drvName:sh.drv,drvPhone:sh.ph,note:sh.note,
-    pay:pay,posPaid:false,date:new Date().toLocaleDateString('fa-IR'),acc:false
-  };
-  O.unshift(order);
-  SH.unshift({
-    id:id,cust:name,phone:ph,addr:ad,del:order.del,goods:goods,sub:sub,ship:sh.fee,total:total,
-    city:sh.city,type:sh.type,pay:pay,posPaid:false,
-    status:pay==='pos'?'در انتظار پذیرش راننده (پرداخت POS در محل)':'در انتظار پذیرش راننده',
-    drv:null,date:order.date
-  });
-  var used=getUsed();
-  C.forEach(function(i){if(i.sub)used[i.id]=(used[i.id]||0)+i.qty});
-  saveUsed(used);
-  C=[];discPct=0;selDel=null;
-  $('delStatus').innerText='انتخاب نشده';
-  sv('sbc',C);sv('sbo',O);sv('sbs',SH);
-  updateBadge();
-  showPage('home');
-  showInv(order);
+ if(!requireProfile('ثبت سفارش و پرداخت'))return;
+ if(secLocked()){alert('🚨 قفل اضطراری امنیتی فعال است');return}
+ if(!C.length)return alert('سبد خرید خالی است');
+ if(!selDel)return alert('لطفاً ابتدا زمان ارسال را انتخاب کنید');
+ var name=esc($('oName').value.trim())||localStorage.getItem('sbun')||'';
+ var ph=esc($('oPhone').value.trim())||localStorage.getItem('sbup')||'';
+ var ad=esc($('oAddr').value.trim())||localStorage.getItem('sbsa')||'';
+ if(!name||!ph||!ad)return alert('نام، شماره تماس و آدرس را وارد کنید');
+ var sh=getShip(),pe=document.querySelector('input[name="pay"]:checked'),pay=pe?pe.value:'online';
+ var goods=0,sub=0,items=[];
+ C.forEach(function(i){
+  var p=getItem(i.id);if(!p)return;
+  var line=p.price*i.qty;if(i.sub)sub+=line;else goods+=line;
+  items.push({id:i.id,name:p.name,price:p.price,qty:i.qty,sub:!!i.sub});
+ });
+ var disc=Math.round(goods*discPct/100),total=goods+sub+sh.fee-disc,id=Date.now();
+ var order={id:id,cust:name,phone:ph,addr:ad,del:selDel.day+' ('+selDel.slot+')',items:items,goods:goods,sub:sub,ship:sh.fee,disc:disc,total:total,city:sh.city,type:sh.type,drvName:sh.drv,drvPhone:sh.ph,note:sh.note,pay:pay,posPaid:false,date:new Date().toLocaleDateString('fa-IR'),acc:false};
+ O.unshift(order);
+ SH.unshift({id:id,cust:name,phone:ph,addr:ad,del:order.del,goods:goods,sub:sub,ship:sh.fee,total:total,city:sh.city,type:sh.type,pay:pay,posPaid:false,status:pay==='pos'?'در انتظار پذیرش راننده (پرداخت POS در محل)':'در انتظار پذیرش راننده',drv:null,date:order.date});
+ // کاهش موجودی و ثبت خرید مجدد
+ items.forEach(function(it){
+  if(!it.sub){
+   var pr=P.find(function(x){return x.id===it.id});
+   if(pr&&pr.qty!=null)pr.qty=Math.max(0,Number(pr.qty)-it.qty);
+   BUY[it.id]=(BUY[it.id]||0)+it.qty;
+  }
+ });
+ var used=getUsed();C.forEach(function(i){if(i.sub)used[i.id]=(used[i.id]||0)+i.qty});saveUsed(used);
+ C=[];discPct=0;selDel=null;$('delStatus').innerText='انتخاب نشده';
+ saveAll();updateBadge();showPage('home');showInv(order);
 }
 
-/* حمل و رانندگان */
+/* رانندگان */
 function saveDrv(){
-  var d={name:esc($('dName').value.trim()),plate:esc($('dPlate').value.trim()),phone:esc($('dPhone').value.trim())};
-  if(!d.name||!d.plate)return alert('نام و پلاک راننده را وارد کنید');
-  sv('sbdrv',d);alert('مشخصات راننده ذخیره شد ✅');
+ var d={name:esc($('dName').value.trim()),plate:esc($('dPlate').value.trim()),phone:esc($('dPhone').value.trim())};
+ if(!d.name||!d.plate)return alert('نام و پلاک راننده را وارد کنید');
+ sv('sbdrv',d);alert('مشخصات راننده ذخیره شد ✅');
 }
 function renderLogi(){
-  var list=$('shipList');
-  if(!SH.length){list.innerHTML='<p style="color:#888;font-size:11px">هنوز سفارشی برای حمل ثبت نشده است.</p>';return}
-  list.innerHTML=SH.map(function(s,idx){
-    var pay=s.pay==='pos'?'پرداخت در محل با کارتخوان (POS)':'پرداخت آنلاین';
-    return '<div class="shipcard"><div><b>سفارش #'+String(s.id).slice(-4)+'</b> — '+esc(s.cust)+' ('+esc(s.phone)+')</div>'+
-      '<div style="font-size:11px;color:#555">📍 '+esc(s.addr)+'</div>'+
-      '<div style="font-size:11px">🚚 منطقه: <b>'+esc(s.city)+'</b> ('+esc(s.type)+') | هزینه حمل: <b>'+fmt(s.ship)+'</b></div>'+
-      '<div style="font-size:11px">⏰ زمان تحویل: '+esc(s.del)+'</div>'+
-      '<div style="font-size:11px">💰 جمع فاکتور: '+fmt(s.total)+' (کالا: '+fmt(s.goods)+' | یارانه: '+fmt(s.sub)+')</div>'+
-      '<div style="font-size:11px">💳 روش پرداخت: <b>'+pay+'</b>'+(s.posPaid?' — ✅ دریافت POS تأیید شد':'')+'</div>'+
-      '<span class="sstat">وضعیت: '+esc(s.status)+'</span>'+
-      (s.drv?'<div style="font-size:11px;color:#166534">🚚 راننده: '+esc(s.drv.name)+' | پلاک: '+esc(s.drv.plate)+'</div>':'')+
-      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">'+
-      (!s.drv?'<button class="bp" style="width:auto;padding:6px 9px" onclick="acceptShip('+idx+')">پذیرش حمل توسط راننده</button>':'')+
-      (s.drv&&s.status!=='تحویل به مشتری'?'<button class="bs2" onclick="nextShip('+idx+')">مرحله بعدی وضعیت</button>':'')+
-      (s.pay==='pos'&&!s.posPaid?'<button class="bs2" onclick="confirmPOS('+idx+')">💳 تأیید پرداخت با کارتخوان</button>':'')+
-      '<button class="bs2" onclick="openMap(\''+esc(s.addr)+'\')">🗺️ مسیریابی</button>'+
-      '<button class="bs2" onclick="showInvById('+s.id+')">🧾 فاکتور</button>'+
-      '</div></div>';
-  }).join('');
+ var list=$('shipList');
+ if(!SH.length){list.innerHTML='<p style="color:#888;font-size:11px">هنوز سفارشی برای حمل ثبت نشده است.</p>';return}
+ list.innerHTML=SH.map(function(s,idx){
+  var pay=s.pay==='pos'?'پرداخت در محل با کارتخوان (POS)':'پرداخت آنلاین';
+  return '<div class="shipcard"><div><b>سفارش #'+String(s.id).slice(-4)+'</b> — '+esc(s.cust)+' ('+esc(s.phone)+')</div>'+
+   '<div style="font-size:11px;color:#555">📍 '+esc(s.addr)+'</div>'+
+   '<div style="font-size:11px">🚚 منطقه: <b>'+esc(s.city)+'</b> ('+esc(s.type)+') | هزینه حمل: <b>'+fmt(s.ship)+'</b></div>'+
+   '<div style="font-size:11px">⏰ زمان تحویل: '+esc(s.del)+'</div>'+
+   '<div style="font-size:11px">💰 جمع فاکتور: '+fmt(s.total)+' (کالا: '+fmt(s.goods)+' | یارانه: '+fmt(s.sub)+')</div>'+
+   '<div style="font-size:11px">💳 روش پرداخت: <b>'+pay+'</b>'+(s.posPaid?' — ✅ دریافت POS تأیید شد':'')+'</div>'+
+   '<span class="sstat">وضعیت: '+esc(s.status)+'</span>'+
+   (s.drv?'<div style="font-size:11px;color:#166534">🚚 راننده: '+esc(s.drv.name)+' | پلاک: '+esc(s.drv.plate)+'</div>':'')+
+   '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">'+
+   (!s.drv?'<button class="bp" style="width:auto;padding:6px 9px" onclick="acceptShip('+idx+')">پذیرش حمل توسط راننده</button>':'')+
+   (s.drv&&s.status!=='تحویل به مشتری'?'<button class="bs2" onclick="nextShip('+idx+')">مرحله بعدی وضعیت</button>':'')+
+   (s.pay==='pos'&&!s.posPaid?'<button class="bs2" onclick="confirmPOS('+idx+')">💳 تأیید پرداخت با کارتخوان</button>':'')+
+   '<button class="bs2" onclick="openMap(\''+esc(s.addr)+'\')">🗺️ مسیریابی</button>'+
+   '<button class="bs2" onclick="showInvById('+s.id+')">🧾 فاکتور</button>'+
+   '</div></div>';
+ }).join('');
 }
 function acceptShip(i){
-  var d=ld('sbdrv',null)||{name:'علی رضایی',plate:'۱۲ ب ۳۴۵ ایران ۱۱',phone:'۰۹۱۲۱۱۱۱۱۱۱'};
-  SH[i].drv=d;SH[i].status='جمع‌آوری از فروشگاه';
-  sv('sbs',SH);renderLogi();
+ var d=ld('sbdrv',null)||{name:'علی رضایی',plate:'۱۲ ب ۳۴۵ ایران ۱۱',phone:'۰۹۱۲۱۱۱۱۱۱۱'};
+ SH[i].drv=d;SH[i].status='جمع‌آوری از فروشگاه';sv('sbs',SH);renderLogi();
 }
 function nextShip(i){
-  var flow=['جمع‌آوری از فروشگاه','در مسیر تحویل با راننده','تحویل به مشتری'];
-  var cur=flow.indexOf(SH[i].status);
-  if(cur<flow.length-1)SH[i].status=flow[cur+1];
-  sv('sbs',SH);renderLogi();
+ var flow=['جمع‌آوری از فروشگاه','در مسیر تحویل با راننده','تحویل به مشتری'];
+ var cur=flow.indexOf(SH[i].status);if(cur<flow.length-1)SH[i].status=flow[cur+1];
+ sv('sbs',SH);renderLogi();
 }
-function confirmPOS(i){
-  SH[i].posPaid=true;SH[i].status='تحویل با کارتخوان در محل';
-  sv('sbs',SH);renderLogi();alert('✅ پرداخت با کارتخوان در محل تأیید شد');
-}
+function confirmPOS(i){SH[i].posPaid=true;SH[i].status='تحویل با کارتخوان در محل';sv('sbs',SH);renderLogi();alert('✅ پرداخت با کارتخوان در محل تأیید شد')}
 
-/* پروفایل کمکی */
 function renderFreq(){
-  var list=[P[8],P[2],P[11],P[14]].filter(Boolean);
-  $('freq').innerHTML=list.map(function(p){return '<div class="mini" onclick="addToCart('+p.id+')"><div class="e">'+mmBig(p)+'</div><b>'+esc(p.n).slice(0,18)+'</b><br><small style="color:#6b21a8">'+fmt(p.p)+'</small></div>'}).join('');
+ var list=[P[0],P[1],P[5],P[6]].filter(Boolean);
+ $('freq').innerHTML=list.map(function(p){return '<div class="mini" onclick="openProd('+p.id+')"><div class="e">'+mmBig(p)+'</div><b>'+esc(p.name).slice(0,16)+'</b><br><small style="color:var(--p)">'+fmt(p.price)+'</small></div>'}).join('');
 }
 
-/* ========== امنیت مدیر ========== */
-function hsh(str){
-  var h=2166136261;
-  for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}
-  return (h>>>0).toString(16);
-}
-function rhex(n){
-  var s='',ch='0123456789ABCDEF';
-  for(var i=0;i<n;i++)s+=ch[Math.floor(Math.random()*16)];
-  return s;
-}
+/* امنیت و ورود مدیر */
+function hsh(str){var h=2166136261;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(16)}
+function rhex(n){var s='',ch='0123456789ABCDEF';for(var i=0;i<n;i++)s+=ch[Math.floor(Math.random()*16)];return s}
 function getCred(){try{var c=JSON.parse(localStorage.getItem('sbcred')||'null');if(!c||!c.s||!c.ph||!c.nh)return null;return c}catch(e){return null}}
 function setCred(c){localStorage.setItem('sbcred',JSON.stringify(c))}
 function getLock(){try{return JSON.parse(localStorage.getItem('sblock')||'{"a":0,"u":0}')}catch(e){return{a:0,u:0}}}
 function setLock(o){localStorage.setItem('sblock',JSON.stringify(o))}
 function pinNorm(v){return String(v||'').replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)}).replace(/\D/g,'').slice(0,6)}
 function policy(pw){
-  pw=String(pw||'');
-  if(pw.length<10)return 'رمز باید حداقل ۱۰ کاراکتر باشد';
-  if(!/[a-z]/.test(pw))return 'رمز باید حرف کوچک انگلیسی داشته باشد';
-  if(!/[A-Z]/.test(pw))return 'رمز باید حرف بزرگ انگلیسی داشته باشد';
-  if(!/\d/.test(pw))return 'رمز باید عدد داشته باشد';
-  if(!/[^A-Za-z0-9]/.test(pw))return 'رمز باید نماد مثل # یا @ داشته باشد';
-  return '';
+ pw=String(pw||'');
+ if(pw.length<10)return 'رمز باید حداقل ۱۰ کاراکتر باشد';
+ if(!/[a-z]/.test(pw))return 'رمز باید حرف کوچک انگلیسی داشته باشد';
+ if(!/[A-Z]/.test(pw))return 'رمز باید حرف بزرگ انگلیسی داشته باشد';
+ if(!/\d/.test(pw))return 'رمز باید عدد داشته باشد';
+ if(!/[^A-Za-z0-9]/.test(pw))return 'رمز باید نماد مثل # یا @ داشته باشد';
+ return '';
 }
 function fp(){
-  var raw=[navigator.userAgent||'',navigator.language||'',(screen.width||0)+'x'+(screen.height||0),Intl.DateTimeFormat().resolvedOptions().timeZone||''].join('|');
-  try{return btoa(unescape(encodeURIComponent(raw))).slice(0,48)}catch(e){return 'fp'}
+ var raw=[navigator.userAgent||'',navigator.language||'',(screen.width||0)+'x'+(screen.height||0),Intl.DateTimeFormat().resolvedOptions().timeZone||''].join('|');
+ try{return btoa(unescape(encodeURIComponent(raw))).slice(0,48)}catch(e){return 'fp'}
 }
 function renderLogin(){
-  var c=getCred();
-  $('setupBox').classList.toggle('hide',!!c);
-  $('loginBox').classList.toggle('hide',!c);
-  $('recBox').classList.add('hide');
-  $('recShowBox').classList.add('hide');
-  var lk=getLock(),m=$('loginMsg');
-  if(lk.u>Date.now()&&m){
-    m.innerText='ورود موقتاً قفل است. '+Math.ceil((lk.u-Date.now())/1000)+' ثانیه دیگر تلاش کنید.';
-    setTimeout(renderLogin,1000);
-  }
+ var c=getCred();
+ $('setupBox').classList.toggle('hide',!!c);
+ $('loginBox').classList.toggle('hide',!c);
+ $('recBox').classList.add('hide');$('recShowBox').classList.add('hide');
+ var lk=getLock(),m=$('loginMsg');
+ if(lk.u>Date.now()&&m){m.innerText='ورود موقتاً قفل است. '+Math.ceil((lk.u-Date.now())/1000)+' ثانیه دیگر تلاش کنید.';setTimeout(renderLogin,1000)}
 }
 function setupAdmin(){
-  var key=($('suKey').value||'').trim().toUpperCase();
-  var p1=$('suPass').value,p2=$('suPass2').value;
-  var n1=pinNorm($('suPin').value),n2=pinNorm($('suPin2').value);
-  var msg=$('suMsg');
-  if(key!==SETUP_KEY){msg.innerText='کد راه‌اندازی اولیه نادرست است.';return}
-  var er=policy(p1);if(er){msg.innerText=er;return}
-  if(p1!==p2){msg.innerText='تکرار رمز مطابقت ندارد.';return}
-  if(!/^\d{6}$/.test(n1)){msg.innerText='PIN باید دقیقاً ۶ رقم باشد.';return}
-  if(n1!==n2){msg.innerText='تکرار PIN مطابقت ندارد.';return}
-  var s=rhex(24),rec=rhex(12);
-  setCred({s:s,ph:hsh(p1+'|'+s),nh:hsh(n1+'|'+s+':p'),rh:hsh(rec+'|'+s+':r')});
-  setLock({a:0,u:0});
-  msg.innerText='';
-  $('recText').innerText=rec;
-  $('setupBox').classList.add('hide');
-  $('recShowBox').classList.remove('hide');
+ var key=($('suKey').value||'').trim().toUpperCase();
+ var p1=$('suPass').value,p2=$('suPass2').value;
+ var n1=pinNorm($('suPin').value),n2=pinNorm($('suPin2').value),msg=$('suMsg');
+ if(key!==SETUP_KEY){msg.innerText='کد راه‌اندازی اولیه نادرست است.';return}
+ var er=policy(p1);if(er){msg.innerText=er;return}
+ if(p1!==p2){msg.innerText='تکرار رمز مطابقت ندارد.';return}
+ if(!/^\d{6}$/.test(n1)){msg.innerText='PIN باید دقیقاً ۶ رقم باشد.';return}
+ if(n1!==n2){msg.innerText='تکرار PIN مطابقت ندارد.';return}
+ var s=rhex(24),rec=rhex(12);
+ setCred({s:s,ph:hsh(p1+'|'+s),nh:hsh(n1+'|'+s+':p'),rh:hsh(rec+'|'+s+':r')});
+ setLock({a:0,u:0});msg.innerText='';
+ $('recText').innerText=rec;$('setupBox').classList.add('hide');$('recShowBox').classList.remove('hide');
 }
 function finishSetup(){
-  isAdmin=true;
-  sessionStorage.setItem('sbadm','true');
-  sessionStorage.setItem('sbafp',fp());
-  lastAct=Date.now();
-  document.body.classList.add('admin-mode');
-  updateCopilot('admin');
-  showPage('admin');
+ isAdmin=true;sessionStorage.setItem('sbadm','true');sessionStorage.setItem('sbafp',fp());
+ lastAct=Date.now();document.body.classList.add('admin-mode');updateCopilot('admin');showPage('admin');
 }
-function showRecovery(){
-  $('loginBox').classList.add('hide');
-  $('recBox').classList.remove('hide');
-}
+function showRecovery(){$('loginBox').classList.add('hide');$('recBox').classList.remove('hide')}
 function recoverAdmin(){
-  var c=getCred(),code=($('recCode').value||'').trim().toUpperCase();
-  var np=$('recPass').value,npin=pinNorm($('recPin').value),msg=$('recMsg');
-  if(!c){msg.innerText='اعتبارنامه‌ای ثبت نشده';return}
-  if(hsh(code+'|'+c.s+':r')!==c.rh){msg.innerText='کد بازیابی نادرست است';return}
-  var er=policy(np);if(er){msg.innerText=er;return}
-  if(!/^\d{6}$/.test(npin)){msg.innerText='PIN باید ۶ رقم باشد';return}
-  c.ph=hsh(np+'|'+c.s);c.nh=hsh(npin+'|'+c.s+':p');
-  setCred(c);setLock({a:0,u:0});
-  alert('رمز و PIN بازنشانی شد. اکنون وارد شوید');
-  renderLogin();
+ var c=getCred(),code=($('recCode').value||'').trim().toUpperCase();
+ var np=$('recPass').value,npin=pinNorm($('recPin').value),msg=$('recMsg');
+ if(!c){msg.innerText='اعتبارنامه‌ای ثبت نشده';return}
+ if(hsh(code+'|'+c.s+':r')!==c.rh){msg.innerText='کد بازیابی نادرست است';return}
+ var er=policy(np);if(er){msg.innerText=er;return}
+ if(!/^\d{6}$/.test(npin)){msg.innerText='PIN باید ۶ رقم باشد';return}
+ c.ph=hsh(np+'|'+c.s);c.nh=hsh(npin+'|'+c.s+':p');setCred(c);setLock({a:0,u:0});
+ alert('رمز و PIN بازنشانی شد. اکنون وارد شوید');renderLogin();
 }
 function loginAdmin(){
-  var c=getCred();if(!c){renderLogin();return}
-  var lk=getLock(),now=Date.now(),msg=$('loginMsg');
-  if(now<lk.u){msg.innerText='قفل موقت! '+Math.ceil((lk.u-now)/1000)+' ثانیه دیگر تلاش کنید';return}
-  var p=$('adPass').value,pin=pinNorm($('adPin').value);
-  var pok=hsh(p+'|'+c.s)===c.ph, nok=hsh(pin+'|'+c.s+':p')===c.nh;
-  if(pok&&nok){
-    lk.a=0;lk.u=0;setLock(lk);
-    isAdmin=true;
-    sessionStorage.setItem('sbadm','true');
-    sessionStorage.setItem('sbafp',fp());
-    lastAct=Date.now();
-    $('adPass').value='';$('adPin').value='';msg.innerText='';
-    document.body.classList.add('admin-mode');
-    updateCopilot('admin');
-    showPage('admin');
-  }else{
-    lk.a++;
-    if(lk.a>=3){lk.u=now+5*60*1000;lk.a=0;setLock(lk);msg.innerText='۳ تلاش ناموفق! ورود ۵ دقیقه قفل شد.'}
-    else{setLock(lk);msg.innerText='رمز یا PIN نادرست است. تلاش باقی‌مانده: '+(3-lk.a)}
-  }
+ var c=getCred();if(!c){renderLogin();return}
+ var lk=getLock(),now=Date.now(),msg=$('loginMsg');
+ if(now<lk.u){msg.innerText='قفل موقت! '+Math.ceil((lk.u-now)/1000)+' ثانیه دیگر تلاش کنید';return}
+ var p=$('adPass').value,pin=pinNorm($('adPin').value);
+ var pok=hsh(p+'|'+c.s)===c.ph,nok=hsh(pin+'|'+c.s+':p')===c.nh;
+ if(pok&&nok){
+  lk.a=0;lk.u=0;setLock(lk);
+  isAdmin=true;sessionStorage.setItem('sbadm','true');sessionStorage.setItem('sbafp',fp());
+  lastAct=Date.now();$('adPass').value='';$('adPin').value='';msg.innerText='';
+  document.body.classList.add('admin-mode');updateCopilot('admin');showPage('admin');
+ }else{
+  lk.a++;
+  if(lk.a>=3){lk.u=now+5*60*1000;lk.a=0;setLock(lk);msg.innerText='۳ تلاش ناموفق! ورود ۵ دقیقه قفل شد.'}
+  else{setLock(lk);msg.innerText='رمز یا PIN نادرست است. تلاش باقی‌مانده: '+(3-lk.a)}
+ }
 }
 function changeCreds(){
-  if(!isAdmin)return;
-  var c=getCred();
-  var cur=prompt('رمز فعلی را وارد کنید:');if(cur===null)return;
-  if(hsh(cur+'|'+c.s)!==c.ph){alert('رمز فعلی نادرست است');return}
-  var np=prompt('رمز جدید (≥۱۰ کاراکتر، بزرگ/کوچک/عدد/نماد):');if(np===null)return;
-  var er=policy(np);if(er){alert(er);return}
-  var npi=prompt('PIN جدید ۶ رقمی:');if(npi===null)return;
-  npi=pinNorm(npi);if(!/^\d{6}$/.test(npi)){alert('PIN باید ۶ رقم باشد');return}
-  c.ph=hsh(np+'|'+c.s);c.nh=hsh(npi+'|'+c.s+':p');
-  setCred(c);alert('رمز و PIN تغییر کرد ✅');
+ if(!isAdmin)return;
+ var c=getCred(),cur=prompt('رمز فعلی را وارد کنید:');if(cur===null)return;
+ if(hsh(cur+'|'+c.s)!==c.ph){alert('رمز فعلی نادرست است');return}
+ var np=prompt('رمز جدید (≥۱۰ کاراکتر، بزرگ/کوچک/عدد/نماد):');if(np===null)return;
+ var er=policy(np);if(er){alert(er);return}
+ var npi=prompt('PIN جدید ۶ رقمی:');if(npi===null)return;
+ npi=pinNorm(npi);if(!/^\d{6}$/.test(npi)){alert('PIN باید ۶ رقم باشد');return}
+ c.ph=hsh(np+'|'+c.s);c.nh=hsh(npi+'|'+c.s+':p');setCred(c);alert('رمز و PIN تغییر کرد ✅');
 }
 function resetAdmin(){
-  if(!confirm('رمز مدیر پاک شود و از ابتدا ساخته شود؟'))return;
-  localStorage.removeItem('sbcred');
-  localStorage.removeItem('sblock');
-  sessionStorage.removeItem('sbadm');
-  sessionStorage.removeItem('sbafp');
-  isAdmin=false;document.body.classList.remove('admin-mode');
-  renderLogin();
+ if(!confirm('رمز مدیر پاک شود و از ابتدا ساخته شود؟'))return;
+ localStorage.removeItem('sbcred');localStorage.removeItem('sblock');
+ sessionStorage.removeItem('sbadm');sessionStorage.removeItem('sbafp');
+ isAdmin=false;document.body.classList.remove('admin-mode');renderLogin();
 }
 function logoutAdmin(){
-  isAdmin=false;
-  sessionStorage.removeItem('sbadm');
-  sessionStorage.removeItem('sbafp');
-  document.body.classList.remove('admin-mode');
-  showPage('home');
+ isAdmin=false;sessionStorage.removeItem('sbadm');sessionStorage.removeItem('sbafp');
+ document.body.classList.remove('admin-mode');showPage('home');
 }
 function initAdminSession(){
-  if(sessionStorage.getItem('sbadm')==='true'&&sessionStorage.getItem('sbafp')===fp()){
-    isAdmin=true;lastAct=Date.now();
-  }else{
-    sessionStorage.removeItem('sbadm');sessionStorage.removeItem('sbafp');
-  }
+ if(sessionStorage.getItem('sbadm')==='true'&&sessionStorage.getItem('sbafp')===fp()){
+  isAdmin=true;lastAct=Date.now();
+ }else{sessionStorage.removeItem('sbadm');sessionStorage.removeItem('sbafp')}
 }
 function checkSession(){
-  if(!isAdmin)return;
-  var f=sessionStorage.getItem('sbafp');
-  if(!f||f!==fp()||Date.now()-lastAct>15*60*1000){
-    isAdmin=false;
-    sessionStorage.removeItem('sbadm');sessionStorage.removeItem('sbafp');
-    document.body.classList.remove('admin-mode');
-    alert('نشست مدیریت باطل شد؛ دوباره وارد شوید.');
-    showPage('home');
-  }
+ if(!isAdmin)return;
+ var f=sessionStorage.getItem('sbafp');
+ if(!f||f!==fp()||Date.now()-lastAct>15*60*1000){
+  isAdmin=false;sessionStorage.removeItem('sbadm');sessionStorage.removeItem('sbafp');
+  document.body.classList.remove('admin-mode');alert('نشست مدیریت باطل شد؛ دوباره وارد شوید.');showPage('home');
+ }
 }
 ['click','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,function(){if(isAdmin)lastAct=Date.now()},true)});
 setInterval(checkSession,20000);
 
-/* پنل مدیریت */
+/* پنل مدیریت + ویرایش محصول */
+function initCatSelects(){
+ var mc=$('npMainCat');if(!mc)return;
+ var cur=mc.value;
+ mc.innerHTML=Object.keys(CATS).map(function(c){return '<option value="'+esc(c)+'">گروه: '+esc(c)+'</option>'}).join('');
+ if(cur)mc.value=cur;
+ fillSubCats();
+}
+function fillSubCats(){
+ var mc=$('npMainCat'),sc=$('npSubCat');if(!mc||!sc)return;
+ var subs=CATS[mc.value]||[];
+ sc.innerHTML=subs.map(function(s){return '<option value="'+esc(s)+'">زیرگروه: '+esc(s)+'</option>'}).join('');
+}
 function renderAdmin(){
-  if(!isAdmin)return;
-  $('stP').innerText=P.length.toLocaleString('fa-IR');
-  $('stO').innerText=O.length.toLocaleString('fa-IR');
-  var sales=O.reduce(function(s,o){return s+Number(o.total||0)},0);
-  $('stS').innerText=fmt(sales);
-  $('adminList').innerHTML=P.map(function(p){
-    return '<div class="row"><span>'+mm(p)+' '+esc(p.n)+' — '+fmt(p.p)+'</span><button class="bs2" style="padding:2px 6px;font-size:9px" onclick="delProd('+p.id+')">حذف</button></div>';
-  }).join('');
+ if(!isAdmin)return;
+ $('stP').innerText=P.length.toLocaleString('fa-IR');
+ $('stO').innerText=O.length.toLocaleString('fa-IR');
+ $('stS').innerText=fmt(O.reduce(function(s,o){return s+Number(o.total||0)},0));
+ var q=esc(($('adminSearch')&&$('adminSearch').value||'').trim());
+ var list=P.filter(function(p){return !q||p.name.indexOf(q)>-1||(p.mainCat||'').indexOf(q)>-1||(p.code||'').indexOf(q)>-1});
+ $('adminList').innerHTML=list.map(function(p){
+  return '<div class="row"><div style="flex:1"><b>'+esc(p.name)+'</b><br><small style="color:#666">کد: '+esc(p.code||'—')+' | '+esc(p.mainCat||'')+' / '+esc(p.subCat||'')+' | موجودی: '+(p.qty!=null?Number(p.qty).toLocaleString('fa-IR'):'—')+' | '+fmt(p.price)+'</small></div>'+
+   '<div style="display:flex;gap:4px"><button class="bs2" style="padding:4px 7px;font-size:10px" onclick="editProd('+p.id+')">✏️ ویرایش</button><button class="bs2" style="padding:4px 7px;font-size:10px;background:#fee2e2;color:#991b1b" onclick="delProd('+p.id+')">🗑</button></div></div>';
+ }).join('')||'<p style="color:#888;font-size:11px">محصولی یافت نشد.</p>';
 }
 function pickImg(ev){
-  var f=ev.target.files[0];if(!f)return;
-  var r=new FileReader();
-  r.onload=function(e){
-    var im=new Image();
-    im.onload=function(){
-      var mx=280,w=im.width,h=im.height;
-      if(w>h){if(w>mx){h=Math.round(h*mx/w);w=mx}}else{if(h>mx){w=Math.round(w*mx/h);h=mx}}
-      var cv=document.createElement('canvas');cv.width=w;cv.height=h;
-      cv.getContext('2d').drawImage(im,0,0,w,h);
-      tmpImg=cv.toDataURL('image/jpeg',0.72);
-      $('npPrev').innerHTML='<img class="pimg" src="'+tmpImg+'">';
-    };
-    im.src=e.target.result;
+ var f=ev.target.files[0];if(!f)return;
+ var r=new FileReader();
+ r.onload=function(e){
+  var im=new Image();
+  im.onload=function(){
+   var mx=280,w=im.width,h=im.height;
+   if(w>h){if(w>mx){h=Math.round(h*mx/w);w=mx}}else{if(h>mx){w=Math.round(w*mx/h);h=mx}}
+   var cv=document.createElement('canvas');cv.width=w;cv.height=h;
+   cv.getContext('2d').drawImage(im,0,0,w,h);
+   tmpImg=cv.toDataURL('image/jpeg',0.72);
+   $('npPrev').innerHTML='<img class="pimg" src="'+tmpImg+'">';
   };
-  r.readAsDataURL(f);
+  im.src=e.target.result;
+ };
+ r.readAsDataURL(f);
 }
-function addProd(){
-  if(!isAdmin)return alert('فقط مدیر');
-  var n=esc($('npName').value.trim()), c=esc($('npCat').value.trim())||'غذایی';
-  var p=Number($('npPrice').value), o=Number($('npOld').value)||p;
-  var i=esc($('npIcon').value.trim())||'📦';
-  if(!n||!p)return alert('نام و قیمت را وارد کنید');
-  P.push({id:Date.now(),n:n,c:c,p:p,o:o,i:i,img:tmpImg||''});
-  sv('sbp',P);
-  ['npName','npCat','npPrice','npOld','npIcon'].forEach(function(id){$(id).value=''});
-  tmpImg='';$('npFile').value='';$('npPrev').innerHTML='🖼️';
-  alert('محصول ثبت شد ✅');renderAdmin();
+function saveProduct(){
+ if(!isAdmin)return alert('فقط مدیر می‌تواند محصول را ویرایش یا اضافه کند');
+ var name=esc($('npName').value.trim()),code=esc($('npCode').value.trim())||('004'+(Date.now()+'').slice(-6));
+ var mainCat=$('npMainCat').value,subCat=$('npSubCat').value;
+ var price=Number($('npPrice').value),old=Number($('npOld').value)||price;
+ var buy=Number($('npBuy').value)||0,lastBuy=Number($('npLastBuy').value)||buy;
+ var qty=Number($('npQty').value)||0,minQ=Number($('npMinQty').value)||0,maxQ=Number($('npMaxQty').value)||0;
+ var tax=Number($('npTax').value)||0,toll=Number($('npToll').value)||0;
+ var model=esc($('npModel').value.trim()),maker=esc($('npMaker').value.trim());
+ var date=esc($('npDate').value.trim()),loc=esc($('npLoc').value.trim());
+ var consumer=esc($('npConsumer').value.trim()),retail=esc($('npRetail').value.trim());
+ var desc=esc($('npDesc').value.trim()),icon=esc($('npIcon').value.trim())||'📦';
+ if(!name||!price)return alert('نام کالا و قیمت فروش را وارد کنید');
+ var specs=[];for(var i=1;i<=10;i++){var v=esc(($('sp'+i)&&$('sp'+i).value||'').trim());if(v)specs.push(v)}
+ var oldImg='';
+ if(editingId){var op=P.find(function(x){return x.id===editingId});if(op)oldImg=op.img||''}
+ var obj={id:editingId||Date.now(),name:name,code:code,mainCat:mainCat,subCat:subCat,price:price,old:old,buyPrice:buy,lastBuy:lastBuy,qty:qty,unit:$('npUnit').value,minQty:minQ,maxQty:maxQ,taxRate:tax,tollRate:toll,model:model,manufacturer:maker,date:date,location:loc,consumer:consumer,retail:retail,desc:desc,icon:icon,img:tmpImg||oldImg,specs:specs};
+ if(editingId){
+  var idx=P.findIndex(function(x){return x.id===editingId});
+  if(idx>-1)P[idx]=obj;
+  alert('✅ محصول ویرایش شد');
+ }else{P.push(obj);alert('✅ محصول جدید ثبت شد')}
+ sv('sbp',P);resetProdForm();renderAdmin();
+}
+function editProd(id){
+ if(!isAdmin)return alert('فقط مدیر');
+ var p=P.find(function(x){return x.id===id});if(!p)return;
+ editingId=id;
+ $('prodFormTitle').innerText='✏️ ویرایش محصول: '+p.name;
+ $('saveProdBtn').innerText='💾 ذخیره تغییرات ویرایش';
+ $('cancelEditBtn').classList.remove('hide');
+ $('npName').value=p.name||'';$('npCode').value=p.code||'';
+ $('npMainCat').value=p.mainCat||Object.keys(CATS)[0];fillSubCats();$('npSubCat').value=p.subCat||'';
+ $('npPrice').value=p.price||'';$('npOld').value=p.old||'';
+ $('npBuy').value=p.buyPrice||'';$('npLastBuy').value=p.lastBuy||'';$('npQty').value=p.qty!=null?p.qty:'';
+ $('npMinQty').value=p.minQty||'';$('npMaxQty').value=p.maxQty||'';$('npTax').value=p.taxRate!=null?p.taxRate:6;$('npToll').value=p.tollRate!=null?p.tollRate:3;
+ $('npUnit').value=p.unit||'عدد';$('npModel').value=p.model||'';$('npMaker').value=p.manufacturer||'';
+ $('npDate').value=p.date||'';$('npLoc').value=p.location||'';$('npConsumer').value=p.consumer||'';$('npRetail').value=p.retail||'';
+ $('npDesc').value=p.desc||'';$('npIcon').value=p.icon||'';
+ for(var i=1;i<=10;i++){if($('sp'+i))$('sp'+i).value=(p.specs&&p.specs[i-1])?p.specs[i-1]:''}
+ tmpImg=p.img||'';
+ $('npPrev').innerHTML=tmpImg?'<img class="pimg" src="'+tmpImg+'">':(p.icon||'🖼️');
+ window.scrollTo(0,120);
+}
+function resetProdForm(){
+ editingId=null;tmpImg='';
+ $('prodFormTitle').innerText='➕ افزودن محصول جدید (مطابق نرم‌افزار انبار)';
+ $('saveProdBtn').innerText='ذخیره محصول';
+ $('cancelEditBtn').classList.add('hide');
+ ['npName','npCode','npPrice','npOld','npBuy','npLastBuy','npQty','npMinQty','npMaxQty','npModel','npMaker','npDate','npLoc','npConsumer','npRetail','npDesc','npIcon'].forEach(function(id){if($(id))$(id).value=''});
+ for(var i=1;i<=10;i++){if($('sp'+i))$('sp'+i).value=''}
+ $('npTax').value=6;$('npToll').value=3;$('npFile').value='';$('npPrev').innerHTML='🖼️';
 }
 function delProd(id){
-  if(!isAdmin)return;
-  P=P.filter(function(p){return p.id!==id});
-  sv('sbp',P);renderAdmin();
+ if(!isAdmin)return alert('فقط مدیر');
+ if(!confirm('این محصول حذف شود؟'))return;
+ P=P.filter(function(p){return p.id!==id});sv('sbp',P);renderAdmin();
 }
 
-/* ========== حسابداری ========== */
+/* حسابداری */
 function accSum(){
-  var dr={},cr={};
-  ACC.forEach(function(e){dr[e.d]=(dr[e.d]||0)+Number(e.a||0);cr[e.c]=(cr[e.c]||0)+Number(e.a||0)});
-  function gd(x){return dr[x]||0} function gc(x){return cr[x]||0}
-  var rev=(gc('درآمد فروش')-gd('درآمد فروش'))-(gd('تخفیف فروش')-gc('تخفیف فروش'));
-  var shipRev=gc('درآمد حمل و ارسال')-gd('درآمد حمل و ارسال');
-  var cogs=gd('بهای تمام‌شده کالای فروش‌رفته')-gc('بهای تمام‌شده کالای فروش‌رفته');
-  var exp=(gd('هزینه‌های عملیاتی')-gc('هزینه‌های عملیاتی'))+(gd('حقوق و دستمزد')-gc('حقوق و دستمزد'));
-  var cash=(gd('صندوق')+gd('بانک'))-(gc('صندوق')+gc('بانک'));
-  var catCost=P.reduce(function(s,p){return s+Math.round(p.p*0.7)},0);
-  var inv=catCost+(gd('موجودی کالا')-gc('موجودی کالا'));
-  var ar=gd('حساب‌های دریافتنی')-gc('حساب‌های دریافتنی');
-  var ap=gc('حساب‌های پرداختنی')-gd('حساب‌های پرداختنی');
-  var cap=gc('سرمایه')-gd('سرمایه');
-  var draw=gd('برداشت مالک')-gc('برداشت مالک');
-  var taxRec=gc('مالیات پرداختنی')-gd('مالیات پرداختنی');
-  var totRev=rev+shipRev;
-  var gross=totRev-cogs,pbt=totRev-cogs-exp;
-  var tax=taxRec>0?taxRec:Math.max(0,Math.round(pbt*0.1));
-  var net=pbt-tax;
-  var assets=cash+ar+inv,liab=ap+tax,eq=cap-draw+net;
-  return {dr:dr,cr:cr,rev:rev,shipRev:shipRev,totRev:totRev,cogs:cogs,exp:exp,gross:gross,pbt:pbt,tax:tax,net:net,cash:cash,inv:inv,ar:ar,ap:ap,cap:cap,draw:draw,assets:assets,liab:liab,eq:eq};
+ var dr={},cr={};
+ ACC.forEach(function(e){dr[e.d]=(dr[e.d]||0)+Number(e.a||0);cr[e.c]=(cr[e.c]||0)+Number(e.a||0)});
+ function gd(x){return dr[x]||0}function gc(x){return cr[x]||0}
+ var rev=(gc('درآمد فروش')-gd('درآمد فروش'))-(gd('تخفیف فروش')-gc('تخفیف فروش'));
+ var shipRev=gc('درآمد حمل و ارسال')-gd('درآمد حمل و ارسال');
+ var cogs=gd('بهای تمام‌شده کالای فروش‌رفته')-gc('بهای تمام‌شده کالای فروش‌رفته');
+ var exp=(gd('هزینه‌های عملیاتی')-gc('هزینه‌های عملیاتی'))+(gd('حقوق و دستمزد')-gc('حقوق و دستمزد'));
+ var cash=(gd('صندوق')+gd('بانک'))-(gc('صندوق')+gc('بانک'));
+ var catCost=P.reduce(function(s,p){return s+Math.round((p.buyPrice||p.price*0.7)*(p.qty||1))},0);
+ var inv=catCost+(gd('موجودی کالا')-gc('موجودی کالا'));
+ var ar=gd('حساب‌های دریافتنی')-gc('حساب‌های دریافتنی');
+ var ap=gc('حساب‌های پرداختنی')-gd('حساب‌های پرداختنی');
+ var cap=gc('سرمایه')-gd('سرمایه');
+ var draw=gd('برداشت مالک')-gc('برداشت مالک');
+ var taxRec=gc('مالیات پرداختنی')-gd('مالیات پرداختنی');
+ var totRev=rev+shipRev,gross=totRev-cogs,pbt=totRev-cogs-exp;
+ var tax=taxRec>0?taxRec:Math.max(0,Math.round(pbt*0.1));
+ var net=pbt-tax,assets=cash+ar+inv,liab=ap+tax,eq=cap-draw+net;
+ return {dr:dr,cr:cr,rev:rev,shipRev:shipRev,totRev:totRev,cogs:cogs,exp:exp,gross:gross,pbt:pbt,tax:tax,net:net,cash:cash,inv:inv,ar:ar,ap:ap,cap:cap,draw:draw,assets:assets,liab:liab,eq:eq};
 }
 function renderAcc(){
-  if(!isAdmin)return;
-  var s=accSum();
-  $('accKpis').innerHTML='<div class="kpi">درآمد فروش<b>'+fmt(s.rev)+'</b></div><div class="kpi">درآمد حمل<b>'+fmt(s.shipRev)+'</b></div><div class="kpi">سود خالص<b>'+fmt(s.net)+'</b></div><div class="kpi">بهای تمام‌شده<b>'+fmt(s.cogs)+'</b></div><div class="kpi">هزینه‌ها<b>'+fmt(s.exp)+'</b></div><div class="kpi">صندوق/بانک<b>'+fmt(s.cash)+'</b></div><div class="kpi">ارزش موجودی<b>'+fmt(s.inv)+'</b></div><div class="kpi">مالیات ۱۰٪<b>'+fmt(s.tax)+'</b></div>';
-  var dt=$('jDate');if(dt&&!dt.value)dt.value=new Date().toISOString().slice(0,10);
-  $('accEntries').innerHTML=ACC.length?ACC.slice(0,20).map(function(e){
-    return '<div class="accrow"><div>📅 '+esc(e.t)+' — <b>'+esc(e.s)+'</b> <span class="tag">'+esc(e.src||'دستی')+'</span></div><div>بدهکار: <b>'+esc(e.d)+'</b> '+fmt(e.a)+' | بستانکار: <b>'+esc(e.c)+'</b> '+fmt(e.a)+'</div><button class="bs2" style="padding:2px 6px;font-size:9px;margin-top:2px" onclick="delJE('+e.id+')">حذف</button></div>';
-  }).join(''):'<p style="color:#888;font-size:11px">سندی ثبت نشده</p>';
-  var accts=Object.keys(Object.assign({},s.dr,s.cr));
-  var tb=accts.map(function(a){return '<tr><td>'+esc(a)+'</td><td>'+fmt(s.dr[a]||0)+'</td><td>'+fmt(s.cr[a]||0)+'</td></tr>'}).join('');
-  $('accRep').innerHTML='<div style="font-size:11px;line-height:2"><b>سود و زیان:</b><br>درآمد فروش: '+fmt(s.rev)+'<br>درآمد حمل: '+fmt(s.shipRev)+'<br>بهای تمام‌شده: '+fmt(s.cogs)+'<br>سود ناخالص: '+fmt(s.gross)+'<br>هزینه‌ها: '+fmt(s.exp)+'<br>سود قبل از مالیات: '+fmt(s.pbt)+'<br>مالیات: '+fmt(s.tax)+'<br><b>سود خالص: '+fmt(s.net)+'</b></div><div style="font-size:11px;line-height:2;margin-top:6px"><b>ترازنامه:</b><br>دارایی‌ها: '+fmt(s.assets)+'<br>بدهی‌ها: '+fmt(s.liab)+'<br>سرمایه: '+fmt(s.eq)+'</div><table class="atable"><tr><th>حساب</th><th>بدهکار</th><th>بستانکار</th></tr>'+tb+'</table>';
-  if($('rDinar'))$('rDinar').value=RT.dinar||'';
-  if($('rUsd'))$('rUsd').value=RT.usd||'';
-  if($('rGold'))$('rGold').value=RT.gold||'';
-  var h=(RT.hist||[]).slice(0,3).map(function(x){return '<div>📅 '+esc(x.d)+': دینار '+fmt(x.dinar)+' | دلار '+fmt(x.usd)+' | طلا '+fmt(x.gold)+'</div>'}).join('');
-  $('ratesInfo').innerHTML='نرخ فعلی — دینار: '+fmt(RT.dinar)+' | دلار: '+fmt(RT.usd)+' | طلا: '+fmt(RT.gold)+'<br>'+h+'<br>'+(RT.gold||RT.dinar?'🤖 توصیه: قیمت طلا/نقره و کالاهای وارداتی را پله‌ای بازنگری کنید.':'هنوز نرخی ثبت نشده');
+ if(!isAdmin)return;
+ var s=accSum();
+ $('accKpis').innerHTML='<div class="kpi">درآمد فروش<b>'+fmt(s.rev)+'</b></div><div class="kpi">درآمد حمل<b>'+fmt(s.shipRev)+'</b></div><div class="kpi">سود خالص<b>'+fmt(s.net)+'</b></div><div class="kpi">بهای تمام‌شده<b>'+fmt(s.cogs)+'</b></div><div class="kpi">هزینه‌ها<b>'+fmt(s.exp)+'</b></div><div class="kpi">صندوق/بانک<b>'+fmt(s.cash)+'</b></div><div class="kpi">ارزش موجودی<b>'+fmt(s.inv)+'</b></div><div class="kpi">مالیات ۱۰٪<b>'+fmt(s.tax)+'</b></div>';
+ var dt=$('jDate');if(dt&&!dt.value)dt.value=new Date().toISOString().slice(0,10);
+ $('accEntries').innerHTML=ACC.length?ACC.slice(0,20).map(function(e){
+  return '<div class="accrow"><div>📅 '+esc(e.t)+' — <b>'+esc(e.s)+'</b> <span class="tag">'+esc(e.src||'دستی')+'</span></div><div>بدهکار: <b>'+esc(e.d)+'</b> '+fmt(e.a)+' | بستانکار: <b>'+esc(e.c)+'</b> '+fmt(e.a)+'</div><button class="bs2" style="padding:2px 6px;font-size:9px;margin-top:2px" onclick="delJE('+e.id+')">حذف</button></div>';
+ }).join(''):'<p style="color:#888;font-size:11px">سندی ثبت نشده</p>';
+ var accts=Object.keys(Object.assign({},s.dr,s.cr));
+ var tb=accts.map(function(a){return '<tr><td>'+esc(a)+'</td><td>'+fmt(s.dr[a]||0)+'</td><td>'+fmt(s.cr[a]||0)+'</td></tr>'}).join('');
+ $('accRep').innerHTML='<div style="font-size:11px;line-height:2"><b>سود و زیان:</b><br>درآمد فروش: '+fmt(s.rev)+'<br>درآمد حمل: '+fmt(s.shipRev)+'<br>بهای تمام‌شده: '+fmt(s.cogs)+'<br>سود ناخالص: '+fmt(s.gross)+'<br>هزینه‌ها: '+fmt(s.exp)+'<br>سود قبل از مالیات: '+fmt(s.pbt)+'<br>مالیات: '+fmt(s.tax)+'<br><b>سود خالص: '+fmt(s.net)+'</b></div><div style="font-size:11px;line-height:2;margin-top:6px"><b>ترازنامه:</b><br>دارایی‌ها: '+fmt(s.assets)+'<br>بدهی‌ها: '+fmt(s.liab)+'<br>سرمایه: '+fmt(s.eq)+'</div><table class="atable"><tr><th>حساب</th><th>بدهکار</th><th>بستانکار</th></tr>'+tb+'</table>';
+ if($('rDinar'))$('rDinar').value=RT.dinar||'';if($('rUsd'))$('rUsd').value=RT.usd||'';if($('rGold'))$('rGold').value=RT.gold||'';
+ var h=(RT.hist||[]).slice(0,3).map(function(x){return '<div>📅 '+esc(x.d)+': دینار '+fmt(x.dinar)+' | دلار '+fmt(x.usd)+' | طلا '+fmt(x.gold)+'</div>'}).join('');
+ $('ratesInfo').innerHTML='نرخ فعلی — دینار: '+fmt(RT.dinar)+' | دلار: '+fmt(RT.usd)+' | طلا: '+fmt(RT.gold)+'<br>'+h+'<br>'+(RT.gold||RT.dinar?'🤖 توصیه: قیمت طلا/نقره و کالاهای وارداتی را پله‌ای بازنگری کنید.':'هنوز نرخی ثبت نشده');
 }
 function addJE(){
-  if(!isAdmin)return;
-  var t=$('jDate').value||new Date().toISOString().slice(0,10);
-  var s=esc($('jDesc').value.trim()), d=esc($('jDr').value.trim()), c=esc($('jCr').value.trim()), a=Number($('jAmt').value);
-  if(!s||!d||!c||!a||a<=0)return alert('شرح، بدهکار، بستانکار و مبلغ معتبر وارد کنید');
-  if(d===c)return alert('بدهکار و بستانکار نباید یکی باشند');
-  ACC.unshift({id:Date.now(),t:t,s:s,d:d,c:c,a:a,src:'دستی'});
-  sv('sba',ACC);
-  ['jDesc','jDr','jCr','jAmt'].forEach(function(id){$(id).value=''});
-  renderAcc();alert('سند ثبت شد ✅');
+ if(!isAdmin)return;
+ var t=$('jDate').value||new Date().toISOString().slice(0,10);
+ var s=esc($('jDesc').value.trim()),d=esc($('jDr').value.trim()),c=esc($('jCr').value.trim()),a=Number($('jAmt').value);
+ if(!s||!d||!c||!a||a<=0)return alert('شرح، بدهکار، بستانکار و مبلغ معتبر وارد کنید');
+ if(d===c)return alert('بدهکار و بستانکار نباید یکی باشند');
+ ACC.unshift({id:Date.now(),t:t,s:s,d:d,c:c,a:a,src:'دستی'});
+ sv('sba',ACC);['jDesc','jDr','jCr','jAmt'].forEach(function(id){$(id).value=''});
+ renderAcc();alert('سند ثبت شد ✅');
 }
 function delJE(id){ACC=ACC.filter(function(e){return e.id!==id});sv('sba',ACC);renderAcc()}
 function seedCap(){
-  if(!isAdmin)return;
-  var v=Number(prompt('مبلغ سرمایه اولیه (تومان):','10000000'));
-  if(!v||v<=0)return;
-  ACC.unshift({id:Date.now(),t:new Date().toISOString().slice(0,10),s:'ثبت سرمایه اولیه مالک',d:'صندوق',c:'سرمایه',a:v,src:'سرمایه'});
-  sv('sba',ACC);renderAcc();alert('سرمایه ثبت شد ✅');
+ if(!isAdmin)return;
+ var v=Number(prompt('مبلغ سرمایه اولیه (تومان):','10000000'));if(!v||v<=0)return;
+ ACC.unshift({id:Date.now(),t:new Date().toISOString().slice(0,10),s:'ثبت سرمایه اولیه مالک',d:'صندوق',c:'سرمایه',a:v,src:'سرمایه'});
+ sv('sba',ACC);renderAcc();alert('سرمایه ثبت شد ✅');
 }
 function impOrders(){
-  if(!isAdmin)return;
-  var pend=O.filter(function(o){return !o.acc});
-  if(!pend.length)return alert('همه سفارش‌ها قبلاً منتقل شده‌اند');
-  var today=new Date().toISOString().slice(0,10),base=Date.now(),n=0;
-  pend.slice().reverse().forEach(function(o){
-    var goods=Number(o.goods||0),sub=Number(o.sub||0),ship=Number(o.ship||0),disc=Number(o.disc||0),tot=Number(o.total||0);
-    if(tot>0)ACC.unshift({id:base+n*5,t:t.oday||today,s:'فروش سفارش #'+String(o.id).slice(-4),d:o.pay==='pos'?'حساب‌های دریافتنی':'صندوق',c:'درآمد فروش',a:goods+sub,src:'سفارش خودکار'});
-    if(ship>0)ACC.unshift({id:base+n*5+1,t:today,s:'درآمد حمل سفارش #'+String(o.id).slice(-4),d:'صندوق',c:'درآمد حمل و ارسال',a:ship,src:'سفارش خودکار'});
-    if(disc>0)ACC.unshift({id:base+n*5+2,t:today,s:'تخفیف سفارش #'+String(o.id).slice(-4),d:'تخفیف فروش',c:'حساب‌های دریافتنی',a:disc,src:'سفارش خودکار'});
-    var cogs=Math.round((goods+sub)*0.7);
-    if(cogs>0)ACC.unshift({id:base+n*5+3,t:today,s:'بهای تمام‌شده سفارش #'+String(o.id).slice(-4),d:'بهای تمام‌شده کالای فروش‌رفته',c:'موجودی کالا',a:cogs,src:'سفارش خودکار'});
-    o.acc=true;n++;
-  });
-  sv('sbo',O);sv('sba',ACC);renderAcc();alert(n.toLocaleString('fa-IR')+' سفارش ثبت شد ✅');
+ if(!isAdmin)return;
+ var pend=O.filter(function(o){return !o.acc});
+ if(!pend.length)return alert('همه سفارش‌ها قبلاً منتقل شده‌اند');
+ var today=new Date().toISOString().slice(0,10),base=Date.now(),n=0;
+ pend.slice().reverse().forEach(function(o){
+  var goods=Number(o.goods||0),sub=Number(o.sub||0),ship=Number(o.ship||0),disc=Number(o.disc||0),tot=Number(o.total||0);
+  if(tot>0)ACC.unshift({id:base+n*5,t:today,s:'فروش سفارش #'+String(o.id).slice(-4),d:o.pay==='pos'?'حساب‌های دریافتنی':'صندوق',c:'درآمد فروش',a:goods+sub,src:'سفارش خودکار'});
+  if(ship>0)ACC.unshift({id:base+n*5+1,t:today,s:'درآمد حمل سفارش #'+String(o.id).slice(-4),d:'صندوق',c:'درآمد حمل و ارسال',a:ship,src:'سفارش خودکار'});
+  if(disc>0)ACC.unshift({id:base+n*5+2,t:today,s:'تخفیف سفارش #'+String(o.id).slice(-4),d:'تخفیف فروش',c:'حساب‌های دریافتنی',a:disc,src:'سفارش خودکار'});
+  var cogs=Math.round((goods+sub)*0.7);
+  if(cogs>0)ACC.unshift({id:base+n*5+3,t:today,s:'بهای تمام‌شده سفارش #'+String(o.id).slice(-4),d:'بهای تمام‌شده کالای فروش‌رفته',c:'موجودی کالا',a:cogs,src:'سفارش خودکار'});
+  o.acc=true;n++;
+ });
+ sv('sbo',O);sv('sba',ACC);renderAcc();alert(n.toLocaleString('fa-IR')+' سفارش ثبت شد ✅');
 }
 function expCSV(){
-  if(!isAdmin)return;
-  var rows=[['تاریخ','شرح','بدهکار','بستانکار','مبلغ','منبع']];
-  ACC.forEach(function(e){rows.push([e.t,e.s,e.d,e.c,e.a,e.src||''])});
-  var csv='\uFEFF'+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
-  var a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-  a.download='hoshmand-accounting.csv';a.click();
+ if(!isAdmin)return;
+ var rows=[['تاریخ','شرح','بدهکار','بستانکار','مبلغ','منبع']];
+ ACC.forEach(function(e){rows.push([e.t,e.s,e.d,e.c,e.a,e.src||''])});
+ var csv='\uFEFF'+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='hoshmand-accounting.csv';a.click();
 }
 function saveRates(){
-  if(!isAdmin)return;
-  var d=Number($('rDinar').value)||0,u=Number($('rUsd').value)||0,g=Number($('rGold').value)||0;
-  if(!d&&!u&&!g)return alert('حداقل یک نرخ وارد کنید');
-  var today=new Date().toISOString().slice(0,10);
-  RT={dinar:d,usd:u,gold:g,hist:RT.hist||[]};
-  RT.hist.unshift({d:today,dinar:d,usd:u,gold:g});
-  if(RT.hist.length>12)RT.hist.length=12;
-  sv('sbr',RT);renderAcc();alert('نرخ روز ذخیره شد ✅');
+ if(!isAdmin)return;
+ var d=Number($('rDinar').value)||0,u=Number($('rUsd').value)||0,g=Number($('rGold').value)||0;
+ if(!d&&!u&&!g)return alert('حداقل یک نرخ وارد کنید');
+ var today=new Date().toISOString().slice(0,10);
+ RT={dinar:d,usd:u,gold:g,hist:RT.hist||[]};RT.hist.unshift({d:today,dinar:d,usd:u,gold:g});
+ if(RT.hist.length>12)RT.hist.length=12;
+ sv('sbr',RT);renderAcc();alert('نرخ روز ذخیره شد ✅');
 }
-function amsg(id,html,usr){
-  var box=$(id);var d=document.createElement('div');
-  d.className=usr?'musr':'mbot';d.innerHTML=html;box.appendChild(d);box.scrollTop=box.scrollHeight;
-}
+function amsg(id,html,usr){var box=$(id),d=document.createElement('div');d.className=usr?'musr':'mbot';d.innerHTML=html;box.appendChild(d);box.scrollTop=box.scrollHeight}
 function askACC(q){$('accIn').value=q;sendACC()}
 function sendACC(){
-  var inp=$('accIn');var q=esc(inp.value.trim());if(!q)return;
-  amsg('accMsgs',q,true);inp.value='';
-  var s=accSum(),res='';
-  if(/سود|زیان|درآمد|هزینه|فروش/.test(q)){
-    res='📊 <b>سود و زیان</b><br>درآمد فروش: '+fmt(s.rev)+'<br>درآمد حمل: '+fmt(s.shipRev)+'<br>بهای تمام‌شده: '+fmt(s.cogs)+'<br>سود ناخالص: '+fmt(s.gross)+'<br>هزینه‌ها: '+fmt(s.exp)+'<br>سود قبل مالیات: '+fmt(s.pbt)+'<br>مالیات: '+fmt(s.tax)+'<br><b>سود خالص: '+fmt(s.net)+'</b>';
-  }else if(/ترازنامه|دارایی|بدهی|نقد|سرمایه/.test(q)){
-    res='⚖️ <b>ترازنامه</b><br>دارایی‌ها: صندوق/بانک '+fmt(s.cash)+' + دریافتنی '+fmt(s.ar)+' + موجودی '+fmt(s.inv)+' = <b>'+fmt(s.assets)+'</b><br>بدهی‌ها: '+fmt(s.liab)+'<br>سرمایه: '+fmt(s.eq);
-  }else if(/سر به سر|پیش‌بینی/.test(q)){
-    var gm=s.totRev>0?Math.max(0.05,(s.totRev-s.cogs)/s.totRev):0.3;
-    var bep=Math.round(Math.max(1,s.exp)/gm);
-    res='🎯 نقطه سر به سر: <b>'+fmt(bep)+'</b><br>حاشیه سود ناخالص: '+(gm*100).toFixed(1)+'٪';
-  }else if(/دینار|دلار|طلا|ارز/.test(q)){
-    res='💱 دینار: '+fmt(RT.dinar)+' | دلار: '+fmt(RT.usd)+' | طلا: '+fmt(RT.gold);
-  }else if(/مالیات/.test(q)){
-    res='🏛️ مالیات (۱۰٪): <b>'+fmt(s.tax)+'</b>';
-  }else if(/موجودی/.test(q)){
-    res='📦 ارزش موجودی کالا: <b>'+fmt(s.inv)+'</b>';
-  }else if(/حمل|ارسال/.test(q)){
-    res='🚚 درآمد حمل ثبت‌شده: <b>'+fmt(s.shipRev)+'</b>';
-  }else{
-    res='📊 خلاصه: درآمد '+fmt(s.totRev)+' | سود خالص '+fmt(s.net)+' | صندوق '+fmt(s.cash)+'<br>بپرسید: «سود و زیان»، «ترازنامه»، «سر به سر»، «مالیات»، «موجودی»، «دینار»، «حمل».';
-  }
-  setTimeout(function(){amsg('accMsgs',res,false)},150);
+ var inp=$('accIn'),q=esc(inp.value.trim());if(!q)return;
+ amsg('accMsgs',q,true);inp.value='';
+ var s=accSum(),res='';
+ if(/سود|زیان|درآمد|هزینه|فروش/.test(q)){
+  res='📊 <b>سود و زیان</b><br>درآمد فروش: '+fmt(s.rev)+'<br>درآمد حمل: '+fmt(s.shipRev)+'<br>بهای تمام‌شده: '+fmt(s.cogs)+'<br>سود ناخالص: '+fmt(s.gross)+'<br>هزینه‌ها: '+fmt(s.exp)+'<br>سود قبل مالیات: '+fmt(s.pbt)+'<br>مالیات: '+fmt(s.tax)+'<br><b>سود خالص: '+fmt(s.net)+'</b>';
+ }else if(/ترازنامه|دارایی|بدهی|نقد|سرمایه/.test(q)){
+  res='⚖️ <b>ترازنامه</b><br>دارایی‌ها: '+fmt(s.assets)+'<br>بدهی‌ها: '+fmt(s.liab)+'<br>سرمایه: '+fmt(s.eq);
+ }else if(/سر به سر|پیش‌بینی/.test(q)){
+  var gm=s.totRev>0?Math.max(0.05,(s.totRev-s.cogs)/s.totRev):0.3;
+  res='🎯 نقطه سر به سر: <b>'+fmt(Math.round(Math.max(1,s.exp)/gm))+'</b><br>حاشیه سود ناخالص: '+(gm*100).toFixed(1)+'٪';
+ }else if(/دینار|دلار|طلا|ارز/.test(q)){
+  res='💱 دینار: '+fmt(RT.dinar)+' | دلار: '+fmt(RT.usd)+' | طلا: '+fmt(RT.gold);
+ }else if(/مالیات/.test(q)){
+  res='🏛️ مالیات (۱۰٪): <b>'+fmt(s.tax)+'</b>';
+ }else if(/موجودی/.test(q)){
+  res='📦 ارزش موجودی کالا: <b>'+fmt(s.inv)+'</b>';
+ }else if(/حمل|ارسال/.test(q)){
+  res='🚚 درآمد حمل ثبت‌شده: <b>'+fmt(s.shipRev)+'</b>';
+ }else{
+  res='📊 خلاصه: درآمد '+fmt(s.totRev)+' | سود خالص '+fmt(s.net)+' | صندوق '+fmt(s.cash)+'<br>بپرسید: «سود و زیان»، «ترازنامه»، «سر به سر»، «مالیات»، «موجودی»، «دینار»، «حمل».';
+ }
+ setTimeout(function(){amsg('accMsgs',res,false)},150);
 }
 
-/* ========== بازاریابی ========== */
+/* بازاریابی */
 var BOOKS=[
  {t:'آمیخته 4Ps',a:'مک‌کارتی',d:'محصول، قیمت، مکان، ترویج؛ باندل محصول+مکمل بسازید.'},
  {t:'مدل AIDA',a:'فروش',d:'توجه→علاقه→تمایل→اقدام؛ عنوان جذاب، اثبات اجتماعی، دکمه خرید واضح.'},
@@ -1454,193 +1557,155 @@ var BOOKS=[
  {t:'Job to be Done',a:'کریستنسن',d:'مشتری «کار» حل می‌کند؛ بسته کامل بفروشید.'}
 ];
 function renderMkt(){
-  if(!isAdmin)return;
-  var box=$('mktBooks');
-  if(box&&!box.dataset.r){
-    box.innerHTML=BOOKS.map(function(b,i){return '<div class="book" onclick="mktBook('+i+')"><b>'+esc(b.t)+'</b>'+esc(b.a)+'<br>'+esc(b.d)+'</div>'}).join('');
-    box.dataset.r='1';
-  }
+ if(!isAdmin)return;
+ var box=$('mktBooks');
+ if(box&&!box.dataset.r){
+  box.innerHTML=BOOKS.map(function(b,i){return '<div class="book" onclick="mktBook('+i+')"><b>'+esc(b.t)+'</b>'+esc(b.a)+'<br>'+esc(b.d)+'</div>'}).join('');
+  box.dataset.r='1';
+ }
 }
 function mktBook(i){askMKT('خلاصه کتاب '+BOOKS[i].t+' و کاربردش')}
 function askMKT(q){$('mktIn').value=q;sendMKT()}
 function stStats(){
-  var total=O.reduce(function(s,o){return s+Number(o.total||0)},0);
-  var cnt=O.length,aov=cnt?Math.round(total/cnt):0;
-  var ic={};O.forEach(function(o){(o.items||[]).forEach(function(it){ic[it.id]=(ic[it.id]||0)+it.qty})});
-  var top=null,tq=0;
-  Object.keys(ic).forEach(function(id){var p=getItem(isNaN(id)?id:Number(id));if(p&&ic[id]>tq){tq=ic[id];top=p}});
-  if(!top)top=P.slice().sort(function(a,b){return (b.o-b.p)-(a.o-a.p)})[0]||P[0];
-  var cats={};P.forEach(function(p){cats[p.c]=(cats[p.c]||0)+1});
-  var topCats=Object.keys(cats).sort(function(a,b){return cats[b]-cats[a]}).slice(0,3);
-  var offs=P.filter(function(p){return p.o>p.p}).length;
-  return {total:total,cnt:cnt,aov:aov,n:P.length,top:top,topCats:topCats,offs:offs};
+ var total=O.reduce(function(s,o){return s+Number(o.total||0)},0),cnt=O.length,aov=cnt?Math.round(total/cnt):0;
+ var ic={};O.forEach(function(o){(o.items||[]).forEach(function(it){ic[it.id]=(ic[it.id]||0)+it.qty})});
+ var top=null,tq=0;
+ Object.keys(ic).forEach(function(id){var p=getItem(isNaN(id)?id:Number(id));if(p&&ic[id]>tq){tq=ic[id];top=p}});
+ if(!top)top=P[0];
+ var cats={};P.forEach(function(p){if(p.mainCat)cats[p.mainCat]=(cats[p.mainCat]||0)+1});
+ var topCats=Object.keys(cats).sort(function(a,b){return cats[b]-cats[a]}).slice(0,3);
+ var offs=P.filter(function(p){return p.old>p.price}).length;
+ return {total:total,cnt:cnt,aov:aov,n:P.length,top:top,topCats:topCats,offs:offs};
 }
 function sendMKT(){
-  var inp=$('mktIn');var q=esc(inp.value.trim());if(!q)return;
-  amsg('mktMsgs',q,true);inp.value='';
-  var st=stStats(),topName=st.top?esc(st.top.n):'محصول پرفروش',topCat=st.topCats[0]||'غذایی',res='';
-  if(/SWOT|تحلیل|وضعیت/.test(q)){
-    res='📊 <b>تحلیل فروشگاه هوشمند بازار</b><br>فروش کل: '+fmt(st.total)+' | سفارش‌ها: '+st.cnt.toLocaleString('fa-IR')+' | میانگین سبد: '+fmt(st.aov)+'<br>پرفروش: '+topName+' | دسته‌ها: '+st.topCats.join('، ')+'<br><br><b>SWOT:</b><br>✅ قوت: تنوع '+st.n.toLocaleString('fa-IR')+' کالایی، '+st.offs.toLocaleString('fa-IR')+' تخفیف‌دار، تحویل سریع، سبد یارانه‌ای، POS در محل.<br>⚠️ ضعف: '+(st.cnt<5?'سفارش کم؛ به اعتمادسازی نیاز دارید.':'نرخ تبدیل را با A/B تست بهتر کنید.')+'<br>🚀 فرصت: کمپین ۷ روزه، باندل '+topCat+' + مکمل، قیمت‌گذاری روانی، اینستاگرام.<br>🛡️ تهدید: رقبا، تورم/نرخ ارز، رهاسازی سبد.<br><br><b>۳ اقدام فوری:</b><br>۱) باندل پرفروش + ارسال رایگان بالای '+fmt(Math.max(290000,Math.round(st.aov*1.2)))+'<br>۲) کمپین ۷ روزه با تایمر کمیابی<br>۳) جمع‌آوری نظرات مشتریان (اثبات اجتماعی)';
-  }else if(/کمپین|۷ روزه|برنامه/.test(q)){
-    res='🚀 <b>کمپین ۷ روزه فروش</b> (محور: '+topName+')<br>روز ۱: تیزر + کد HOSH10<br>روز ۲: باندل '+topCat+' با ۱۰٪ تخفیف<br>روز ۳: نظرات مشتریان<br>روز ۴: تخفیف محدود ۳ ساعته<br>روز ۵: همکاری با ۲ پیج محلی + کد معرف<br>روز ۶: یادآوری سبد رهاشده<br>روز ۷: فروش ویژه + قرعه‌کشی<br>هدف AOV: '+fmt(Math.round(st.aov*1.15));
-  }else if(/قیمت|تخفیف|روانی|طعمه|لنگر/.test(q)){
-    var ex=P.slice(0,3).map(function(p){
-      var ch=p.p>=100000?Math.round(p.p/10000)*10000-1000:Math.max(9000,Math.round(p.p/1000)*1000-1000);
-      return '• '+esc(p.n)+': '+fmt(p.p)+' ← پیشنهاد '+fmt(ch);
-    }).join('<br>');
-    res='💰 <b>قیمت‌گذاری روانی</b><br>۱) لنگر قیمتی (قبل را خط‌خورده نشان دهید)<br>۲) جادوی ۹۹: ۸۴۹,۰۰۰ به‌جای ۸۵۰,۰۰۰<br>۳) اثر طعمه<br>۴) باندل و ارسال رایگان بالای '+fmt(Math.max(290000,Math.round(st.aov*1.2)))+'<br><br><b>پیشنهاد روی محصولات:</b><br>'+ex;
-  }else if(/سبد|مکمل|باندل|upsell/.test(q)){
-    res='🛒 <b>افزایش سبد خرید</b><br>میانگین سبد: '+fmt(st.aov)+'<br>۱) باندل مکمل: غذایی+نوشیدنی، شوینده+بهداشتی<br>۲) آستانه ارسال رایگان: '+fmt(Math.max(290000,Math.round(st.aov*1.2)))+'<br>۳) «مشتریان دیگر این را خریدند» کنار '+topName+'<br>۴) تخفیف پلکانی: ۲ کالا ۵٪، ۳ کالا ۱۰٪';
-  }else if(/اینستاگرام|محتوا|تبلیغ|ریلز/.test(q)){
-    res='📱 <b>ایده محتوای ۵ روزه</b><br>۱) ریلز معرفی '+topName+'<br>۲) استوری نظرسنجی<br>۳) مقایسه قیمت/کیفیت<br>۴) پشت‌صحنه ارسال سریع<br>۵) کد معرف: «هر دو ۱۰٪ تخفیف»<br>هشتگ: #هوشمند_بازار #خرید_آنلاین';
-  }else if(/کتاب|مدل|خلاصه|قانون/.test(q)){
-    var f=BOOKS.filter(function(b){return q.indexOf(b.t)>-1||b.t.indexOf(q)>-1||q.indexOf(b.a)>-1});
-    res=f.length?f.slice(0,3).map(function(b){return '📚 <b>'+esc(b.t)+'</b> ('+esc(b.a)+')<br>'+esc(b.d)}).join('<hr>'):'📚 کتاب‌ها:<br>'+BOOKS.slice(0,6).map(function(b){return '• '+esc(b.t)+' — '+esc(b.a)}).join('<br>')+'<br>نام کتاب را بپرسید';
-  }else if(/تورم|اقتصاد|نرخ|دینار|طلا|دلار/.test(q)){
-    res='📈 <b>تحلیل اقتصادی</b><br>نرخ روز: دینار '+fmt(RT.dinar)+' | دلار '+fmt(RT.usd)+' | طلا '+fmt(RT.gold)+'<br>• تورم: افزایش پله‌ای قیمت و کوچک‌تر کردن بسته<br>• کشش قیمتی: ضروری‌ها حاشیه کمتر، لوکس‌ها بیشتر<br>• نقدینگی: ۱۰٪ برای مالیات و ۵٪ ذخیره کنار بگذارید';
-  }else{
-    res='🧠 خلاصه: فروش '+fmt(st.total)+' | سبد '+fmt(st.aov)+' | پرفروش: '+topName+'.<br>بپرسید: «SWOT»، «کمپین ۷ روزه»، «قیمت‌گذاری روانی»، «افزایش سبد»، «اینستاگرام»، «خلاصه کتاب نفوذ»، «تورم».';
-  }
-  setTimeout(function(){amsg('mktMsgs',res,false)},160);
+ var inp=$('mktIn'),q=esc(inp.value.trim());if(!q)return;
+ amsg('mktMsgs',q,true);inp.value='';
+ var st=stStats(),topName=st.top?esc(st.top.name):'محصول پرفروش',topCat=st.topCats[0]||'مواد غذایی',res='';
+ if(/SWOT|تحلیل|وضعیت/.test(q)){
+  res='📊 <b>تحلیل فروشگاه هوشمند بازار</b><br>فروش کل: '+fmt(st.total)+' | سفارش‌ها: '+st.cnt.toLocaleString('fa-IR')+' | میانگین سبد: '+fmt(st.aov)+'<br>پرفروش: '+topName+' | دسته‌ها: '+st.topCats.join('، ')+'<br><br><b>SWOT:</b><br>✅ قوت: تنوع '+st.n.toLocaleString('fa-IR')+' کالایی، '+st.offs.toLocaleString('fa-IR')+' تخفیف‌دار، تحویل سریع، سبد یارانه‌ای، POS در محل.<br>⚠️ ضعف: '+(st.cnt<5?'سفارش کم؛ به اعتمادسازی نیاز دارید.':'نرخ تبدیل را با A/B تست بهتر کنید.')+'<br>🚀 فرصت: کمپین ۷ روزه، باندل '+topCat+' + مکمل، قیمت‌گذاری روانی، اینستاگرام.<br>🛡️ تهدید: رقبا، تورم/نرخ ارز، رهاسازی سبد.<br><br><b>۳ اقدام فوری:</b><br>۱) باندل پرفروش + ارسال رایگان بالای '+fmt(Math.max(290000,Math.round(st.aov*1.2)))+'<br>۲) کمپین ۷ روزه با تایمر کمیابی<br>۳) جمع‌آوری نظرات مشتریان (اثبات اجتماعی)';
+ }else if(/کمپین|۷ روزه|برنامه/.test(q)){
+  res='🚀 <b>کمپین ۷ روزه فروش</b> (محور: '+topName+')<br>روز ۱: تیزر + کد HOSH10<br>روز ۲: باندل '+topCat+' با ۱۰٪ تخفیف<br>روز ۳: نظرات مشتریان<br>روز ۴: تخفیف محدود ۳ ساعته<br>روز ۵: همکاری با ۲ پیج محلی + کد معرف<br>روز ۶: یادآوری سبد رهاشده<br>روز ۷: فروش ویژه + قرعه‌کشی<br>هدف AOV: '+fmt(Math.round(st.aov*1.15));
+ }else if(/قیمت|تخفیف|روانی|طعمه|لنگر/.test(q)){
+  var ex=P.slice(0,3).map(function(p){
+   var ch=p.price>=100000?Math.round(p.price/10000)*10000-1000:Math.max(9000,Math.round(p.price/1000)*1000-1000);
+   return '• '+esc(p.name)+': '+fmt(p.price)+' ← پیشنهاد '+fmt(ch);
+  }).join('<br>');
+  res='💰 <b>قیمت‌گذاری روانی</b><br>۱) لنگر قیمتی<br>۲) جادوی ۹۹: ۸۴۹,۰۰۰ به‌جای ۸۵۰,۰۰۰<br>۳) اثر طعمه<br>۴) باندل و ارسال رایگان بالای '+fmt(Math.max(290000,Math.round(st.aov*1.2)))+'<br><br><b>پیشنهاد روی محصولات:</b><br>'+ex;
+ }else if(/سبد|مکمل|باندل|upsell/.test(q)){
+  res='🛒 <b>افزایش سبد خرید</b><br>میانگین سبد: '+fmt(st.aov)+'<br>۱) باندل مکمل<br>۲) آستانه ارسال رایگان: '+fmt(Math.max(290000,Math.round(st.aov*1.2)))+'<br>۳) «مشتریان دیگر این را خریدند» کنار '+topName+'<br>۴) تخفیف پلکانی: ۲ کالا ۵٪، ۳ کالا ۱۰٪';
+ }else if(/اینستاگرام|محتوا|تبلیغ|ریلز/.test(q)){
+  res='📱 <b>ایده محتوای ۵ روزه</b><br>۱) ریلز معرفی '+topName+'<br>۲) استوری نظرسنجی<br>۳) مقایسه قیمت/کیفیت<br>۴) پشت‌صحنه ارسال سریع<br>۵) کد معرف: «هر دو ۱۰٪ تخفیف»<br>هشتگ: #هوشمند_بازار #خرید_آنلاین';
+ }else if(/کتاب|مدل|خلاصه|قانون/.test(q)){
+  var f=BOOKS.filter(function(b){return q.indexOf(b.t)>-1||b.t.indexOf(q)>-1||q.indexOf(b.a)>-1});
+  res=f.length?f.slice(0,3).map(function(b){return '📚 <b>'+esc(b.t)+'</b> ('+esc(b.a)+')<br>'+esc(b.d)}).join('<hr>'):'📚 کتاب‌ها:<br>'+BOOKS.slice(0,6).map(function(b){return '• '+esc(b.t)+' — '+esc(b.a)}).join('<br>')+'<br>نام کتاب را بپرسید';
+ }else if(/تورم|اقتصاد|نرخ|دینار|طلا|دلار/.test(q)){
+  res='📈 <b>تحلیل اقتصادی</b><br>نرخ روز: دینار '+fmt(RT.dinar)+' | دلار '+fmt(RT.usd)+' | طلا '+fmt(RT.gold)+'<br>• تورم: افزایش پله‌ای قیمت و کوچک‌تر کردن بسته<br>• کشش قیمتی: ضروری‌ها حاشیه کمتر، لوکس‌ها بیشتر<br>• نقدینگی: ۱۰٪ برای مالیات و ۵٪ ذخیره کنار بگذارید';
+ }else{
+  res='🧠 خلاصه: فروش '+fmt(st.total)+' | سبد '+fmt(st.aov)+' | پرفروش: '+topName+'.<br>بپرسید: «SWOT»، «کمپین ۷ روزه»، «قیمت‌گذاری روانی»، «افزایش سبد»، «اینستاگرام»، «خلاصه کتاب نفوذ»، «تورم».';
+ }
+ setTimeout(function(){amsg('mktMsgs',res,false)},160);
 }
 
-/* ========== هوش مصنوعی فروش ========== */
+/* هوش مصنوعی فروش */
 function aichips(list){
-  return list.slice(0,4).map(function(p){return '<div class="aichip"><span>'+mm(p)+' '+esc(p.n)+' — '+fmt(p.p)+'</span><button onclick="addToCart('+(typeof p.id==='string'?"'"+p.id+"'":p.id)+')">+ سبد</button></div>'}).join('');
+ return list.slice(0,4).map(function(p){return '<div class="aichip"><span>'+mm(p)+' '+esc(p.name)+' — '+fmt(p.price)+'</span><button onclick="addToCart('+(typeof p.id==='string'?"'"+p.id+"'":p.id)+')">+ سبد</button></div>'}).join('');
 }
 function sendAI(){
-  var inp=$('aiIn');var q=esc(inp.value.trim());if(!q)return;
-  amsg('aiMsgs',q,true);inp.value='';
-  var eng=q.replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)});
-  var res='';
-  if(/سبد|جمع|خریدم/.test(q)){
-    var cnt=C.reduce(function(s,i){return s+i.qty},0);
-    var tot=C.reduce(function(s,i){var p=getItem(i.id);return s+(p?p.p*i.qty:0)},0);
-    res=cnt?'🛒 سبد شما '+cnt.toLocaleString('fa-IR')+' کالا دارد. جمع اقلام: <b>'+fmt(tot)+'</b> (هزینه حمل جداگانه)':'سبد خرید شما خالی است';
-  }else if(/تخفیف|حراج|ارزان/.test(q)){
-    var offs=P.filter(function(p){return p.o>p.p}).sort(function(a,b){return (b.o-b.p)-(a.o-a.p)});
-    res='🔥 محصولات تخفیف‌دار:<br>'+aichips(offs);
-  }else if(/یارانه|سبد کالا|کالابرگ/.test(q)){
-    res='🎫 سبد کالای یارانه‌ای با سهمیه خانوار در سبد خرید به فاکتور اضافه می‌شود؛ پرداخت با کارتخوان (POS) در محل نیز فعال است.';
-  }else if(/حمل|ارسال|راننده/.test(q)){
-    var s=getShip();
-    res='🚚 هزینه حمل فعلی برای '+esc(s.city)+' ('+esc(s.type)+'): <b>'+fmt(s.fee)+'</b> — راننده: '+esc(s.drv)+' ('+esc(s.ph)+')';
+ var inp=$('aiIn'),q=esc(inp.value.trim());if(!q)return;
+ amsg('aiMsgs',q,true);inp.value='';
+ var eng=q.replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)}),res='';
+ if(/سبد|جمع|خریدم/.test(q)){
+  var cnt=C.reduce(function(s,i){return s+i.qty},0),tot=C.reduce(function(s,i){var p=getItem(i.id);return s+(p?p.price*i.qty:0)},0);
+  res=cnt?'🛒 سبد شما '+cnt.toLocaleString('fa-IR')+' کالا دارد. جمع اقلام: <b>'+fmt(tot)+'</b>':'سبد خرید شما خالی است';
+ }else if(/تخفیف|حراج|ارزان/.test(q)){
+  var offs=P.filter(function(p){return p.old>p.price}).sort(function(a,b){return (b.old-b.price)-(a.old-a.price)});
+  res='🔥 محصولات تخفیف‌دار:<br>'+aichips(offs);
+ }else if(/یارانه|سبد کالا|کالابرگ/.test(q)){
+  res='🎫 سبد کالای یارانه‌ای با سهمیه خانوار در سبد خرید به فاکتور اضافه می‌شود؛ پرداخت با کارتخوان (POS) در محل نیز فعال است.';
+ }else if(/حمل|ارسال|راننده/.test(q)){
+  var s=getShip();res='🚚 هزینه حمل فعلی برای '+esc(s.city)+' ('+esc(s.type)+'): <b>'+fmt(s.fee)+'</b> — راننده: '+esc(s.drv);
+ }else{
+  var m=eng.match(/(زیر|کمتر از|تا)\s*(\d+)/);
+  if(m){
+   var mx=Number(m[2])*(m[2].length<=3?1000:1),ch=P.filter(function(p){return p.price<=mx}).sort(function(a,b){return a.price-b.price});
+   res=ch.length?'💰 محصولات زیر '+fmt(mx)+':<br>'+aichips(ch):'محصولی زیر '+fmt(mx)+' پیدا نکردم';
   }else{
-    var m=eng.match(/(زیر|کمتر از|تا)\s*(\d+)/);
-    if(m){
-      var mx=Number(m[2])*(m[2].length<=3?1000:1);
-      var ch=P.filter(function(p){return p.p<=mx}).sort(function(a,b){return a.p-b.p});
-      res=ch.length?'💰 محصولات زیر '+fmt(mx)+':<br>'+aichips(ch):'محصولی زیر '+fmt(mx)+' پیدا نکردم';
-    }else{
-      var f=P.filter(function(p){return p.n.indexOf(q)>-1||p.c.indexOf(q)>-1});
-      res=f.length?'🤖 پیشنهاد برای «'+q+'»:<br>'+aichips(f):'بپرسید: «تخفیف‌دارها»، «زیر ۱۰۰ هزار تومان»، «شوینده»، «دیجیتال»، «یارانه»، «هزینه حمل»، «سبدم چقدر شد؟».';
-    }
+   var f=P.filter(function(p){return p.name.indexOf(q)>-1||(p.mainCat||'').indexOf(q)>-1||(p.subCat||'').indexOf(q)>-1});
+   res=f.length?'🤖 پیشنهاد برای «'+q+'»:<br>'+aichips(f):'بپرسید: «تخفیف‌دارها»، «زیر ۱۰۰ هزار تومان»، «شوینده»، «آرایشی»، «یارانه»، «هزینه حمل»، «سبدم چقدر شد؟».';
   }
-  setTimeout(function(){amsg('aiMsgs',res,false)},160);
+ }
+ setTimeout(function(){amsg('aiMsgs',res,false)},160);
 }
 
-/* ========== گفتار به نوشتار ========== */
+/* گفتار به نوشتار */
 function voice(id,mode){
-  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){alert('مرورگر از تشخیص گفتار پشتیبانی نمی‌کند؛ از Chrome استفاده کنید');return}
-  var rec=new SR();rec.lang='fa-IR';
-  rec.onresult=function(e){
-    var txt=e.results[0][0].transcript;
-    var el=$(id);if(el)el.value=txt;
-    if(mode==='search')homeSearch();
-    else if(mode==='ai')sendAI();
-    else if(mode==='acc')sendACC();
-    else if(mode==='mkt')sendMKT();
-  };
-  rec.onerror=function(){alert('خطا در تشخیص صدا')};
-  rec.start();
+ var SRc=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SRc){alert('مرورگر از تشخیص گفتار پشتیبانی نمی‌کند؛ از Chrome استفاده کنید');return}
+ var rec=new SRc();rec.lang='fa-IR';
+ rec.onresult=function(e){
+  var txt=e.results[0][0].transcript,el=$(id);if(el)el.value=txt;
+  if(mode==='search')homeSearch();else if(mode==='ai')sendAI();else if(mode==='acc')sendACC();else if(mode==='mkt')sendMKT();
+ };
+ rec.onerror=function(){alert('خطا در تشخیص صدا')};
+ rec.start();
 }
 
-/* ========== امنیت ========== */
+/* امنیت داخلی */
 function secLocked(){return localStorage.getItem('sbseclock')==='1'}
 function secLogs(){return ld('sbseclog',[])}
-function addSecLog(name){
-  var l=secLogs();l.unshift({t:Date.now(),n:name});if(l.length>80)l.length=80;
-  sv('sbseclog',l);renderSec();
-}
+function addSecLog(name){var l=secLogs();l.unshift({t:Date.now(),n:name});if(l.length>80)l.length=80;sv('sbseclog',l);renderSec()}
 function renderSec(){
-  var locked=secLocked();
-  var sc=$('secScore');if(sc)sc.innerText=locked?'۵۰':'۱۰۰';
-  var c=$('secCount');if(c)c.innerText=secLogs().length.toLocaleString('fa-IR');
-  var ls=$('secLockState');if(ls)ls.innerText=locked?'فعال':'غیرفعال';
-  var lb=$('secLockBtn');if(lb)lb.innerText=locked?'🔓 غیرفعال‌سازی قفل':'🚨 قفل اضطراری';
-  var box=$('secLogs');
-  if(box){
-    var l=secLogs();
-    box.innerHTML=l.length?l.slice(0,30).map(function(x){return '<div class="seclog">'+esc(x.n)+' — '+new Date(x.t).toLocaleString('fa-IR')+'</div>'}).join(''):'<div class="seclog">رویدادی ثبت نشده</div>';
-  }
-  var bar=$('secBar');if(bar)bar.style.display=locked?'block':'none';
+ var locked=secLocked();
+ if($('secScore'))$('secScore').innerText=locked?'۵۰':'۱۰۰';
+ if($('secCount'))$('secCount').innerText=secLogs().length.toLocaleString('fa-IR');
+ if($('secLockState'))$('secLockState').innerText=locked?'فعال':'غیرفعال';
+ if($('secLockBtn'))$('secLockBtn').innerText=locked?'🔓 غیرفعال‌سازی قفل':'🚨 قفل اضطراری';
+ var box=$('secLogs');
+ if(box){var l=secLogs();box.innerHTML=l.length?l.slice(0,30).map(function(x){return '<div class="seclog">'+esc(x.n)+' — '+new Date(x.t).toLocaleString('fa-IR')+'</div>'}).join(''):'<div class="seclog">رویدادی ثبت نشده</div>'}
+ if($('secBar'))$('secBar').style.display=locked?'block':'none';
 }
-function openSec(){
-  if(!isAdmin){alert('🔒 مرکز امنیت هوشمند AI فقط برای مدیر است');return}
-  $('secModal').classList.remove('hide');renderSec();
-}
+function openSec(){if(!isAdmin){alert('🔒 مرکز امنیت فقط برای مدیر است');return}$('secModal').classList.remove('hide');renderSec()}
 function closeSec(){$('secModal').classList.add('hide')}
-function secScan(){
-  if(!isAdmin)return;
-  addSecLog('اسکن عمیق سیستم انجام شد');
-  alert('✅ اسکن کامل شد؛ سیستم سالم است');
-  renderSec();
-}
-function secUpdate(){
-  if(!isAdmin)return;
-  addSecLog('پایگاه هوش تهدیدات بروزرسانی شد');
-  alert('✅ پایگاه تهدیدات به‌روز شد');
-  renderSec();
-}
-function secToggle(){
-  if(!isAdmin)return;
-  var nw=!secLocked();
-  localStorage.setItem('sbseclock',nw?'1':'0');
-  addSecLog(nw?'قفل اضطراری فعال شد':'قفل اضطراری غیرفعال شد');
-  renderSec();
-}
-function secClear(){
-  if(!isAdmin)return;
-  if(!confirm('گزارش‌ها پاک شود؟'))return;
-  sv('sbseclog',[]);renderSec();
-}
+function secScan(){if(!isAdmin)return;addSecLog('اسکن عمیق سیستم');alert('✅ اسکن کامل شد؛ سیستم سالم است');renderSec()}
+function secUpdate(){if(!isAdmin)return;addSecLog('بروزرسانی هوش تهدیدات');alert('✅ پایگاه تهدیدات به‌روز شد');renderSec()}
+function secToggle(){if(!isAdmin)return;var nw=!secLocked();localStorage.setItem('sbseclock',nw?'1':'0');addSecLog(nw?'قفل اضطراری فعال شد':'قفل اضطراری غیرفعال شد');renderSec()}
+function secClear(){if(!isAdmin)return;if(!confirm('گزارش‌ها پاک شود؟'))return;sv('sbseclog',[]);renderSec()}
 
-/* ========== همکار مدیر ========== */
+/* محافظت ورودی‌ها */
+document.addEventListener('input',function(e){
+ var t=e.target;
+ if(!t||['INPUT','TEXTAREA'].indexOf(t.tagName)<0)return;
+ if(['adPass','adPin','suKey','suPass','suPass2','suPin','suPin2','recPass','recPin'].indexOf(t.id)>-1)return;
+ if(/(<\s*script|javascript\s*:)/i.test(t.value||'')){t.value='';alert('⛔ ورودی مشکوک مسدود شد');addSecLog('مسدودسازی تزریق اسکریپت')}
+},true);
+
+/* همکار مدیر */
 var TIPS={
- home:'صفحه اصلی: ۲ محصول تخفیف‌دار در بنر اول و استفاده از تایمر کمیابی.',
+ home:'صفحه اصلی: ۲ محصول تخفیف‌دار در بنر اول؛ از بخش «خرید مجدد» و «پیشنهاد برای شما» برای افزایش سبد استفاده کنید.',
  cats:'دسته‌بندی: محصول گران کنار میان‌رده (لنگر قیمتی) و یک گزینه اقتصادی به‌عنوان طعمه.',
  cart:'سبد خرید: آستانه ارسال رایگان، سبد یارانه‌ای و پرداخت POS نرخ تبدیل را بالا می‌برد.',
  profile:'حساب کاربری: تکمیل ثبت احوال و املاک اسکان، اعتماد و نرخ تبدیل را بالا می‌برد.',
- logistics:'حمل کالا: تحویل ۳ ساعته و مسیریابی سریع رضایت را بالا می‌برد؛ نرخ هر شهر/روستا شفاف باشد.',
- admin:'مدیر: هر روز KPIها را چک کنید و یک A/B تست روی عنوان یا قیمت اجرا کنید.',
+ logistics:'حمل کالا: تحویل ۳ ساعته و مسیریابی سریع رضایت را بالا می‌برد.',
+ admin:'مدیر: هر روز KPIها را چک کنید؛ برای ویرایش قیمت و موجودی از دکمه ✏️ استفاده کنید.',
  accounting:'حسابداری: روزانه دفتر را ببندید؛ ۱۰٪ فروش برای مالیات و ۵٪ ذخیره پیش‌بینی‌نشده.',
  marketing:'بازاریابی: قبل از تخفیف ارزش ادراکی بسازید؛ تخفیف بدون لنگر قیمتی سود را می‌خورد.',
  ai:'دستیار فروش: با سوالات راهنما مشتری را به پرفروش‌ها هدایت کنید.'
 };
-function updateCopilot(p){
-  var el=$('copilot');if(!el)return;
-  el.innerHTML='💡 <b>همکار مدیر:</b> '+(TIPS[p]||TIPS.home);
-}
+function updateCopilot(p){var el=$('copilot');if(!el)return;el.innerHTML='💡 <b>همکار مدیر:</b> '+(TIPS[p]||TIPS.home)}
 
-/* ========== بنر ۵ لمس + تایمر ========== */
-function tapBanner(){
-  taps++;clearTimeout(tapT);
-  tapT=setTimeout(function(){taps=0},1500);
-  if(taps>=5){taps=0;showPage('login')}
-}
+/* بنر ۵ لمس + تایمر */
+function tapBanner(){taps++;clearTimeout(tapT);tapT=setTimeout(function(){taps=0},1500);if(taps>=5){taps=0;showPage('login')}}
 var secLeft=7*3600+22*60;
 setInterval(function(){
-  if(secLeft>0)secLeft--;
-  var h=String(Math.floor(secLeft/3600)).padStart(2,'0');
-  var m=String(Math.floor((secLeft%3600)/60)).padStart(2,'0');
-  var s=String(secLeft%60).padStart(2,'0');
-  var fa=function(n){return n.replace(/\d/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[d]})};
-  var t=$('timer');if(t)t.innerText=fa(h+':'+m+':'+s);
+ if(secLeft>0)secLeft--;
+ var h=String(Math.floor(secLeft/3600)).padStart(2,'0'),m=String(Math.floor((secLeft%3600)/60)).padStart(2,'0'),s=String(secLeft%60).padStart(2,'0');
+ var fa=function(n){return n.replace(/\d/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[d]})};
+ if($('timer'))$('timer').innerText=fa(h+':'+m+':'+s);
 },1000);
 
-/* ========== شروع ========== */
+/* شروع */
 initAdminSession();
+initCatSelects();
 renderHome();
 updateBadge();
 updateProfileUI();
@@ -1648,6 +1713,7 @@ updateCartLock();
 renderSec();
 document.body.classList.toggle('admin-mode',isAdmin);
 updateCopilot('home');
+updateMiniCart();
 </script>
 </body>
 </html>
