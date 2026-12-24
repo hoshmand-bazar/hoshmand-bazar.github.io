@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>کارکنان هوشمند بازار</title>
-<meta name="theme-color" content="#6b21a8">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:#f6f4fa;color:#2d1b4e;font-size:13px;padding-bottom:70px}
@@ -33,8 +32,8 @@ button{cursor:pointer;font-family:inherit;border:none}
 .badge.prep{background:#e0e7ff;color:#3730a3}
 .badge.ship{background:#dbeafe;color:#1e40af}
 .badge.done{background:#dcfce7;color:#166534}
-.card .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.card .acts button{padding:6px 10px;border-radius:8px;font-size:10px;font-weight:bold}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.acts button{padding:6px 10px;border-radius:8px;font-size:10px;font-weight:bold}
 .okbtn{background:#16a34a;color:#fff}
 .nextbtn{background:#6b21a8;color:#fff}
 .prow{display:flex;gap:8px;align-items:center;border-bottom:1px solid #f2ecfa;padding:7px 0}
@@ -63,7 +62,6 @@ button{cursor:pointer;font-family:inherit;border:none}
 </head>
 <body>
 
-<!-- ===== صفحه ورود ===== -->
 <div id="loginView">
   <div class="login">
     <h2>🔐 ورود کارکنان هوشمند بازار</h2>
@@ -88,7 +86,6 @@ button{cursor:pointer;font-family:inherit;border:none}
   </div>
 </div>
 
-<!-- ===== اپ کارکنان ===== -->
 <div id="appView" class="hide">
   <div class="hdr">
     <div class="who"><b id="hdrName">—</b><br><span id="hdrRole">—</span></div>
@@ -112,14 +109,8 @@ button{cursor:pointer;font-family:inherit;border:none}
   </div>
 
   <div id="page-accounting" class="page hide">
-    <div class="box">
-      <h3>📊 خلاصه حسابداری</h3>
-      <div class="kpi" id="accKpi"></div>
-    </div>
-    <div class="box">
-      <h3>📘 دفتر روزنامه (آخرین سندها)</h3>
-      <div id="accList"></div>
-    </div>
+    <div class="box"><h3>📊 خلاصه حسابداری</h3><div class="kpi" id="accKpi"></div></div>
+    <div class="box"><h3>📘 دفتر روزنامه</h3><div id="accList"></div></div>
   </div>
 
   <div id="page-visits" class="page hide">
@@ -131,17 +122,11 @@ button{cursor:pointer;font-family:inherit;border:none}
       <input class="inp" id="vNote" placeholder="یادداشت بازدید">
       <button class="bp" onclick="addVisit()">ثبت بازدید</button>
     </div>
-    <div class="box">
-      <h3>📋 بازدیدهای من</h3>
-      <div id="visitList"></div>
-    </div>
+    <div class="box"><h3>📋 بازدیدهای من</h3><div id="visitList"></div></div>
   </div>
 
   <div id="page-payroll" class="page hide">
-    <div class="box">
-      <h3>💰 حقوق، پورسانت و جریمه کارمندان</h3>
-      <div id="payList"></div>
-    </div>
+    <div class="box"><h3>💰 حقوق، پورسانت و جریمه کارمندان</h3><div id="payList"></div></div>
   </div>
 
   <div id="page-employees" class="page hide">
@@ -177,10 +162,7 @@ button{cursor:pointer;font-family:inherit;border:none}
       <button class="bp" style="margin-top:8px" id="saveEmpBtn" onclick="saveEmployee()">ذخیره کارمند</button>
       <button class="bs2 hide" id="cancelEmpBtn" style="width:100%;margin-top:6px;background:#fee2e2;color:#991b1b" onclick="resetEmpForm()">لغو ویرایش</button>
     </div>
-    <div class="box">
-      <h3>👥 لیست کارمندان</h3>
-      <div id="empList"></div>
-    </div>
+    <div class="box"><h3>👥 لیست کارمندان</h3><div id="empList"></div></div>
   </div>
 
   <nav class="nav" id="bottomNav"></nav>
@@ -202,7 +184,7 @@ var PAGE_META={
  products:{icon:'🏷️',label:'کالاها'},
  accounting:{icon:'📊',label:'حسابداری'},
  visits:{icon:'📝',label:'بازدیدها'},
- payroll:{icon:'💰',label:'حقوق و پورسانت'},
+ payroll:{icon:'💰',label:'پورسانت'},
  employees:{icon:'👥',label:'کارمندان'}
 };
 var ALL_PERMS=[
@@ -224,6 +206,7 @@ var ROLE_DEFAULT_PERMS={
  visitor:['viewOrders','visit']
 };
 
+var editingEmp=null;
 function getSession(){try{return JSON.parse(sessionStorage.getItem('staffSession')||'null')}catch(e){return null}}
 function setSession(s){sessionStorage.setItem('staffSession',JSON.stringify(s))}
 function clearSession(){sessionStorage.removeItem('staffSession')}
@@ -237,7 +220,7 @@ function getCred(){try{var c=JSON.parse(localStorage.getItem('sbcred')||'null');
 
 function loginManager(){
  var c=getCred();
- if(!c){$('mMsg').innerText='هنوز رمز مدیر در سایت اصلی ساخته نشده است.';return}
+ if(!c){$('mMsg').innerText='ابتدا در سایت اصلی (index.html) رمز مدیر را بسازید.';return}
  var p=$('mPass').value,pin=pinNorm($('mPin').value);
  var pok=hsh(p+'|'+c.s)===c.ph,nok=hsh(pin+'|'+c.s+':p')===c.nh;
  if(pok&&nok){setSession({type:'admin',role:'admin',name:'مدیر فروشگاه',user:'admin',perms:ALL_PERMS.map(function(x){return x.id})});renderApp()}
@@ -268,8 +251,7 @@ function pagesForSession(){
  if(s.role==='admin')return ['orders','products','accounting','payroll','employees'];
  var pages=['orders'];
  if(can('viewProducts'))pages.push('products');
- if(can('accounting'))pages.push('accounting');
- if(can('accounting'))pages.push('payroll');
+ if(can('accounting')){pages.push('accounting');pages.push('payroll');}
  if(can('visit'))pages.push('visits');
  return pages;
 }
@@ -407,7 +389,6 @@ function addVisit(){
  renderVisits();
 }
 
-/* محاسبه پورسانت و جریمه */
 function calcPay(emp){
  var O=ld('sbo',[]),SH=ld('sbs',[]);
  var sales=0,lateDays=0,orders=0;
@@ -453,13 +434,12 @@ function renderRolePerms(){
  var role=$('empRole').value;
  var defs=ROLE_DEFAULT_PERMS[role]||[];
  var current={};
- if(window.editingEmp&&editingEmp.perms)current=editingEmp.perms.reduce(function(a,p){a[p]=true;return a},{});
+ if(editingEmp&&editingEmp.perms)current=editingEmp.perms.reduce(function(a,p){a[p]=true;return a},{});
  $('permBox').innerHTML=ALL_PERMS.map(function(p){
   var checked=current[p.id]!==undefined?!!current[p.id]:defs.indexOf(p.id)>-1;
   return '<label class="permrow"><span>'+esc(p.label)+'</span><input type="checkbox" data-perm="'+p.id+'" '+(checked?'checked':'')+'></label>';
  }).join('');
 }
-var editingEmp=null;
 function renderEmployees(){
  var s=getSession();if(!s||s.role!=='admin')return;
  var emps=ld('sbemployees',[]);
