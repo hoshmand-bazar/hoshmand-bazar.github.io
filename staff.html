@@ -56,6 +56,10 @@ button{cursor:pointer;font-family:inherit;border:none}
 .permrow:last-child{border-bottom:none}
 .permrow input{width:18px;height:18px;accent-color:#6b21a8}
 .rolebadge{background:#ede9fe;color:#5b21b6;border-radius:7px;padding:1px 6px;font-size:10px;font-weight:bold}
+.empcard{background:#fff;border:1px solid #e2d5f8;border-radius:10px;padding:9px;margin-bottom:8px;box-shadow:0 2px 5px rgba(0,0,0,.03)}
+.empcard .top{display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.empcard .meta{font-size:11px;color:#555;margin-top:4px;line-height:1.8}
+.permchip{background:#f3e8ff;color:#6b21a8;border:1px solid #d8b4fe;border-radius:6px;padding:1px 6px;font-size:10px;font-weight:bold;display:inline-block;margin:2px}
 .calcrow{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #e9d5ff;font-size:11px}
 .calctot{font-weight:bold;color:#6b21a8;font-size:13px;border-top:2px solid #6b21a8;padding-top:6px;margin-top:4px;display:flex;justify-content:space-between}
 </style>
@@ -433,10 +437,9 @@ function renderPayroll(){
 function renderRolePerms(){
  var role=$('empRole').value;
  var defs=ROLE_DEFAULT_PERMS[role]||[];
- var current={};
- if(editingEmp&&editingEmp.perms)current=editingEmp.perms.reduce(function(a,p){a[p]=true;return a},{});
+ var list=(editingEmp&&Array.isArray(editingEmp.perms))?editingEmp.perms:defs;
  $('permBox').innerHTML=ALL_PERMS.map(function(p){
-  var checked=current[p.id]!==undefined?!!current[p.id]:defs.indexOf(p.id)>-1;
+  var checked=list.indexOf(p.id)>-1;
   return '<label class="permrow"><span>'+esc(p.label)+'</span><input type="checkbox" data-perm="'+p.id+'" '+(checked?'checked':'')+'></label>';
  }).join('');
 }
@@ -444,8 +447,23 @@ function renderEmployees(){
  var s=getSession();if(!s||s.role!=='admin')return;
  var emps=ld('sbemployees',[]);
  $('empList').innerHTML=emps.length?emps.map(function(e){
-  return '<div class="prow"><div class="pinfo"><b>'+esc(e.name)+'</b> — '+esc(ROLE_LABEL[e.role]||e.role)+'<br>کاربر: '+esc(e.user)+' | پورسانت: '+(e.commType==='percent'?Number(e.commVal||0)+'٪':fmt(e.commVal||0))+'</div>'+
-   '<div style="display:flex;gap:4px"><button class="bs2" style="padding:4px 7px;font-size:10px" onclick="editEmployee('+e.id+')">✏️</button><button class="bs2" style="padding:4px 7px;font-size:10px;background:#fee2e2;color:#991b1b" onclick="delEmployee('+e.id+')">🗑</button></div></div>';
+  var perms=(e.perms&&e.perms.length)?e.perms:(ROLE_DEFAULT_PERMS[e.role]||[]);
+  var permHtml=perms.map(function(pid){
+   var p=ALL_PERMS.find(function(x){return x.id===pid});
+   return '<span class="permchip">'+(p?esc(p.label):esc(pid))+'</span>';
+  }).join('')||'<span style="color:#888;font-size:10px">بدون اختیار خاص</span>';
+  var commTxt=(e.commType==='percent')?(Number(e.commVal||0)+'٪ فروش'):(fmt(e.commVal||0)+' ثابت');
+  var penTxt=(e.penType==='percent')?(Number(e.penVal||0)+'٪'):(fmt(e.penVal||0)+' / روز');
+  return '<div class="empcard">'+
+   '<div class="top"><b>'+esc(e.name)+'</b><span class="rolebadge">'+esc(ROLE_LABEL[e.role]||e.role)+'</span></div>'+
+   '<div class="meta">👤 نام کاربری: <b>'+esc(e.user)+'</b></div>'+
+   '<div class="meta">🛡️ اختیارات و وظایف:<br>'+permHtml+'</div>'+
+   '<div class="meta">💰 پورسانت: '+commTxt+' | ⏱ جریمه دیرکرد: '+penTxt+' | 🎁 پاداش: '+fmt(e.bonus||0)+'</div>'+
+   (e.note?'<div class="meta">📝 '+esc(e.note)+'</div>':'')+
+   '<div class="acts">'+
+    '<button class="bs2" onclick="editEmployee('+e.id+')">✏️ ویرایش و تغییر اختیارات</button>'+
+    '<button class="bs2" style="background:#fee2e2;color:#991b1b" onclick="delEmployee('+e.id+')">🗑 حذف کارمند</button>'+
+   '</div></div>';
  }).join(''):'<div class="empty">کارمندی ثبت نشده.</div>';
 }
 function saveEmployee(){
