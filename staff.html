@@ -24,6 +24,7 @@ button{cursor:pointer;font-family:inherit;border:none}
 .nbtn span{font-size:19px}
 .nbtn.act{color:#6b21a8;font-weight:bold}
 .card{background:#fff;border-radius:12px;padding:9px;margin-bottom:8px;border:1px solid #eee}
+.card.mine{border-color:#86efac;background:#f0fdf4}
 .card .top{display:flex;justify-content:space-between;gap:6px;font-weight:bold;font-size:12px}
 .card .meta{font-size:11px;color:#555;line-height:1.7;margin-top:4px}
 .card .items{background:#faf5ff;border-radius:8px;padding:6px;margin:5px 0;font-size:11px;line-height:1.7}
@@ -34,8 +35,10 @@ button{cursor:pointer;font-family:inherit;border:none}
 .badge.done{background:#dcfce7;color:#166534}
 .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .acts button{padding:6px 10px;border-radius:8px;font-size:10px;font-weight:bold}
-.okbtn{background:#16a34a;color:#fff}
-.nextbtn{background:#6b21a8;color:#fff}
+.acts button.blue{background:#0ea5e9;color:#fff}
+.acts button.green{background:#16a34a;color:#fff}
+.acts button.purple{background:#6b21a8;color:#fff}
+.acts button.gray{background:#e5e7eb;color:#374151}
 .prow{display:flex;gap:8px;align-items:center;border-bottom:1px solid #f2ecfa;padding:7px 0}
 .thumb{width:44px;height:44px;border-radius:9px;background:#f3e8ff;display:flex;align-items:center;justify-content:center;font-size:23px;overflow:hidden;flex-shrink:0}
 .thumb img{width:100%;height:100%;object-fit:contain}
@@ -62,6 +65,13 @@ button{cursor:pointer;font-family:inherit;border:none}
 .permchip{background:#f3e8ff;color:#6b21a8;border:1px solid #d8b4fe;border-radius:6px;padding:1px 6px;font-size:10px;font-weight:bold;display:inline-block;margin:2px}
 .calcrow{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #e9d5ff;font-size:11px}
 .calctot{font-weight:bold;color:#6b21a8;font-size:13px;border-top:2px solid #6b21a8;padding-top:6px;margin-top:4px;display:flex;justify-content:space-between}
+.status-toggle{display:inline-block;padding:4px 10px;border-radius:16px;font-size:11px;font-weight:bold;cursor:pointer}
+.status-toggle.on{background:#dcfce7;color:#166534}
+.status-toggle.off{background:#fee2e2;color:#991b1b}
+.ratingbox{background:#fef3c7;border:1px solid #fde68a;border-radius:9px;padding:8px;text-align:center;font-size:11px;color:#92400e}
+.ratingbox b{font-size:20px;color:#f59e0b;display:block}
+.earning-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f2ecfa;font-size:11px}
+.earning-total{font-weight:bold;color:#16a34a;font-size:15px;display:flex;justify-content:space-between;padding-top:8px;border-top:2px solid #86efac;margin-top:5px}
 </style>
 </head>
 <body>
@@ -71,7 +81,7 @@ button{cursor:pointer;font-family:inherit;border:none}
     <h2>🔐 ورود کارکنان هوشمند بازار</h2>
     <div class="tabs">
       <button id="tabMgr" class="act" onclick="switchTab('mgr')">مدیر</button>
-      <button id="tabEmp" onclick="switchTab('emp')">کارمند</button>
+      <button id="tabEmp" onclick="switchTab('emp')">کارمند / راننده</button>
     </div>
     <div id="paneMgr" class="box">
       <h3>ورود مدیر (رمز + PIN)</h3>
@@ -81,11 +91,12 @@ button{cursor:pointer;font-family:inherit;border:none}
       <p id="mMsg" class="msg"></p>
     </div>
     <div id="paneEmp" class="box hide">
-      <h3>ورود کارمند (نام کاربری + رمز)</h3>
+      <h3>ورود کارمند / راننده</h3>
       <input class="inp" id="eUser" placeholder="نام کاربری">
       <input class="inp" id="ePass" type="password" placeholder="رمز عبور">
-      <button class="bp" onclick="loginEmployee()">ورود کارمند</button>
+      <button class="bp" onclick="loginEmployee()">ورود</button>
       <p id="eMsg" class="msg"></p>
+      <p style="font-size:10px;color:#888;margin-top:6px">نام کاربری و رمز توسط مدیر ساخته می‌شود. رانندگان باید حسابشان به راننده مربوطه در پنل مدیر متصل شده باشد.</p>
     </div>
   </div>
 </div>
@@ -93,21 +104,43 @@ button{cursor:pointer;font-family:inherit;border:none}
 <div id="appView" class="hide">
   <div class="hdr">
     <div class="who"><b id="hdrName">—</b><br><span id="hdrRole">—</span></div>
-    <button onclick="logout()">🚪 خروج</button>
+    <div style="display:flex;gap:6px;align-items:center">
+      <span id="availToggle"></span>
+      <button onclick="logout()">🚪 خروج</button>
+    </div>
   </div>
 
   <div id="page-orders" class="page hide">
     <div class="box">
-      <h3>📦 سفارش‌ها</h3>
-      <input class="inp" id="ordQ" placeholder="جستجو نام مشتری یا شماره سفارش..." oninput="renderOrders()">
+      <h3>📦 همه سفارش‌ها</h3>
+      <input class="inp" id="ordQ" placeholder="جستجو نام مشتری یا شماره..." oninput="renderOrders()">
       <div id="ordList"></div>
+    </div>
+  </div>
+
+  <div id="page-myorders" class="page hide">
+    <div class="box">
+      <h3>🚗 سفارش‌های من (راننده)</h3>
+      <p id="drvSummary" style="font-size:11px;color:#666;margin-bottom:6px"></p>
+      <div id="myList"></div>
+    </div>
+  </div>
+
+  <div id="page-earnings" class="page hide">
+    <div class="box">
+      <h3>💰 درآمد من</h3>
+      <div class="kpi" id="earnKpi"></div>
+    </div>
+    <div class="box">
+      <h3>📊 ریز کرایه‌های امروز</h3>
+      <div id="earnList"></div>
     </div>
   </div>
 
   <div id="page-products" class="page hide">
     <div class="box">
       <h3>🏷️ لیست کالاها و موجودی</h3>
-      <input class="inp" id="prodQ" placeholder="جستجو نام یا کد کالا..." oninput="renderProducts()">
+      <input class="inp" id="prodQ" placeholder="جستجو نام یا کد..." oninput="renderProducts()">
       <div id="prodList"></div>
     </div>
   </div>
@@ -121,7 +154,7 @@ button{cursor:pointer;font-family:inherit;border:none}
     <div class="box">
       <h3>📝 ثبت بازدید / سفارش ویزیتور</h3>
       <input class="inp" id="vName" placeholder="نام مشتری / فروشگاه">
-      <input class="inp" id="vPhone" placeholder="شماره تماس مشتری">
+      <input class="inp" id="vPhone" placeholder="شماره تماس">
       <input class="inp" id="vAddr" placeholder="آدرس / منطقه">
       <input class="inp" id="vNote" placeholder="یادداشت بازدید">
       <button class="bp" onclick="addVisit()">ثبت بازدید</button>
@@ -130,7 +163,7 @@ button{cursor:pointer;font-family:inherit;border:none}
   </div>
 
   <div id="page-payroll" class="page hide">
-    <div class="box"><h3>💰 حقوق، پورسانت و جریمه کارمندان</h3><div id="payList"></div></div>
+    <div class="box"><h3>💰 حقوق، پورسانت و جریمه</h3><div id="payList"></div></div>
   </div>
 
   <div id="page-employees" class="page hide">
@@ -139,20 +172,24 @@ button{cursor:pointer;font-family:inherit;border:none}
       <input class="inp" id="empName" placeholder="نام کارمند">
       <input class="inp" id="empUser" placeholder="نام کاربری (انگلیسی)">
       <input class="inp" id="empPass" type="password" placeholder="رمز عبور">
-      <select class="inp" id="empRole" onchange="renderRolePerms()">
+      <select class="inp" id="empRole" onchange="renderRolePerms();toggleDrvSelect()">
         <option value="seller">فروشنده</option>
         <option value="warehouse">انباردار</option>
         <option value="accountant">حسابدار</option>
         <option value="driver">راننده</option>
         <option value="visitor">ویزیتور</option>
       </select>
+      <div id="drvSelectBox" class="hide" style="margin-bottom:6px">
+        <div style="font-size:11px;color:#6b21a8;font-weight:bold;margin-bottom:3px">🚗 راننده مرتبط (از لیست رانندگان):</div>
+        <select class="inp" id="empDrvId"></select>
+      </div>
       <div style="font-size:11px;color:#6b21a8;font-weight:bold;margin:6px 0 3px">وظایف مجاز:</div>
       <div id="permBox"></div>
       <div style="font-size:11px;color:#6b21a8;font-weight:bold;margin:8px 0 3px">💰 پورسانت و جریمه:</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
         <select class="inp" id="commType">
           <option value="percent">پورسانت درصدی (٪)</option>
-          <option value="fixed">پورسانت مبلغ ثابت (تومان)</option>
+          <option value="fixed">پورسانت مبلغ ثابت</option>
         </select>
         <input class="inp" id="commVal" type="number" placeholder="مقدار پورسانت">
         <select class="inp" id="penType">
@@ -161,7 +198,7 @@ button{cursor:pointer;font-family:inherit;border:none}
         </select>
         <input class="inp" id="penVal" type="number" placeholder="مقدار جریمه">
       </div>
-      <input class="inp" id="bonus" type="number" placeholder="پاداش ماهانه ثابت (تومان)">
+      <input class="inp" id="bonus" type="number" placeholder="پاداش ماهانه ثابت">
       <input class="inp" id="empNote" placeholder="توضیحات">
       <button class="bp" style="margin-top:8px" id="saveEmpBtn" onclick="saveEmployee()">ذخیره کارمند</button>
       <button class="bs2 hide" id="cancelEmpBtn" style="width:100%;margin-top:6px;background:#fee2e2;color:#991b1b" onclick="resetEmpForm()">لغو ویرایش</button>
@@ -185,10 +222,12 @@ function pinNorm(v){return String(v||'').replace(/[۰-۹]/g,function(d){return '
 var ROLE_LABEL={admin:'مدیر',seller:'فروشنده',warehouse:'انباردار',accountant:'حسابدار',driver:'راننده',visitor:'ویزیتور'};
 var PAGE_META={
  orders:{icon:'📦',label:'سفارش‌ها'},
+ myorders:{icon:'🚗',label:'سفارش‌های من'},
+ earnings:{icon:'💰',label:'درآمد من'},
  products:{icon:'🏷️',label:'کالاها'},
  accounting:{icon:'📊',label:'حسابداری'},
- visits:{icon:'📝',label:'بازدیدها'},
- payroll:{icon:'💰',label:'پورسانت'},
+ visits:{icon:'📝',label:'بازدید'},
+ payroll:{icon:'💵',label:'پورسانت'},
  employees:{icon:'👥',label:'کارمندان'}
 };
 var ALL_PERMS=[
@@ -206,7 +245,7 @@ var ROLE_DEFAULT_PERMS={
  seller:['viewOrders','changeStatus','viewProducts'],
  warehouse:['viewOrders','changeStatus','viewProducts','editStock'],
  accountant:['viewOrders','viewProducts','seeBuyPrice','accounting'],
- driver:['viewOrders','changeStatus','route','pos'],
+ driver:['route','pos'],
  visitor:['viewOrders','visit']
 };
 
@@ -221,14 +260,17 @@ function switchTab(t){
  $('paneEmp').classList.toggle('hide',t!=='emp');
 }
 function getCred(){try{var c=JSON.parse(localStorage.getItem('sbcred')||'null');if(!c||!c.s||!c.ph||!c.nh)return null;return c}catch(e){return null}}
+function getDrivers(){return ld('sbdrivers',[])}
 
 function loginManager(){
  var c=getCred();
- if(!c){$('mMsg').innerText='ابتدا در سایت اصلی (index.html) رمز مدیر را بسازید.';return}
+ if(!c){$('mMsg').innerText='ابتدا در سایت اصلی رمز مدیر را بسازید.';return}
  var p=$('mPass').value,pin=pinNorm($('mPin').value);
  var pok=hsh(p+'|'+c.s)===c.ph,nok=hsh(pin+'|'+c.s+':p')===c.nh;
- if(pok&&nok){setSession({type:'admin',role:'admin',name:'مدیر فروشگاه',user:'admin',perms:ALL_PERMS.map(function(x){return x.id})});renderApp()}
- else{$('mMsg').innerText='رمز یا PIN نادرست است.'}
+ if(pok&&nok){
+  setSession({type:'admin',role:'admin',name:'مدیر فروشگاه',user:'admin',perms:ALL_PERMS.map(function(x){return x.id})});
+  renderApp();
+ }else{$('mMsg').innerText='رمز یا PIN نادرست است.'}
 }
 function loginEmployee(){
  var emps=ld('sbemployees',[]),u=$('eUser').value.trim(),p=$('ePass').value;
@@ -244,15 +286,16 @@ function loginEmployee(){
   sv('sbemployees',emps);return;
  }
  emp.fails=0;sv('sbemployees',emps);
- setSession({type:'employee',role:emp.role,name:emp.name,user:emp.user,perms:emp.perms||ROLE_DEFAULT_PERMS[emp.role]||[]});
+ setSession({type:'employee',role:emp.role,name:emp.name,user:emp.user,perms:emp.perms||ROLE_DEFAULT_PERMS[emp.role]||[],drvId:emp.drvId||null});
  renderApp();
 }
 function logout(){clearSession();$('appView').classList.add('hide');$('loginView').classList.remove('hide')}
 
-function can(perm){var s=getSession();if(!s)return false;if(s.role==='admin')return true;return (s.perms||[]).indexOf(perm)>-1}
+function can(perm){var s=getSession();if(!s)return false;if(s.role==='admin')return true;if(s.role==='driver')return perm==='route'||perm==='pos'||perm==='changeStatus';return (s.perms||[]).indexOf(perm)>-1}
 function pagesForSession(){
  var s=getSession();if(!s)return ['orders'];
  if(s.role==='admin')return ['orders','products','accounting','payroll','employees'];
+ if(s.role==='driver')return ['myorders','earnings'];
  var pages=['orders'];
  if(can('viewProducts'))pages.push('products');
  if(can('accounting')){pages.push('accounting');pages.push('payroll');}
@@ -265,15 +308,32 @@ function renderApp(){
  $('hdrName').innerText=s.name;$('hdrRole').innerText=ROLE_LABEL[s.role]||s.role;
  var pages=pagesForSession();
  $('bottomNav').innerHTML=pages.map(function(p){var m=PAGE_META[p];return '<button class="nbtn" id="nav-'+p+'" onclick="showPage(\''+p+'\')"><span>'+m.icon+'</span>'+m.label+'</button>'}).join('');
+ if(s.role==='driver')renderAvailToggle();
  showPage(pages[0]);
+}
+function renderAvailToggle(){
+ var s=getSession(),t=$('availToggle');if(!s||!t)return;
+ var drivers=getDrivers(),d=drivers.find(function(x){return x.id===s.drvId});
+ if(!d){t.innerHTML='';return}
+ var on=d.active!==false;
+ t.innerHTML='<span class="status-toggle '+(on?'on':'off')+'" onclick="toggleAvail()">'+(on?'🟢 آماده':'🔴 مشغول')+'</span>';
+}
+function toggleAvail(){
+ var s=getSession(),drivers=getDrivers(),d=drivers.find(function(x){return x.id===s.drvId});if(!d)return;
+ d.active=!(d.active!==false);
+ sv('sbdrivers',drivers);
+ renderAvailToggle();
+ alert(d.active?'✅ وضعیت: آماده به کار':'⏸ وضعیت: مشغول');
 }
 function showPage(p){
  var pages=pagesForSession();if(pages.indexOf(p)<0)return;
- ['orders','products','accounting','visits','payroll','employees'].forEach(function(x){var el=$('page-'+x);if(el)el.classList.add('hide')});
+ ['orders','myorders','earnings','products','accounting','visits','payroll','employees'].forEach(function(x){var el=$('page-'+x);if(el)el.classList.add('hide')});
  var t=$('page-'+p);if(t)t.classList.remove('hide');
  document.querySelectorAll('.nbtn').forEach(function(b){b.classList.remove('act')});
  var nb=$('nav-'+p);if(nb)nb.classList.add('act');
  if(p==='orders')renderOrders();
+ if(p==='myorders')renderMyOrders();
+ if(p==='earnings')renderEarnings();
  if(p==='products')renderProducts();
  if(p==='accounting')renderAccounting();
  if(p==='visits')renderVisits();
@@ -284,11 +344,15 @@ function showPage(p){
 function statusBadge(st){
  if(!st)return '<span class="badge">نامشخص</span>';
  if(st.indexOf('در انتظار')===0)return '<span class="badge wait">'+esc(st)+'</span>';
- if(st==='جمع‌آوری از فروشگاه')return '<span class="badge prep">آماده‌سازی</span>';
- if(st==='در مسیر تحویل با راننده')return '<span class="badge ship">ارسال شده</span>';
+ if(st==='جمع‌آوری از فروشگاه'||st==='جمع‌آوری از نماینده')return '<span class="badge prep">آماده‌سازی</span>';
+ if(st==='در مسیر تحویل با راننده'||st==='در مسیر تحویل')return '<span class="badge ship">ارسال شده</span>';
  if(st==='تحویل به مشتری'||st==='تحویل با کارتخوان در محل')return '<span class="badge done">تحویل شد</span>';
  return '<span class="badge">'+esc(st)+'</span>';
 }
+function openMap(addr){var q=encodeURIComponent(addr||'تهران');window.open('https://www.google.com/maps/dir/?api=1&destination='+q,'_blank')}
+function callPhone(ph){if(!ph)return;window.location.href='tel:'+ph.replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)})}
+
+/* ==== سفارش‌های همه (مدیر/فروشنده/انباردار) ==== */
 function renderOrders(){
  var O=ld('sbo',[]),SH=ld('sbs',[]);
  var q=($('ordQ')&&$('ordQ').value||'').trim();
@@ -301,17 +365,16 @@ function renderOrders(){
   var items=(o.items||[]).map(function(it){return esc(it.name)+' × '+Number(it.qty).toLocaleString('fa-IR')}).join('، ');
   var pay=o.pay==='pos'?'کارتخوان در محل':'آنلاین';
   var acts='';
-  if(can('changeStatus')){
-   if(st.indexOf('در انتظار')===0)acts+='<button class="okbtn" onclick="advanceOrder('+o.id+')">✅ پذیرش</button>';
-   else if(st==='جمع‌آوری از فروشگاه')acts+='<button class="nextbtn" onclick="advanceOrder('+o.id+')">🚚 ارسال شد</button>';
-   else if(st==='در مسیر تحویل با راننده'&&can('pos'))acts+='<button class="okbtn" onclick="advanceOrder('+o.id+')">📦 تحویل / POS</button>';
+  if(can('changeStatus')&&getSession().role!=='driver'){
+   if(st.indexOf('در انتظار')===0)acts+='<button class="green" onclick="advanceOrder('+o.id+')">✅ پذیرش</button>';
+   else if(st==='جمع‌آوری از فروشگاه'||st==='جمع‌آوری از نماینده')acts+='<button class="purple" onclick="advanceOrder('+o.id+')">🚚 ارسال شد</button>';
+   else if(st==='در مسیر تحویل با راننده'||st==='در مسیر تحویل')acts+='<button class="green" onclick="advanceOrder('+o.id+')">📦 تحویل شد</button>';
   }
-  if(can('route'))acts+='<button class="bs2" onclick="openMap(\''+esc(o.addr||'')+'\')">🗺️ مسیریابی</button>';
+  if(o.drvName)acts+='<button class="blue" onclick="openMap(\''+esc(o.addr||'')+'\')">🗺️ مسیریابی</button>';
   return '<div class="card"><div class="top"><span>#'+String(o.id).slice(-5)+' — '+esc(o.cust||'')+'</span>'+statusBadge(st)+'</div>'+
-   '<div class="meta">📞 '+esc(o.phone||'—')+'<br>📍 '+esc(o.addr||'—')+'<br>⏰ '+esc(o.del||'—')+'</div>'+
+   '<div class="meta">📞 '+esc(o.phone||'—')+'<br>📍 '+esc(o.addr||'—')+'</div>'+
    '<div class="items"><b>اقلام:</b> '+(items||'—')+'</div>'+
-   '<div class="meta">💰 جمع: <b>'+fmt(o.total||0)+'</b> | 💳 '+pay+' | 🚚 '+fmt(o.ship||0)+'</div>'+
-   (sh.staff?'<div class="meta">👤 پذیرش‌کننده: '+esc(sh.staff)+'</div>':'')+
+   '<div class="meta">💰 '+fmt(o.total||0)+' | 💳 '+pay+(o.drvName?' | 🚗 '+esc(o.drvName):'')+'</div>'+
    (acts?'<div class="acts">'+acts+'</div>':'')+'</div>';
  }).join('');
 }
@@ -320,17 +383,102 @@ function advanceOrder(orderId){
  var SH=ld('sbs',[]);
  var idx=SH.findIndex(function(s){return s.id===orderId});if(idx<0)return alert('یافت نشد');
  var sh=SH[idx],st=sh.status||'',s=getSession();
- if(st.indexOf('در انتظار')===0){sh.staff=s?s.user:'—';sh.acceptedAt=Date.now();sh.status='جمع‌آوری از فروشگاه'}
- else if(st==='جمع‌آوری از فروشگاه'){sh.status='در مسیر تحویل با راننده'}
- else if(st==='در مسیر تحویل با راننده'){
-  if(sh.pay==='pos'&&!sh.posPaid){if(!can('pos'))return alert('دسترسی POS ندارید');sh.posPaid=true;sh.status='تحویل با کارتخوان در محل'}
+ if(st.indexOf('در انتظار')===0){sh.staff=s?s.user:'—';sh.acceptedAt=Date.now();sh.status='جمع‌آوری از نماینده'}
+ else if(st==='جمع‌آوری از نماینده'||st==='جمع‌آوری از فروشگاه'){sh.status='در مسیر تحویل'}
+ else if(st==='در مسیر تحویل'||st==='در مسیر تحویل با راننده'){
+  if(sh.pay==='pos'&&!sh.posPaid){sh.posPaid=true;sh.status='تحویل با کارتخوان در محل'}
   else sh.status='تحویل به مشتری';
   sh.deliveredAt=Date.now();
  }else{alert('قبلاً تحویل شده');return}
  sv('sbs',SH);renderOrders();
 }
-function openMap(addr){var q=encodeURIComponent(addr||'تهران');window.open('https://www.google.com/maps/dir/?api=1&destination='+q,'_blank')}
 
+/* ==== سفارش‌های من (راننده) ==== */
+function myOrders(){
+ var s=getSession(),SH=ld('sbs',[]),O=ld('sbo',[]);
+ if(!s)return [];
+ var list=SH.filter(function(sh){
+  if(s.drvId&&sh.drvId===s.drvId)return true;
+  if(sh.drvName&&sh.drvName===s.name)return true;
+  var o=O.find(function(x){return x.id===sh.id});
+  if(o&&o.drvName===s.name)return true;
+  return false;
+ });
+ return list.map(function(sh){var o=O.find(function(x){return x.id===sh.id})||{};return {sh:sh,o:o}});
+}
+function renderMyOrders(){
+ var s=getSession();
+ var mine=myOrders();
+ $('drvSummary').innerHTML='👤 '+esc(s.name)+' | تعداد سفارش‌های من: <b>'+mine.length.toLocaleString('fa-IR')+'</b>'+(s.drvId?' | کد راننده: '+esc(s.drvId):'');
+ var box=$('myList');
+ if(!mine.length){box.innerHTML='<div class="empty">هنوز سفارشی برای شما ثبت نشده است.</div>';return}
+ box.innerHTML=mine.map(function(m){
+  var sh=m.sh,o=m.o;
+  var st=sh.status||'—';
+  var items=(o.items||[]).map(function(it){return esc(it.name)+' × '+Number(it.qty).toLocaleString('fa-IR')}).join('، ');
+  var pay=o.pay==='pos'?'کارتخوان در محل':'آنلاین';
+  var acts='';
+  if(st.indexOf('در انتظار')===0)acts+='<button class="green" onclick="advanceMyOrder('+sh.id+')">✅ پذیرش بار</button>';
+  else if(st.indexOf('جمع‌آوری')===0)acts+='<button class="purple" onclick="advanceMyOrder('+sh.id+')">🚚 در مسیر مشتری</button>';
+  else if(st.indexOf('در مسیر')===0){
+   if(sh.pay==='pos'&&!sh.posPaid)acts+='<button class="green" onclick="advanceMyOrder('+sh.id+')">💳 دریافت POS و تحویل</button>';
+   else acts+='<button class="green" onclick="advanceMyOrder('+sh.id+')">📦 تحویل داده شد</button>';
+  }
+  acts+='<button class="blue" onclick="openMap(\''+esc(o.addr||sh.addr||'')+'\')">🗺️ مسیریابی</button>';
+  acts+='<button class="gray" onclick="callPhone(\''+esc(o.phone||sh.phone||'')+'\')">📞 تماس</button>';
+  return '<div class="card mine"><div class="top"><span>#'+String(sh.id).slice(-5)+' — '+esc(sh.cust||o.cust||'')+'</span>'+statusBadge(st)+'</div>'+
+   '<div class="meta">📞 '+esc(sh.phone||o.phone||'—')+'<br>📍 '+esc(sh.addr||o.addr||'—')+'</div>'+
+   '<div class="items"><b>اقلام:</b> '+(items||'—')+'</div>'+
+   '<div class="meta">💰 کل فاکتور: '+fmt(o.total||sh.total||0)+' | 🚗 کرایه من: <b>'+fmt(o.ship||sh.ship||0)+'</b> | 💳 '+pay+'</div>'+
+   (acts?'<div class="acts">'+acts+'</div>':'')+'</div>';
+ }).join('');
+}
+function advanceMyOrder(orderId){
+ var SH=ld('sbs',[]);
+ var idx=SH.findIndex(function(s){return s.id===orderId});if(idx<0)return alert('یافت نشد');
+ var sh=SH[idx],st=sh.status||'';
+ if(st.indexOf('در انتظار')===0){sh.status='جمع‌آوری از نماینده';sh.acceptedAt=Date.now()}
+ else if(st.indexOf('جمع‌آوری')===0){sh.status='در مسیر تحویل'}
+ else if(st.indexOf('در مسیر')===0){
+  if(sh.pay==='pos'&&!sh.posPaid){sh.posPaid=true;sh.status='تحویل با کارتخوان در محل'}
+  else sh.status='تحویل به مشتری';
+  sh.deliveredAt=Date.now();
+ }else{alert('قبلاً تحویل شده');return}
+ sv('sbs',SH);
+ renderMyOrders();
+}
+
+/* ==== درآمد من (راننده) ==== */
+function renderEarnings(){
+ var s=getSession();
+ var mine=myOrders();
+ var drivers=getDrivers(),d=drivers.find(function(x){return x.id===s.drvId});
+ var today=new Date().toLocaleDateString('fa-IR');
+ var total=0,todayTotal=0,completed=0;
+ mine.forEach(function(m){
+  var fee=Number(m.o.ship||m.sh.ship||0);
+  if(m.sh.status==='تحویل به مشتری'||m.sh.status==='تحویل با کارتخوان در محل'){
+   completed++;
+   total+=fee;
+  }
+  if(m.sh.date===today||m.o.date===today){todayTotal+=fee;}
+ });
+ $('earnKpi').innerHTML=
+  '<div>کل درآمد من<b style="color:#16a34a">'+fmt(total)+'</b></div>'+
+  '<div>کرایه‌های امروز<b style="color:#0ea5e9">'+fmt(todayTotal)+'</b></div>'+
+  '<div>تحویل موفق<b>'+completed.toLocaleString('fa-IR')+'</b></div>'+
+  '<div>تعداد کل سفارش<b>'+mine.length.toLocaleString('fa-IR')+'</b></div>'+
+  (d?'<div style="grid-column:1/3"><div class="ratingbox"><b>⭐ '+(d.rating||4.5)+'</b>امتیاز شما از '+(d.reviews||0)+' نظر مشتری</div></div>':'');
+ var box=$('earnList');
+ if(!mine.length){box.innerHTML='<div class="empty">هنوز سفارشی ندارید.</div>';return}
+ box.innerHTML=mine.filter(function(m){return (m.sh.date===today)||(m.o.date===today)}).map(function(m){
+  var fee=Number(m.o.ship||m.sh.ship||0);
+  var done=(m.sh.status==='تحویل به مشتری'||m.sh.status==='تحویل با کارتخوان در محل');
+  return '<div class="earning-row"><span>#'+String(m.sh.id).slice(-5)+' — '+esc(m.sh.cust||m.o.cust||'')+(done?' <span class="badge done">تحویل</span>':'')+'</span><span style="color:'+(done?'#16a34a':'#6b21a8')+'">'+fmt(fee)+'</span></div>';
+ }).join('')||'<div class="empty">امروز سفارشی ثبت نشده.</div>';
+}
+
+/* ==== کالاها ==== */
 function mm(p){return p.img?'<img src="'+p.img+'">':(p.icon||'📦')}
 function renderProducts(){
  var P=ld('sbp',[]),q=($('prodQ')&&$('prodQ').value||'').trim();
@@ -341,7 +489,7 @@ function renderProducts(){
  box.innerHTML=list.map(function(p){
   var oos=(p.qty!=null&&Number(p.qty)<=0);
   return '<div class="prow"><div class="thumb">'+mm(p)+'</div><div class="pinfo">'+
-   '<b>'+esc(p.name)+'</b><br>کد: '+esc(p.code||'—')+' | '+esc(p.mainCat||'')+' / '+esc(p.subCat||'')+'<br>'+
+   '<b>'+esc(p.name)+'</b><br>'+esc(p.mainCat||'')+' / '+esc(p.subCat||'')+'<br>'+
    'فروش: '+fmt(p.price)+(showBuy?' | خرید: '+fmt(p.buyPrice||0):'')+'<br>'+
    'موجودی: <b>'+Number(p.qty||0).toLocaleString('fa-IR')+'</b> '+esc(p.unit||'')+(oos?' ⛔':'')+
    '</div></div>'+
@@ -354,6 +502,7 @@ function adjStock(id,delta){
  P[idx].qty=Math.max(0,Number(P[idx].qty||0)+delta);sv('sbp',P);renderProducts();
 }
 
+/* ==== حسابداری ==== */
 function accSum(){
  var ACC=ld('sba',[]),P=ld('sbp',[]),dr={},cr={};
  ACC.forEach(function(e){dr[e.d]=(dr[e.d]||0)+Number(e.a||0);cr[e.c]=(cr[e.c]||0)+Number(e.a||0)});
@@ -371,16 +520,17 @@ function accSum(){
 function renderAccounting(){
  if(!can('accounting'))return;
  var s=accSum();
- $('accKpi').innerHTML='<div>درآمد فروش<b>'+fmt(s.rev)+'</b></div><div>درآمد حمل<b>'+fmt(s.shipRev)+'</b></div><div>بهای تمام‌شده<b>'+fmt(s.cogs)+'</b></div><div>هزینه‌ها<b>'+fmt(s.exp)+'</b></div><div>سود ناخالص<b>'+fmt(s.gross)+'</b></div><div>مالیات ۱۰٪<b>'+fmt(s.tax)+'</b></div><div>سود خالص<b>'+fmt(s.net)+'</b></div><div>صندوق/بانک<b>'+fmt(s.cash)+'</b></div><div>ارزش موجودی<b>'+fmt(s.inv)+'</b></div>';
+ $('accKpi').innerHTML='<div>درآمد فروش<b>'+fmt(s.rev)+'</b></div><div>درآمد حمل<b>'+fmt(s.shipRev)+'</b></div><div>سود ناخالص<b>'+fmt(s.gross)+'</b></div><div>سود خالص<b>'+fmt(s.net)+'</b></div><div>صندوق/بانک<b>'+fmt(s.cash)+'</b></div><div>مالیات<b>'+fmt(s.tax)+'</b></div>';
  var ACC=ld('sba',[]);
- $('accList').innerHTML=ACC.length?ACC.slice(0,40).map(function(e){return '<div class="card" style="padding:7px"><div class="meta"><b>'+esc(e.t)+'</b> — '+esc(e.s)+'<br>بدهکار: <b>'+esc(e.d)+'</b> '+fmt(e.a)+' | بستانکار: <b>'+esc(e.c)+'</b> '+fmt(e.a)+'</div></div>'}).join(''):'<div class="empty">سندی ثبت نشده.</div>';
+ $('accList').innerHTML=ACC.length?ACC.slice(0,40).map(function(e){return '<div class="card" style="padding:7px"><div class="meta"><b>'+esc(e.t)+'</b> — '+esc(e.s)+'<br>بدهکار: '+esc(e.d)+' '+fmt(e.a)+' | بستانکار: '+esc(e.c)+' '+fmt(e.a)+'</div></div>'}).join(''):'<div class="empty">سندی ثبت نشده.</div>';
 }
 
+/* ==== بازدید ویزیتور ==== */
 function renderVisits(){
  var V=ld('sbvisits',[]),s=getSession();
  var mine=V.filter(function(v){return !s||s.role==='admin'||v.by===s.user});
  $('visitList').innerHTML=mine.length?mine.slice(0,50).map(function(v){
-  return '<div class="card"><div class="top"><span>'+esc(v.cust)+'</span><span class="badge">'+esc(v.date)+'</span></div><div class="meta">📞 '+esc(v.phone)+' | 📍 '+esc(v.addr)+'<br>📝 '+esc(v.note)+'<br>👤 '+esc(v.by)+'</div></div>';
+  return '<div class="card"><div class="top"><span>'+esc(v.cust)+'</span><span class="badge">'+esc(v.date)+'</span></div><div class="meta">📞 '+esc(v.phone)+' | 📍 '+esc(v.addr)+'<br>📝 '+esc(v.note)+'</div></div>';
  }).join(''):'<div class="empty">بازدیدی ثبت نشده.</div>';
 }
 function addVisit(){
@@ -393,29 +543,23 @@ function addVisit(){
  renderVisits();
 }
 
+/* ==== پورسانت ==== */
 function calcPay(emp){
- var O=ld('sbo',[]),SH=ld('sbs',[]);
- var sales=0,lateDays=0,orders=0;
+ var O=ld('sbo',[]),SH=ld('sbs',[]),sales=0,lateDays=0,orders=0;
  O.forEach(function(o){
   var sh=SH.find(function(s){return s.id===o.id});
   if(sh&&sh.staff===emp.user){
    orders++;sales+=Number(o.total||0);
    if(sh.deliveredAt&&sh.acceptedAt){
-    var due=24*60*60*1000;
-    var diff=sh.deliveredAt-sh.acceptedAt;
+    var due=24*60*60*1000,diff=sh.deliveredAt-sh.acceptedAt;
     if(diff>due)lateDays+=Math.floor((diff-due)/(24*60*60*1000));
    }
   }
  });
- var comm=0;
- if(emp.commType==='percent')comm=Math.round(sales*Number(emp.commVal||0)/100);
- else comm=Number(emp.commVal||0)*orders;
- var pen=0;
- if(emp.penType==='percent')pen=Math.round(sales*Number(emp.penVal||0)/100);
- else pen=Number(emp.penVal||0)*lateDays;
+ var comm=emp.commType==='percent'?Math.round(sales*Number(emp.commVal||0)/100):Number(emp.commVal||0)*orders;
+ var pen=emp.penType==='percent'?Math.round(sales*Number(emp.penVal||0)/100):Number(emp.penVal||0)*lateDays;
  var bonus=Number(emp.bonus||0);
- var net=comm+bonus-pen;
- return {sales:sales,orders:orders,lateDays:lateDays,comm:comm,pen:pen,bonus:bonus,net:net};
+ return {sales:sales,orders:orders,lateDays:lateDays,comm:comm,pen:pen,bonus:bonus,net:comm+bonus-pen};
 }
 function renderPayroll(){
  if(!can('accounting'))return;
@@ -423,17 +567,27 @@ function renderPayroll(){
  $('payList').innerHTML=emps.length?emps.map(function(e){
   var p=calcPay(e);
   return '<div class="card"><div class="top"><span>'+esc(e.name)+'</span><span class="rolebadge">'+esc(ROLE_LABEL[e.role]||e.role)+'</span></div>'+
-   '<div class="meta">👤 کاربر: '+esc(e.user)+'</div>'+
-   '<div class="calcrow"><span>تعداد سفارش‌ها</span><span>'+p.orders.toLocaleString('fa-IR')+'</span></div>'+
+   '<div class="calcrow"><span>سفارش‌ها</span><span>'+p.orders.toLocaleString('fa-IR')+'</span></div>'+
    '<div class="calcrow"><span>مجموع فروش</span><span>'+fmt(p.sales)+'</span></div>'+
-   '<div class="calcrow"><span>پورسانت ('+(e.commType==='percent'?Number(e.commVal||0)+'٪':fmt(e.commVal||0))+' )</span><span>'+fmt(p.comm)+'</span></div>'+
-   '<div class="calcrow"><span>پاداش ثابت</span><span>'+fmt(p.bonus)+'</span></div>'+
-   '<div class="calcrow"><span>جریمه دیرکرد ('+p.lateDays.toLocaleString('fa-IR')+' روز)</span><span>−'+fmt(p.pen)+'</span></div>'+
+   '<div class="calcrow"><span>پورسانت</span><span>'+fmt(p.comm)+'</span></div>'+
+   '<div class="calcrow"><span>پاداش</span><span>'+fmt(p.bonus)+'</span></div>'+
+   '<div class="calcrow"><span>جریمه ('+p.lateDays.toLocaleString('fa-IR')+' روز)</span><span>−'+fmt(p.pen)+'</span></div>'+
    '<div class="calctot"><span>خالص دریافتی</span><span>'+fmt(p.net)+'</span></div>'+
   '</div>';
  }).join(''):'<div class="empty">کارمندی ثبت نشده.</div>';
 }
 
+/* ==== کارمندان ==== */
+function toggleDrvSelect(){
+ var role=$('empRole').value,box=$('drvSelectBox');
+ box.classList.toggle('hide',role!=='driver');
+ if(role==='driver'){
+  var drivers=getDrivers();
+  $('empDrvId').innerHTML='<option value="">-- راننده مرتبط --</option>'+drivers.map(function(d){
+   return '<option value="'+esc(d.id)+'">'+esc(d.name)+' — '+esc(d.car||'')+' ('+esc(d.city||'')+')</option>';
+  }).join('');
+ }
+}
 function renderRolePerms(){
  var role=$('empRole').value;
  var defs=ROLE_DEFAULT_PERMS[role]||[];
@@ -454,15 +608,19 @@ function renderEmployees(){
   }).join('')||'<span style="color:#888;font-size:10px">بدون اختیار خاص</span>';
   var commTxt=(e.commType==='percent')?(Number(e.commVal||0)+'٪ فروش'):(fmt(e.commVal||0)+' ثابت');
   var penTxt=(e.penType==='percent')?(Number(e.penVal||0)+'٪'):(fmt(e.penVal||0)+' / روز');
+  var drvInfo='';
+  if(e.role==='driver'&&e.drvId){
+   var drivers=getDrivers(),d=drivers.find(function(x){return x.id===e.drvId});
+   if(d)drvInfo='<div class="meta">🚗 راننده مرتبط: <b>'+esc(d.name)+'</b> ('+esc(d.car||'')+')'+(d.active!==false?' 🟢 فعال':' 🔴 مشغول')+'</div>';
+  }
   return '<div class="empcard">'+
    '<div class="top"><b>'+esc(e.name)+'</b><span class="rolebadge">'+esc(ROLE_LABEL[e.role]||e.role)+'</span></div>'+
-   '<div class="meta">👤 نام کاربری: <b>'+esc(e.user)+'</b></div>'+
-   '<div class="meta">🛡️ اختیارات و وظایف:<br>'+permHtml+'</div>'+
-   '<div class="meta">💰 پورسانت: '+commTxt+' | ⏱ جریمه دیرکرد: '+penTxt+' | 🎁 پاداش: '+fmt(e.bonus||0)+'</div>'+
-   (e.note?'<div class="meta">📝 '+esc(e.note)+'</div>':'')+
+   '<div class="meta">👤 نام کاربری: <b>'+esc(e.user)+'</b></div>'+drvInfo+
+   '<div class="meta">🛡️ اختیارات:<br>'+permHtml+'</div>'+
+   '<div class="meta">💰 پورسانت: '+commTxt+' | ⏱ جریمه: '+penTxt+' | 🎁 پاداش: '+fmt(e.bonus||0)+'</div>'+
    '<div class="acts">'+
-    '<button class="bs2" onclick="editEmployee('+e.id+')">✏️ ویرایش و تغییر اختیارات</button>'+
-    '<button class="bs2" style="background:#fee2e2;color:#991b1b" onclick="delEmployee('+e.id+')">🗑 حذف کارمند</button>'+
+    '<button class="bs2" onclick="editEmployee('+e.id+')">✏️ ویرایش</button>'+
+    '<button class="bs2" style="background:#fee2e2;color:#991b1b" onclick="delEmployee('+e.id+')">🗑 حذف</button>'+
    '</div></div>';
  }).join(''):'<div class="empty">کارمندی ثبت نشده.</div>';
 }
@@ -470,39 +628,40 @@ function saveEmployee(){
  var s=getSession();if(!s||s.role!=='admin')return alert('فقط مدیر');
  var name=$('empName').value.trim(),user=$('empUser').value.trim(),pass=$('empPass').value,role=$('empRole').value;
  if(!name||!user)return alert('نام و نام کاربری را وارد کنید');
- if(!/^[a-zA-Z0-9_.-]+$/.test(user))return alert('نام کاربری فقط حروف انگلیسی، عدد، نقطه و خط تیره');
+ if(!/^[a-zA-Z0-9_.-]+$/.test(user))return alert('نام کاربری فقط حروف انگلیسی، عدد، نقطه، خط تیره');
  var emps=ld('sbemployees',[]);
  var perms=[];document.querySelectorAll('#permBox input[data-perm]').forEach(function(cb){if(cb.checked)perms.push(cb.getAttribute('data-perm'))});
  var commType=$('commType').value,commVal=Number($('commVal').value)||0;
  var penType=$('penType').value,penVal=Number($('penVal').value)||0;
  var bonus=Number($('bonus').value)||0,note=$('empNote').value.trim();
+ var drvId=role==='driver'?($('empDrvId').value||null):null;
+ if(role==='driver'&&!drvId)return alert('لطفاً راننده مرتبط را انتخاب کنید');
  if(editingEmp){
   var idx=emps.findIndex(function(e){return e.id===editingEmp.id});
   if(idx<0)return alert('یافت نشد');
   var upd=emps[idx];
-  upd.name=name;upd.user=user;upd.role=role;upd.perms=perms;
+  upd.name=name;upd.user=user;upd.role=role;upd.perms=perms;upd.drvId=drvId;
   upd.commType=commType;upd.commVal=commVal;upd.penType=penType;upd.penVal=penVal;upd.bonus=bonus;upd.note=note;
   if(pass){upd.salt=rhex(16);upd.hash=hsh(pass+'|'+upd.salt)}
-  emps[idx]=upd;
-  alert('✅ کارمند ویرایش شد');
+  emps[idx]=upd;alert('✅ کارمند ویرایش شد');
  }else{
   if(!pass)return alert('رمز عبور را وارد کنید');
   if(emps.some(function(e){return e.user===user}))return alert('این نام کاربری قبلاً ثبت شده');
   var salt=rhex(16);
-  emps.push({id:Date.now(),name:name,user:user,role:role,salt:salt,hash:hsh(pass+'|'+salt),perms:perms,commType:commType,commVal:commVal,penType:penType,penVal:penVal,bonus:bonus,note:note,fails:0});
+  emps.push({id:Date.now(),name:name,user:user,role:role,salt:salt,hash:hsh(pass+'|'+salt),perms:perms,drvId:drvId,commType:commType,commVal:commVal,penType:penType,penVal:penVal,bonus:bonus,note:note,fails:0});
   alert('✅ کارمند '+name+' اضافه شد');
  }
- sv('sbemployees',emps);
- resetEmpForm();renderEmployees();
+ sv('sbemployees',emps);resetEmpForm();renderEmployees();
 }
 function editEmployee(id){
  var emps=ld('sbemployees',[]),e=emps.find(function(x){return x.id===id});if(!e)return;
  editingEmp=e;
- $('empFormTitle').innerText='✏️ ویرایش کارمند: '+e.name;
+ $('empFormTitle').innerText='✏️ ویرایش: '+e.name;
  $('saveEmpBtn').innerText='💾 ذخیره تغییرات';
  $('cancelEmpBtn').classList.remove('hide');
  $('empName').value=e.name;$('empUser').value=e.user;$('empPass').value='';
- $('empRole').value=e.role;renderRolePerms();
+ $('empRole').value=e.role;toggleDrvSelect();renderRolePerms();
+ if(e.role==='driver'&&e.drvId)$('empDrvId').value=e.drvId;
  $('commType').value=e.commType||'percent';$('commVal').value=e.commVal||'';
  $('penType').value=e.penType||'fixed';$('penVal').value=e.penVal||'';
  $('bonus').value=e.bonus||'';$('empNote').value=e.note||'';
@@ -514,7 +673,7 @@ function resetEmpForm(){
  $('saveEmpBtn').innerText='ذخیره کارمند';
  $('cancelEmpBtn').classList.add('hide');
  ['empName','empUser','empPass','commVal','penVal','bonus','empNote'].forEach(function(id){$(id).value=''});
- $('empRole').value='seller';renderRolePerms();
+ $('empRole').value='seller';toggleDrvSelect();renderRolePerms();
 }
 function delEmployee(id){
  var s=getSession();if(!s||s.role!=='admin')return alert('فقط مدیر');
