@@ -57,20 +57,30 @@ button{cursor:pointer;font-family:inherit;border:none}
 .stitle{font-size:13px;font-weight:bold;color:#6b21a8;text-align:center;flex:1}
 .invrow{display:flex;justify-content:space-between;border-bottom:1px dashed #e9d5ff;padding:5px 0;font-size:12px}
 .invtot{font-weight:bold;color:#6b21a8;font-size:13px;display:flex;justify-content:space-between}
-.kpi{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.kpi div{background:#faf5ff;border:1px solid #e9d5ff;border-radius:9px;padding:7px;font-size:11px}
-.kpi b{display:block;color:#6b21a8;font-size:12px;margin-top:2px}
-.accrow{background:#faf5ff;border:1px solid #ede9fe;border-radius:8px;padding:6px;margin-bottom:5px;font-size:11px;line-height:1.7}
+.accrow{background:#faf5ff;border:1px solid #ede9fe;border-radius:8px;padding:6px;margin-bottom:5px;font-size:11px;line-height:1.7;cursor:pointer}
+.repbox{font-size:11px;line-height:1.9;border-radius:8px;padding:8px;margin-top:5px}
+.repbox.ok{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534}
+.repbox.warn{background:#fef3c7;border:1px solid #fde68a;color:#92400e}
+.routebox{background:#eef2ff;border:1px solid #c7d2fe;border-radius:10px;padding:9px;margin-bottom:8px;font-size:12px;line-height:1.9}
+.routebox b{color:#3730a3}
+.drvcard{background:#fff;border:1.5px solid #e2d5f8;border-radius:12px;padding:10px;margin-bottom:8px;display:flex;gap:10px;align-items:center}
+.drvcard.sel{border-color:#16a34a;background:#f0fdf4;box-shadow:0 0 0 2px rgba(22,163,74,.2)}
+.drvic{width:52px;height:52px;border-radius:50%;background:#f3e8ff;display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden;flex-shrink:0}
+.drvic img{width:100%;height:100%;object-fit:cover}
+.drvinfo{flex:1;font-size:11px;line-height:1.7}
+.drvinfo .nm{font-size:13px;font-weight:bold;color:#2d1b4e}
+.drvinfo .rt{color:#f59e0b;font-weight:bold}
+.drvprice{text-align:left;font-size:11px}
+.drvprice b{display:block;color:#6b21a8;font-size:14px;margin-bottom:4px}
+.selbtn{background:#16a34a;color:#fff;padding:6px 9px;border-radius:8px;font-size:10px;font-weight:bold;width:100%}
+.selbtn.pick{background:#6b21a8}
 </style>
 </head>
 <body>
 
 <!-- خانه -->
 <div id="p-home">
-  <div class="top">
-    <div class="loc" onclick="openMap('خیابان آزادی، تهران')">📍 تحویل به خیابان آزادی</div>
-    <div>🔔</div>
-  </div>
+  <div class="top"><div class="loc">📍 هوشمند بازار</div><div>🔔</div></div>
   <div class="cats" id="topCats"></div>
   <div class="search">
     <input id="q" placeholder="جستجو در هوشمند بازار..." oninput="renderHome()">
@@ -80,15 +90,12 @@ button{cursor:pointer;font-family:inherit;border:none}
   <div class="hero" onclick="tapBanner()">
     <div>
       <h3>🛒 فروشگاه هوشمند بازار</h3>
-      <p>تخفیف‌های روزانه + سبد کالای یارانه‌ای</p>
+      <p>ارسال از نماینده + انتخاب راننده با نرخ اختصاصی</p>
       <button class="hbtn" onclick="event.stopPropagation();goCat('مواد غذایی')">مشاهده محصولات</button>
     </div>
     <div style="font-size:40px">🪙</div>
   </div>
-  <div class="page">
-    <h3 class="ph" id="homeTitle">🔥 محصولات فروشگاه</h3>
-    <div class="grid" id="homeGrid"></div>
-  </div>
+  <div class="page"><h3 class="ph">🔥 محصولات فروشگاه</h3><div class="grid" id="homeGrid"></div></div>
 </div>
 
 <!-- دسته‌بندی -->
@@ -101,7 +108,7 @@ button{cursor:pointer;font-family:inherit;border:none}
 
 <!-- سبد خرید -->
 <div id="p-cart" class="page hide">
-  <div id="cartLock" class="lock hide">🔒 برای فعال شدن خرید، ابتدا در بخش «حساب کاربری» تایید ثبت احوال و تایید آدرس سامانه املاک و اسکان را کامل کنید.</div>
+  <div id="cartLock" class="lock hide">🔒 برای فعال شدن خرید، ابتدا در بخش «حساب کاربری» تایید ثبت احوال و تایید آدرس املاک اسکان را کامل کنید.</div>
   <div class="box">
     <h3>🛒 سبد خرید</h3>
     <div id="cartList"></div>
@@ -111,27 +118,36 @@ button{cursor:pointer;font-family:inherit;border:none}
     </div>
     <div id="cartTot" style="line-height:2;font-size:12px;margin-top:6px"></div>
   </div>
+
   <div class="box">
-    <h3>🚚 حمل و ارسال درب منزل</h3>
-    <div class="two">
-      <select class="inp" id="shipCity" onchange="renderCart()"></select>
-      <select class="inp" id="shipType" onchange="renderCart()"><option value="شهر">شهر</option><option value="روستا">روستا</option></select>
-    </div>
-    <div id="shipInfo" style="font-size:11px;line-height:1.8;background:#faf5ff;border:1px solid #e2d5f8;border-radius:8px;padding:7px;margin-bottom:6px"></div>
+    <h3>📍 شهر و مقصد شما</h3>
+    <div style="font-size:11px;color:#666;margin-bottom:5px">🔍 شهر یا روستای خود را جستجو کنید:</div>
+    <input class="inp" id="custCity" placeholder="مثلاً: مشهد، کرج، اسالم، بندرلنگه..." oninput="searchCustCity()">
+    <div id="custSearchRes" style="margin-bottom:6px"></div>
+    <div id="routeBox" class="routebox hide"></div>
   </div>
+
+  <div class="box" id="driverBox">
+    <h3>🚗 انتخاب راننده (مثل اسنپ)</h3>
+    <div id="driverInfo" style="font-size:11px;color:#666;margin-bottom:6px">ابتدا شهر خود را جستجو کنید تا راننده‌های موجود با نرخ اختصاصی هر کدام نمایش داده شوند.</div>
+    <div id="driverList"></div>
+  </div>
+
   <div class="box">
     <h3>🎫 سبد کالای یارانه‌ای</h3>
     <div class="two">
       <input class="inp" id="hh" type="number" min="1" max="6" placeholder="تعداد نفرات خانوار" value="1">
       <button class="bp" onclick="addSubsidy()">➕ افزودن سبد به فاکتور</button>
     </div>
-    <div id="subInfo" style="font-size:11px;line-height:1.8;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:7px;margin-top:5px"></div>
+    <div id="subInfo" style="font-size:11px;line-height:1.8;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:7px;margin-top:5px">سهمیه کالابرگ: هر نفر ۲۵۰,۰۰۰ تومان ماهانه. پرداخت با کارتخوان (POS) در محل فعال است.</div>
   </div>
+
   <div class="box">
     <h3>💳 روش پرداخت</h3>
     <label style="display:flex;gap:6px;font-size:12px;margin-bottom:5px"><input type="radio" name="pay" value="online" checked> پرداخت آنلاین</label>
     <label style="display:flex;gap:6px;font-size:12px"><input type="radio" name="pay" value="pos"> پرداخت در محل با کارتخوان (POS)</label>
   </div>
+
   <div class="box">
     <h3>📍 اطلاعات ارسال</h3>
     <input class="inp" id="oName" placeholder="نام و نام خانوادگی">
@@ -162,7 +178,6 @@ button{cursor:pointer;font-family:inherit;border:none}
   </div>
   <div class="box">
     <h3>🛍️ بخش‌های حساب کاربری</h3>
-    <div class="mrow" onclick="showPage('logistics')"><span>🚚 حمل کالا و رانندگان</span><span>‹</span></div>
     <div class="mrow" onclick="showPage('cart')"><span>🎫 سبد کالای یارانه‌ای</span><span>‹</span></div>
     <div class="mrow" onclick="location.href='staff.html'"><span>👥 ورود کارکنان، راننده و ویزیتور</span><span>‹</span></div>
     <div class="mrow" onclick="showPage('admin')"><span>🔐 پنل مدیریت فروشگاه (مدیر)</span><span>‹</span></div>
@@ -187,6 +202,8 @@ button{cursor:pointer;font-family:inherit;border:none}
         <div><small>فروش</small><br><b id="stS">۰</b></div>
       </div>
       <button class="bp" style="background:#0f766e;margin-bottom:6px" onclick="location.href='staff.html'">👥 ورود کارکنان، راننده و ویزیتور</button>
+      <button class="bp" style="background:#7c3aed;margin-bottom:6px" onclick="showPage('reps')">🏪 مدیریت نمایندگان فروش</button>
+      <button class="bp" style="background:#0ea5e9;margin-bottom:6px" onclick="showPage('drivers')">🚗 مدیریت رانندگان (نرخ‌ها)</button>
       <button class="bs2" style="width:100%;background:#fee2e2;color:#991b1b" onclick="logoutAdmin()">🚪 خروج از پنل مدیر</button>
     </div>
   </div>
@@ -221,28 +238,88 @@ button{cursor:pointer;font-family:inherit;border:none}
   </div>
 </div>
 
-<!-- حمل و رانندگان -->
-<div id="p-logistics" class="page hide">
-  <h3 class="ph">🚚 حمل کالا و رانندگان</h3>
-  <div class="box">
-    <h3>🧑‍✈️ مشخصات راننده</h3>
-    <input class="inp" id="dName" placeholder="نام راننده" value="علی رضایی">
-    <input class="inp" id="dPlate" placeholder="پلاک" value="۱۲ ب ۳۴۵ ایران ۱۱">
-    <input class="inp" id="dPhone" placeholder="تلفن" value="۰۹۱۲۱۱۱۱۱۱۱">
-    <button class="bp" onclick="saveDrv()">ذخیره راننده</button>
+<!-- مدیریت نمایندگان -->
+<div id="p-reps" class="page hide">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <h3 class="ph" style="margin:0">🏪 مدیریت نمایندگان فروش</h3>
+    <button class="bs2" onclick="showPage('admin')">⬅ پنل</button>
   </div>
   <div class="box">
-    <h3>🗺️ نرخ حمل شهر/روستا</h3>
+    <h3 id="repFormTitle">➕ افزودن نماینده جدید</h3>
+    <input class="inp" id="repName" placeholder="نام نماینده / فروشگاه">
+    <input class="inp" id="repPhone" placeholder="تلفن نماینده">
     <div class="two">
-      <input class="inp" id="srCity" placeholder="نام شهر/روستا">
-      <select class="inp" id="srType"><option value="شهر">شهر</option><option value="روستا">روستا</option></select>
-      <input class="inp" id="srFee" type="number" placeholder="هزینه حمل">
-      <input class="inp" id="srDrv" placeholder="راننده منطقه">
+      <input class="inp" id="repProvince" placeholder="استان">
+      <input class="inp" id="repCity" placeholder="شهر">
     </div>
-    <button class="bp" onclick="addRate()">➕ ذخیره نرخ</button>
-    <div id="ratesList" style="margin-top:6px"></div>
+    <div style="font-size:11px;color:#666;margin:4px 0">🔍 موقعیت روی نقشه:</div>
+    <input class="inp" id="repLocSearch" placeholder="جستجوی موقعیت..." oninput="searchRepLoc()">
+    <div id="repLocRes" style="margin-bottom:6px"></div>
+    <div id="repLocInfo" style="font-size:11px;color:#166534;margin-bottom:6px"></div>
+    <div class="two">
+      <input class="inp" id="repDriver" placeholder="نام راننده منطقه">
+      <input class="inp" id="repDriverPhone" placeholder="تلفن راننده">
+    </div>
+    <div class="two">
+      <input class="inp" id="repBaseFee" type="number" placeholder="هزینه پایه" value="50000">
+      <input class="inp" id="repPerKm" type="number" placeholder="هزینه هر کیلومتر" value="3000">
+    </div>
+    <div class="two">
+      <input class="inp" id="repMaxDist" type="number" placeholder="حداکثر فاصله (کیلومتر)" value="30">
+      <input class="inp" id="repNote" placeholder="توضیحات">
+    </div>
+    <button class="bp" onclick="saveRep()">ذخیره نماینده</button>
+    <button class="bs2 hide" id="repCancel" style="width:100%;margin-top:6px" onclick="resetRepForm()">لغو ویرایش</button>
   </div>
-  <div class="box"><h3>📦 سفارش‌های حمل</h3><div id="shipList"></div></div>
+  <div class="box"><h3>📋 لیست نمایندگان</h3><div id="repList"></div></div>
+</div>
+
+<!-- مدیریت رانندگان -->
+<div id="p-drivers" class="page hide">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <h3 class="ph" style="margin:0">🚗 مدیریت رانندگان و نرخ‌ها</h3>
+    <button class="bs2" onclick="showPage('admin')">⬅ پنل</button>
+  </div>
+  <div class="box">
+    <h3 id="drvFormTitle">➕ افزودن راننده جدید</h3>
+    <div class="two">
+      <input class="inp" id="drvName" placeholder="نام و نام خانوادگی">
+      <input class="inp" id="drvPhone" placeholder="شماره تماس">
+    </div>
+    <div class="two">
+      <input class="inp" id="drvCar" placeholder="مدل ماشین (پژو 405 سفید)">
+      <input class="inp" id="drvPlate" placeholder="پلاک">
+    </div>
+    <div class="two">
+      <input class="inp" id="drvCity" placeholder="شهر/منطقه فعالیت">
+      <select class="inp" id="drvType">
+        <option value="سواری">سواری</option>
+        <option value="وانت">وانت</option>
+        <option value="موتور">موتور</option>
+        <option value="کامیونت">کامیونت</option>
+      </select>
+    </div>
+    <div class="two">
+      <input class="inp" id="drvIcon" placeholder="ایموجی (🧑‍✈️)" value="🧑‍✈️">
+      <input type="file" id="drvFile" accept="image/*" onchange="pickDrvImg(event)" style="font-size:11px;padding:5px;margin-bottom:6px">
+    </div>
+    <div id="drvPrev" style="width:60px;height:60px;border:1px solid #d8b4fe;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:6px;font-size:26px">🧑‍✈️</div>
+    <div class="three">
+      <input class="inp" id="drvBaseFee" type="number" placeholder="پایه (تومان)" value="30000">
+      <input class="inp" id="drvPerKm" type="number" placeholder="هر کیلومتر" value="2500">
+      <input class="inp" id="drvFreeKm" type="number" placeholder="کیلومتر رایگان" value="3">
+    </div>
+    <div class="three">
+      <input class="inp" id="drvMinFee" type="number" placeholder="حداقل کرایه" value="40000">
+      <input class="inp" id="drvMaxDist" type="number" placeholder="حداکثر مسافت (km)" value="40">
+      <input class="inp" id="drvRating" type="number" step="0.1" min="1" max="5" placeholder="امتیاز" value="4.5">
+    </div>
+    <input class="inp" id="drvCoverage" placeholder="شهرهای تحت پوشش (با ویرگول جدا کنید — خالی = همه‌جا)">
+    <input class="inp" id="drvFeatures" placeholder="امکانات (یخچال، باربری، ...)">
+    <button class="bp" onclick="saveDriver()">ذخیره راننده</button>
+    <button class="bs2 hide" id="drvCancel" style="width:100%;margin-top:6px" onclick="resetDrvForm()">لغو ویرایش</button>
+  </div>
+  <div class="box"><h3>📋 لیست رانندگان</h3><div id="drvList"></div></div>
 </div>
 
 <!-- ناوبری -->
@@ -259,7 +336,7 @@ button{cursor:pointer;font-family:inherit;border:none}
   <div class="ov" onclick="closeInv()"></div>
   <div class="sheet">
     <div class="hnd"></div>
-    <div class="shead"><button class="sx" onclick="closeInv()">✕</button><div class="stitle">🧾 فاکتور فروش</div><div style="width:24px"></div></div>
+    <div class="shead"><button class="sx" onclick="closeInv()">✕</button><div class="stitle">🧾 فاکتور فروش<small>هوشمند بازار</small></div><div style="width:24px"></div></div>
     <div id="invBody" style="font-size:12px;line-height:1.9"></div>
     <div class="two" style="margin-top:8px">
       <button class="bp" onclick="window.print()">🖨️ چاپ</button>
@@ -296,8 +373,22 @@ var DS=[
  {id:'sub4',name:'تخم مرغ ۱۰ عددی',price:25000,icon:'🥚',quota:1},
  {id:'sub5',name:'ماکارونی ۷۰۰ گرم',price:10000,icon:'🍝',quota:1}
 ];
+var REPS_DEFAULT=[
+ {id:'r1',name:'نماینده تهران مرکز',province:'تهران',city:'تهران',lat:35.6892,lng:51.3890,phone:'021-12345678',driver:'علی رضایی',driverPhone:'09121111111',baseFee:50000,perKm:3000,maxDistance:30,active:true,note:'ارسال ۳ ساعته'},
+ {id:'r2',name:'نماینده مشهد',province:'خراسان رضوی',city:'مشهد',lat:36.2605,lng:59.6168,phone:'051-12345678',driver:'رضا کریمی',driverPhone:'09151111111',baseFee:60000,perKm:3500,maxDistance:40,active:true,note:'ارسال روزانه'},
+ {id:'r3',name:'نماینده اصفهان',province:'اصفهان',city:'اصفهان',lat:32.6546,lng:51.6680,phone:'031-12345678',driver:'مهدی صادقی',driverPhone:'09131111111',baseFee:55000,perKm:3200,maxDistance:35,active:true,note:'ارسال ۲۴ ساعته'},
+ {id:'r4',name:'نماینده شیراز',province:'فارس',city:'شیراز',lat:29.5918,lng:52.5837,phone:'071-12345678',driver:'کاظم نوری',driverPhone:'09171111111',baseFee:55000,perKm:3200,maxDistance:35,active:true,note:'ارسال روزانه'},
+ {id:'r5',name:'نماینده کرج',province:'البرز',city:'کرج',lat:35.8355,lng:50.9920,phone:'026-12345678',driver:'حسن محمدی',driverPhone:'09101111111',baseFee:50000,perKm:3000,maxDistance:25,active:true,note:'تحویل ۳ ساعته'}
+];
+var DRIVERS_DEFAULT=[
+ {id:'d1',name:'علی رضایی',icon:'🧑‍✈️',img:'',car:'پژو 405 سفید',plate:'12 ب 345 ایران 11',phone:'09121111111',rating:4.8,reviews:124,vtype:'سواری',city:'تهران',baseFee:30000,perKm:2500,freeKm:3,minFee:40000,maxDistance:50,coverage:'تهران، کرج',features:'باربری سبک',active:true},
+ {id:'d2',name:'حسن محمدی',icon:'👨‍✈️',img:'',car:'وانت نیسان آبی',plate:'25 ج 678 ایران 11',phone:'09122222222',rating:4.6,reviews:89,vtype:'وانت',city:'کرج',baseFee:50000,perKm:3500,freeKm:5,minFee:60000,maxDistance:80,coverage:'',features:'باربری سنگین، یخچال',active:true},
+ {id:'d3',name:'رضا کریمی',icon:'🚴',img:'',car:'موتور پیک هوندا',plate:'',phone:'09133333333',rating:4.9,reviews:210,vtype:'موتور',city:'تهران',baseFee:20000,perKm:1500,freeKm:2,minFee:25000,maxDistance:15,coverage:'تهران',features:'ارسال سریع',active:true},
+ {id:'d4',name:'مهدی صادقی',icon:'🧑‍✈️',img:'',car:'سمند LX نقره‌ای',plate:'44 د 901 ایران 11',phone:'09144444444',rating:4.7,reviews:156,vtype:'سواری',city:'اصفهان',baseFee:35000,perKm:2800,freeKm:3,minFee:45000,maxDistance:60,coverage:'اصفهان، شهرضا، نجف‌آباد',features:'تهویه، موزیک',active:true},
+ {id:'d5',name:'کاظم نوری',icon:'🧑‍✈️',img:'',car:'پژو پارس سفید',plate:'77 ه 234 ایران 11',phone:'09155555555',rating:4.5,reviews:67,vtype:'سواری',city:'شیراز',baseFee:32000,perKm:2600,freeKm:3,minFee:42000,maxDistance:40,coverage:'',features:'باربری سبک',active:true}
+];
 
-var P=ld('sbp',null),C=ld('sbc',[]),O=ld('sbo',[]),SH=ld('sbs',[]),SR=ld('sbrt',null),ACC=ld('sba',[]);
+var P=ld('sbp',null),C=ld('sbc',[]),O=ld('sbo',[]),SH=ld('sbs',[]),REPS=ld('sbreps',null),DRIVERS=ld('sbdrivers',null),custLoc=ld('sbcustloc',null),selectedDriverId=ld('sbseldrv',null);
 if(!P){
  P=[
   {id:1,name:'اسکاج جگیر',mainCat:'سلولزی',subCat:'دستمال کاغذی',price:100000,old:120000,buyPrice:85000,qty:40,unit:'عدد',icon:'🧽',img:''},
@@ -308,10 +399,13 @@ if(!P){
  ];
  sv('sbp',P);
 }
-if(!SR){SR=[{cid:'1',city:'تهران',type:'شهر',fee:50000,drv:'علی رضایی'},{cid:'2',city:'تهران',type:'روستا',fee:80000,drv:'حسن محمدی'},{cid:'3',city:'سایر شهرها',type:'شهر',fee:120000,drv:'پیک منطقه'},{cid:'4',city:'سایر روستاها',type:'روستا',fee:150000,drv:'پیک روستایی'}];sv('sbrt',SR)}
+if(!REPS){REPS=REPS_DEFAULT.slice();sv('sbreps',REPS)}
+if(!DRIVERS){DRIVERS=DRIVERS_DEFAULT.slice();sv('sbdrivers',DRIVERS)}
 
 var curMain='همه',curSub='همه',discPct=0,tmpImg='',editingId=null,isAdmin=false,taps=0,tapT=null;
-function saveAll(){sv('sbp',P);sv('sbc',C);sv('sbo',O);sv('sbs',SH);sv('sbrt',SR);sv('sba',ACC)}
+var editingRep=null,pendingRepLoc=null,editingDrv=null,drvImgTmp='';
+
+function saveAll(){sv('sbp',P);sv('sbc',C);sv('sbo',O);sv('sbs',SH);sv('sbreps',REPS);sv('sbdrivers',DRIVERS);sv('sbseldrv',selectedDriverId)}
 function getItem(id){if(typeof id==='string'&&id.indexOf('sub')===0)return DS.find(function(x){return x.id===id});return P.find(function(x){return x.id===id})}
 
 function profileOk(){return localStorage.getItem('sbv1')==='true'&&localStorage.getItem('sbv2')==='true'}
@@ -342,17 +436,182 @@ function verifySakan(){
  updateProfileUI();alert('🏛️ آدرس تایید شد؛ خرید فعال شد');
 }
 
+/* فاصله */
+function distanceKm(lat1,lng1,lat2,lng2){
+ var R=6371,dLat=(lat2-lat1)*Math.PI/180,dLng=(lng2-lng1)*Math.PI/180;
+ var a=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)*Math.sin(dLng/2);
+ return 2*R*Math.asin(Math.sqrt(a));
+}
+function findNearestRep(lat,lng){
+ var best=null,bestD=Infinity;
+ REPS.filter(function(r){return r.active!==false}).forEach(function(r){
+  var d=distanceKm(lat,lng,Number(r.lat),Number(r.lng));
+  if(d<bestD){bestD=d;best=r}
+ });
+ return best?{rep:best,distance:bestD}:null;
+}
+function calculateRepFee(rep,dist){
+ var base=Number(rep.baseFee||50000),perKm=Number(rep.perKm||3000);
+ var freeKm=5;
+ var fee=base+Math.max(0,dist-freeKm)*perKm;
+ var maxD=Number(rep.maxDistance||30);
+ if(maxD>0&&dist>maxD)fee+=(dist-maxD)*perKm;
+ return Math.round(fee/1000)*1000;
+}
+
+/* نرخ راننده */
+function driverFee(drv,dist){
+ var base=Number(drv.baseFee||30000),perKm=Number(drv.perKm||2500);
+ var freeKm=Number(drv.freeKm||0),minFee=Number(drv.minFee||0);
+ var fee=base+Math.max(0,dist-freeKm)*perKm;
+ if(fee<minFee)fee=minFee;
+ return Math.round(fee/1000)*1000;
+}
+function driverCovers(drv,cities){
+ var cov=(drv.coverage||'').trim();
+ if(!cov)return true;
+ var list=cov.split(/[،,]/).map(function(x){return x.trim()});
+ return cities.some(function(c){return list.indexOf(c)>-1});
+}
+function availableDrivers(sh){
+ if(!sh||!sh.rep)return [];
+ var cities=[custLoc.city,sh.rep.city];
+ return DRIVERS.filter(function(d){
+  if(d.active===false)return false;
+  if(!driverCovers(d,cities))return false;
+  var maxD=Number(d.maxDistance||0);
+  if(maxD>0&&sh.distance>maxD)return false;
+  return true;
+ });
+}
+function driverETA(drv,dist){
+ var speed=Number(drv.vtype==='موتور'?30:(drv.vtype==='وانت'?25:35));
+ var mins=Math.round((dist/speed)*60)+10;
+ return mins;
+}
+
+/* Ship */
+function getShip(){
+ if(!custLoc)return {city:'—',type:'—',fee:0,rep:null,noRep:true,distance:0,drv:'',ph:'',note:''};
+ var nearest=findNearestRep(custLoc.lat,custLoc.lng);
+ if(!nearest)return {city:custLoc.city,type:custLoc.type,fee:0,rep:null,noRep:true,distance:0,drv:'',ph:'',note:''};
+ var rep=nearest.rep,dist=nearest.distance;
+ var fee=calculateRepFee(rep,dist);
+ var chosen=selectedDriverId?DRIVERS.find(function(x){return x.id===selectedDriverId}):null;
+ if(chosen){
+  var avail=availableDrivers({rep:rep,distance:dist});
+  if(avail.some(function(x){return x.id===chosen.id})){
+   fee=driverFee(chosen,dist);
+   return {city:custLoc.city,type:custLoc.type,fee:fee,distance:dist,rep:rep,repName:rep.name,repCity:rep.city,repPhone:rep.phone,drv:chosen.name,drvPhone:chosen.phone,drvCar:chosen.car,drvPlate:chosen.plate,drvRating:chosen.rating,drvIcon:chosen.icon,drvImg:chosen.img,drvId:chosen.id,drvEta:driverETA(chosen,dist),note:'ارسال با '+chosen.name+' از '+rep.name+' — '+Math.round(dist)+' کیلومتر'};
+  }
+  selectedDriverId=null;sv('sbseldrv',null);
+ }
+ return {city:custLoc.city,type:custLoc.type,fee:fee,distance:dist,rep:rep,repName:rep.name,repCity:rep.city,repPhone:rep.phone,drv:rep.driver||'پیک نماینده',drvPhone:rep.driverPhone||'—',note:'ارسال از '+rep.name+' — '+Math.round(dist)+' کیلومتر'};
+}
+
+/* جستجوی شهر */
+var _custT=null;
+function searchCustCity(){
+ clearTimeout(_custT);
+ _custT=setTimeout(async function(){
+  var q=$('custCity').value.trim(),box=$('custSearchRes');
+  if(q.length<2){box.innerHTML='';return}
+  box.innerHTML='<div style="font-size:11px;color:#888">در حال جستجو...</div>';
+  try{
+   var r=await fetch('https://nominatim.openstreetmap.org/search?q='+encodeURIComponent(q)+'&countrycodes=ir&format=json&limit=10&addressdetails=1&accept-language=fa',{headers:{'User-Agent':'HoshmandBazar/1.0'}});
+   var data=await r.json();
+   window._custData=data;
+   if(!data.length){box.innerHTML='<div style="font-size:11px;color:#888">نتیجه‌ای یافت نشد</div>';return}
+   box.innerHTML=data.map(function(x,i){
+    var name=x.display_name.split(',')[0];
+    var isV=x.type==='village'||x.type==='hamlet';
+    return '<div class="accrow" onclick="pickCustCity('+i+')">📍 <b>'+esc(name)+'</b> — '+(isV?'روستا':'شهر')+'</div>';
+   }).join('');
+  }catch(e){box.innerHTML='<div style="font-size:11px;color:#dc2626">خطا در جستجو</div>'}
+ },600);
+}
+function pickCustCity(i){
+ var data=window._custData,r=data&&data[i];if(!r)return;
+ var name=r.display_name.split(',')[0];
+ var isV=r.type==='village'||r.type==='hamlet';
+ custLoc={city:name,lat:parseFloat(r.lat),lng:parseFloat(r.lon),type:isV?'روستا':'شهر',display:r.display_name};
+ sv('sbcustloc',custLoc);
+ selectedDriverId=null;sv('sbseldrv',null);
+ $('custCity').value='';
+ $('custSearchRes').innerHTML='';
+ renderCart();
+ renderRouteBox();
+ renderDrivers();
+}
+
+/* نمایش مسیر و رانندگان */
+function renderRouteBox(){
+ var rb=$('routeBox');if(!rb)return;
+ if(!custLoc){rb.classList.add('hide');return}
+ var sh=getShip();
+ if(sh.noRep){rb.classList.remove('hide');rb.innerHTML='⚠️ متأسفانه نماینده‌ای در نزدیکی مقصد شما یافت نشد.';return}
+ rb.classList.remove('hide');
+ rb.innerHTML='📍 <b>مسیر ارسال:</b><br>'+
+  '🏪 از: <b>'+esc(sh.repName)+'</b> ('+esc(sh.repCity)+')<br>'+
+  '🏠 تا: <b>'+esc(custLoc.city)+'</b> ('+esc(custLoc.type)+')<br>'+
+  '📏 فاصله: <b>'+Math.round(sh.distance)+' کیلومتر</b>'+
+  (sh.drvId?'<br>🚗 راننده انتخاب‌شده: <b>'+esc(sh.drv)+'</b>':'<br><span style="color:#dc2626">⚠️ هنوز راننده‌ای انتخاب نکرده‌اید</span>');
+}
+function renderDrivers(){
+ var box=$('driverList'),info=$('driverInfo');
+ if(!custLoc){info.innerText='ابتدا شهر خود را جستجو کنید تا راننده‌های موجود با نرخ اختصاصی هر کدام نمایش داده شوند.';box.innerHTML='';return}
+ var sh=getShip();
+ if(sh.noRep){info.innerText='نماینده‌ای در نزدیکی شما یافت نشد.';box.innerHTML='';return}
+ var avail=availableDrivers(sh);
+ if(!avail.length){info.innerText='⚠️ برای این مسیر راننده‌ای با پوشش شما یافت نشد. با پشتیبانی تماس بگیرید.';box.innerHTML='';return}
+ info.innerHTML='📊 '+avail.length.toLocaleString('fa-IR')+' راننده موجود برای مسیر '+esc(sh.repCity)+' → '+esc(custLoc.city)+' ('+Math.round(sh.distance)+' کیلومتر). یکی را انتخاب کنید:';
+ box.innerHTML=avail.map(function(d){
+  var fee=driverFee(d,sh.distance);
+  var eta=driverETA(d,sh.distance);
+  var sel=(selectedDriverId===d.id);
+  var icon=d.img?'<img src="'+d.img+'">':(d.icon||'🧑‍✈️');
+  var stars='';
+  var r=Number(d.rating||4.5);
+  for(var i=1;i<=5;i++)stars+=(i<=Math.round(r)?'★':'☆');
+  return '<div class="drvcard '+(sel?'sel':'')+'" onclick="selectDriver(\''+d.id+'\')">'+
+   '<div class="drvic">'+icon+'</div>'+
+   '<div class="drvinfo">'+
+    '<div class="nm">'+esc(d.name)+' <span style="font-size:10px;color:#888">('+esc(d.vtype||'سواری')+')</span></div>'+
+    '<div class="rt">'+stars+' <span style="color:#666;font-weight:normal">'+r+' ('+Number(d.reviews||0)+' نظر)</span></div>'+
+    '<div>🚗 '+esc(d.car||'—')+' | '+esc(d.plate||'—')+'</div>'+
+    '<div>📍 '+esc(d.city||'—')+(d.coverage?' — پوشش: '+esc(d.coverage):'')+'</div>'+
+    (d.features?'<div>✨ '+esc(d.features)+'</div>':'')+
+    '<div>⏱ زمان تقریبی: ~'+eta.toLocaleString('fa-IR')+' دقیقه</div>'+
+   '</div>'+
+   '<div class="drvprice">'+
+    '<b>'+fmt(fee)+'</b>'+
+    '<button class="selbtn '+(sel?'':'pick')+'" onclick="event.stopPropagation();selectDriver(\''+d.id+'\')">'+(sel?'✅ انتخاب شد':'انتخاب')+'</button>'+
+   '</div>'+
+  '</div>';
+ }).join('');
+}
+function selectDriver(id){
+ selectedDriverId=id;sv('sbseldrv',id);
+ renderDrivers();
+ renderCart();
+ renderRouteBox();
+ var d=DRIVERS.find(function(x){return x.id===id});
+ if(d)alert('🚗 راننده انتخاب شد:\n'+d.name+'\n'+d.car+' — '+d.plate+'\nتلفن: '+d.phone);
+}
+
 function showPage(p){
- ['home','cats','cart','profile','admin','logistics'].forEach(function(x){var el=$('p-'+x);if(el)el.classList.add('hide')});
+ if((p==='reps'||p==='drivers')&&!isAdmin){alert('فقط مدیر');p='admin'}
+ ['home','cats','cart','profile','admin','reps','drivers','logistics'].forEach(function(x){var el=$('p-'+x);if(el)el.classList.add('hide')});
  $('p-'+p).classList.remove('hide');
  document.querySelectorAll('.nbtn').forEach(function(b){b.classList.remove('act')});
  var nb=$('n-'+p);if(nb)nb.classList.add('act');
  window.scrollTo(0,0);
  if(p==='home')renderHome();
  if(p==='cats'){renderChips();renderCatGrid()}
- if(p==='cart'){initShip();renderCart();renderSubInfo()}
+ if(p==='cart'){renderCart();renderRouteBox();renderDrivers()}
  if(p==='profile')updateProfileUI();
- if(p==='logistics'){renderRates();renderShip()}
+ if(p==='reps')renderReps();
+ if(p==='drivers')renderDrvList();
  updateBadge();
 }
 function goCat(c){curMain=c;curSub='همه';showPage('cats')}
@@ -396,16 +655,6 @@ function updateBadge(){
  $('cnt').innerText=c.toLocaleString('fa-IR');$('navBadge').innerText=c.toLocaleString('fa-IR');
 }
 function applyCoupon(){discPct=$('coupon').value.trim().toUpperCase()==='HOSH10'?10:0;alert(discPct?'۱۰٪ اعمال شد':'کد نامعتبر');renderCart()}
-function getShip(){
- var city=$('shipCity')?$('shipCity').value:'تهران',type=$('shipType')?$('shipType').value:'شهر';
- var r=SR.find(function(x){return x.city===city&&x.type===type})||SR.find(function(x){return x.city==='سایر شهرها'&&x.type===type})||{fee:100000,drv:'پیک'};
- return {city:city,type:type,fee:Number(r.fee),drv:r.drv};
-}
-function initShip(){
- var sel=$('shipCity');if(!sel)return;
- var cities=[];SR.forEach(function(r){if(cities.indexOf(r.city)<0)cities.push(r.city)});
- sel.innerHTML=cities.map(function(c){return '<option>'+esc(c)+'</option>'}).join('');
-}
 function renderCart(){
  var box=$('cartList');
  if(!C.length){box.innerHTML='<p style="color:#888">سبد خالی است</p>';$('cartTot').innerHTML='';return}
@@ -416,9 +665,7 @@ function renderCart(){
   return '<div class="row"><span>'+esc(p.name)+' × '+i.qty+'</span><span>'+fmt(line)+' <button class="bs2" style="padding:2px 6px" onclick="rmCart(\''+i.id+'\')">حذف</button></span></div>';
  }).join('');
  var off=Math.round(goods*discPct/100),sh=getShip(),tot=goods+sub+sh.fee-off;
- $('cartTot').innerHTML='<div>جمع اقلام: '+fmt(goods)+'</div><div>یارانه‌ای: '+fmt(sub)+'</div><div>حمل ('+sh.city+' - '+sh.type+'): '+fmt(sh.fee)+'</div><div>تخفیف: '+fmt(off)+'</div><b style="color:#6b21a8;font-size:14px">قابل پرداخت: '+fmt(tot)+'</b>';
- $('shipInfo').innerHTML='🚚 '+sh.city+' ('+sh.type+') | هزینه: '+fmt(sh.fee)+' | راننده: '+esc(sh.drv||'پیک');
- renderSubInfo();
+ $('cartTot').innerHTML='<div>جمع اقلام: '+fmt(goods)+'</div><div>یارانه‌ای: '+fmt(sub)+'</div><div>🚗 کرایه راننده'+(sh.drvId?' ('+esc(sh.drv)+')':'')+': '+fmt(sh.fee)+'</div><div>تخفیف: '+fmt(off)+'</div><b style="color:#6b21a8;font-size:14px">قابل پرداخت: '+fmt(tot)+'</b>';
 }
 function rmCart(id){C=C.filter(function(x){return String(x.id)!==String(id)});sv('sbc',C);updateBadge();renderCart()}
 function addSubsidy(){
@@ -427,32 +674,62 @@ function addSubsidy(){
  DS.forEach(function(it){var ex=C.find(function(x){return x.id===it.id});if(ex)ex.qty+=it.quota*hh;else C.push({id:it.id,qty:it.quota*hh,sub:true})});
  sv('sbc',C);updateBadge();renderCart();alert('سبد یارانه‌ای اضافه شد');
 }
-function renderSubInfo(){
- $('subInfo').innerHTML='سهمیه کالابرگ: هر نفر ۲۵۰,۰۰۰ تومان ماهانه (برنج، روغن، مرغ، تخم‌مرغ، ماکارونی). پرداخت در محل با POS فعال است.';
-}
 function submitOrder(){
  if(!profileOk())return alert('ابتدا حساب کاربری تایید شود');
  if(!C.length)return alert('سبد خالی است');
+ if(!custLoc)return alert('لطفاً شهر خود را جستجو و انتخاب کنید');
+ var sh=getShip();
+ if(sh.noRep)return alert('نماینده‌ای در نزدیکی شما یافت نشد');
+ if(!selectedDriverId)return alert('لطفاً یکی از راننده‌ها را انتخاب کنید');
  var n=$('oName').value.trim()||localStorage.getItem('sbun')||'';
  var ph=$('oPhone').value.trim()||localStorage.getItem('sbup')||'';
  var ad=$('oAddr').value.trim()||localStorage.getItem('sbsa')||'';
  if(!n||!ph||!ad)return alert('نام، تلفن و آدرس را وارد کنید');
- var sh=getShip(),pay=(document.querySelector('input[name="pay"]:checked')||{}).value||'online';
+ var pay=(document.querySelector('input[name="pay"]:checked')||{}).value||'online';
  var goods=0,sub=0,items=[];
  C.forEach(function(i){var p=getItem(i.id);if(!p)return;var line=p.price*i.qty;if(i.sub)sub+=line;else goods+=line;items.push({id:i.id,name:p.name,price:p.price,qty:i.qty,sub:!!i.sub})});
  var disc=Math.round(goods*discPct/100),total=goods+sub+sh.fee-disc,id=Date.now();
- var order={id:id,cust:n,phone:ph,addr:ad,del:'زمان توافقی',items:items,goods:goods,sub:sub,ship:sh.fee,disc:disc,total:total,city:sh.city,type:sh.type,drvName:sh.drv,pay:pay,date:new Date().toLocaleDateString('fa-IR')};
+ var order={id:id,cust:n,phone:ph,addr:ad,del:'زمان توافقی',items:items,goods:goods,sub:sub,ship:sh.fee,disc:disc,total:total,city:sh.city,type:sh.type,repName:sh.repName,repCity:sh.repCity,repPhone:sh.repPhone,repDistance:sh.distance,drvId:sh.drvId,drvName:sh.drv,drvPhone:sh.drvPhone,drvCar:sh.drvCar,drvPlate:sh.drvPlate,drvRating:sh.drvRating,drvEta:sh.drvEta,pay:pay,date:new Date().toLocaleDateString('fa-IR')};
  O.unshift(order);
- SH.unshift({id:id,cust:n,phone:ph,addr:ad,total:total,ship:sh.fee,city:sh.city,type:sh.type,pay:pay,status:'در انتظار پذیرش راننده',drv:null});
+ SH.unshift({id:id,cust:n,phone:ph,addr:ad,total:total,ship:sh.fee,city:sh.city,type:sh.type,repName:sh.repName,repCity:sh.repCity,drvName:sh.drv,drvPhone:sh.drvPhone,pay:pay,status:'در انتظار پذیرش راننده',date:order.date});
  items.forEach(function(it){if(!it.sub){var pr=P.find(function(x){return x.id===it.id});if(pr&&pr.qty!=null)pr.qty=Math.max(0,Number(pr.qty)-it.qty)}});
- C=[];discPct=0;saveAll();updateBadge();renderCart();showPage('home');
- $('invBody').innerHTML='<b>فاکتور #'+String(id).slice(-5)+'</b><br>مشتری: '+esc(n)+'<br>آدرس: '+esc(ad)+'<br>حمل: '+fmt(sh.fee)+'<br>روش پرداخت: '+(pay==='pos'?'کارتخوان در محل':'آنلاین')+'<br><b>مبلغ کل: '+fmt(total)+'</b>';
+ var used=ld('sbused',{});
+ C=[];discPct=0;selectedDriverId=null;sv('sbseldrv',null);saveAll();
+ updateBadge();renderCart();showPage('home');
+ $('invBody').innerHTML=invHTML(order);
  $('invModal').classList.remove('hide');
 }
+function invHTML(o){
+ var items=(o.items||[]).map(function(it){return '<div class="invrow"><span>'+(it.sub?'یارانه‌ای ':'')+esc(it.name)+' × '+it.qty+'</span><span>'+fmt(it.price*it.qty)+'</span></div>'}).join('');
+ var drv='';
+ if(o.drvId){
+  drv='<div style="margin-top:6px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:8px;line-height:1.9">'+
+   '🚗 <b>راننده انتخاب‌شده:</b> '+esc(o.drvName||'—')+'<br>'+
+   '🚙 خودرو: '+esc(o.drvCar||'—')+' — پلاک: '+esc(o.drvPlate||'—')+'<br>'+
+   '📞 تلفن راننده: '+esc(o.drvPhone||'—')+'<br>'+
+   '⏱ زمان تقریبی تحویل: ~'+(o.drvEta||'—')+' دقیقه'+
+  '</div>';
+ }
+ return '<div style="font-weight:bold;color:#6b21a8">فاکتور #'+String(o.id).slice(-6)+' — '+esc(o.date)+'</div>'+
+  '<div>مشتری: <b>'+esc(o.cust)+'</b> | تلفن: '+esc(o.phone)+'</div>'+
+  '<div>آدرس: '+esc(o.addr)+'</div>'+
+  '<hr style="border:none;border-top:1px solid #e9d5ff;margin:6px 0">'+
+  items+
+  '<hr style="border:none;border-top:1px solid #e9d5ff;margin:6px 0">'+
+  '<div class="invrow"><span>جمع اقلام</span><span>'+fmt(o.goods)+'</span></div>'+
+  '<div class="invrow"><span>سبد یارانه‌ای</span><span>'+fmt(o.sub)+'</span></div>'+
+  '<div class="invrow"><span>🚗 کرایه حمل</span><span>'+fmt(o.ship)+'</span></div>'+
+  (o.disc?'<div class="invrow"><span>تخفیف</span><span>-'+fmt(o.disc)+'</span></div>':'')+
+  '<div class="invrow invtot"><span>مبلغ قابل پرداخت</span><span>'+fmt(o.total)+'</span></div>'+
+  '<div style="margin-top:6px;background:#faf5ff;border-radius:8px;padding:7px;line-height:1.9">'+
+   '🏪 نماینده مبدأ: <b>'+esc(o.repName||'—')+'</b> ('+esc(o.repCity||'—')+')<br>'+
+   '📍 فاصله: '+(o.repDistance?Math.round(o.repDistance)+' کیلومتر':'—')+'<br>'+
+   '💳 روش پرداخت: '+(o.pay==='pos'?'کارتخوان در محل (POS)':'آنلاین')+
+  '</div>'+drv;
+}
 function closeInv(){$('invModal').classList.add('hide')}
-function openMap(a){window.open('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(a),'_blank')}
 
-/* پنل مدیر + ویرایش کالا */
+/* پنل مدیر */
 function initCats(){
  var mc=$('npMain');if(!mc)return;
  mc.innerHTML=Object.keys(CATS).map(function(c){return '<option>'+esc(c)+'</option>'}).join('');
@@ -494,7 +771,7 @@ function renderAdminList(){
  $('stP').innerText=P.length.toLocaleString('fa-IR');$('stO').innerText=O.length.toLocaleString('fa-IR');$('stS').innerText=fmt(O.reduce(function(s,o){return s+Number(o.total||0)},0));
 }
 function setupAdmin(){
- var k=prompt('کد راه‌اندازی اولیه را وارد کنید:');if(k!==SETUP_KEY)return alert('کد نادرست است');
+ var k=prompt('کد راه‌اندازی اولیه:');if(k!=='HSB-2026-SETUP')return alert('کد نادرست است');
  var p=prompt('رمز قوی مدیر (حداقل ۸ کاراکتر):');if(!p||p.length<8)return alert('رمز حداقل ۸ کاراکتر');
  var pin=pinNorm(prompt('PIN ۶ رقمی:'));if(!/^\d{6}$/.test(pin))return alert('PIN باید ۶ رقم باشد');
  var s=Math.random().toString(36).slice(2);
@@ -510,25 +787,163 @@ function adminLogin(){
 }
 function logoutAdmin(){isAdmin=false;$('loginArea').classList.remove('hide');$('adminArea').classList.add('hide');$('adminTools').classList.add('hide')}
 
+/* نمایندگان */
+var _repT=null;
+function searchRepLoc(){
+ clearTimeout(_repT);
+ _repT=setTimeout(async function(){
+  var q=$('repLocSearch').value.trim(),box=$('repLocRes');
+  if(q.length<2){box.innerHTML='';return}
+  box.innerHTML='<div style="font-size:11px;color:#888">در حال جستجو...</div>';
+  try{
+   var r=await fetch('https://nominatim.openstreetmap.org/search?q='+encodeURIComponent(q)+'&countrycodes=ir&format=json&limit=8&addressdetails=1&accept-language=fa',{headers:{'User-Agent':'HoshmandBazar/1.0'}});
+   var data=await r.json();
+   window._repLocData=data;
+   if(!data.length){box.innerHTML='<div style="font-size:11px;color:#888">نتیجه‌ای یافت نشد</div>';return}
+   box.innerHTML=data.map(function(x,i){
+    return '<div class="accrow" onclick="pickRepLoc('+i+')">📍 <b>'+esc(x.display_name.split(',')[0])+'</b><br><small>'+esc(x.display_name)+'</small></div>';
+   }).join('');
+  }catch(e){box.innerHTML='<div style="font-size:11px;color:#dc2626">خطا در جستجو</div>'}
+ },600);
+}
+function pickRepLoc(i){
+ var data=window._repLocData,r=data&&data[i];if(!r)return;
+ pendingRepLoc={lat:parseFloat(r.lat),lng:parseFloat(r.lon)};
+ $('repLocInfo').innerHTML='✅ موقعیت انتخاب شد: '+r.display_name.split(',')[0]+' ('+r.lat.slice(0,6)+', '+r.lon.slice(0,6)+')';
+ $('repLocSearch').value='';
+ $('repLocRes').innerHTML='';
+}
+function saveRep(){
+ if(!isAdmin)return alert('فقط مدیر');
+ var name=$('repName').value.trim(),city=$('repCity').value.trim();
+ if(!name||!city)return alert('نام نماینده و شهر را وارد کنید');
+ if(!pendingRepLoc&&!editingRep)return alert('موقعیت روی نقشه را جستجو و انتخاب کنید');
+ var loc=pendingRepLoc||{lat:Number(editingRep.lat),lng:Number(editingRep.lng)};
+ var obj={
+  id:editingRep?editingRep.id:('r'+(Date.now()%100000)),
+  name:name,province:$('repProvince').value.trim()||city,city:city,
+  lat:loc.lat,lng:loc.lng,phone:$('repPhone').value.trim(),
+  driver:$('repDriver').value.trim()||'پیک نماینده',driverPhone:$('repDriverPhone').value.trim(),
+  baseFee:Number($('repBaseFee').value)||50000,perKm:Number($('repPerKm').value)||3000,
+  maxDistance:Number($('repMaxDist').value)||30,note:$('repNote').value.trim(),active:true
+ };
+ if(editingRep){var i=REPS.findIndex(function(x){return x.id===editingRep.id});if(i>-1)REPS[i]=obj;alert('ویرایش شد')}
+ else{REPS.push(obj);alert('نماینده اضافه شد')}
+ sv('sbreps',REPS);resetRepForm();renderReps();
+}
+function resetRepForm(){
+ editingRep=null;pendingRepLoc=null;
+ $('repFormTitle').innerText='➕ افزودن نماینده جدید';
+ $('repCancel').classList.add('hide');
+ ['repName','repPhone','repProvince','repCity','repLocSearch','repDriver','repDriverPhone','repNote'].forEach(function(id){$(id).value=''});
+ $('repBaseFee').value=50000;$('repPerKm').value=3000;$('repMaxDist').value=30;
+ $('repLocInfo').innerHTML='';$('repLocRes').innerHTML='';
+}
+function editRep(id){
+ if(!isAdmin)return alert('فقط مدیر');
+ var r=REPS.find(function(x){return x.id===id});if(!r)return;
+ editingRep=r;pendingRepLoc={lat:Number(r.lat),lng:Number(r.lng)};
+ $('repFormTitle').innerText='✏️ ویرایش نماینده: '+r.name;
+ $('repCancel').classList.remove('hide');
+ $('repName').value=r.name;$('repPhone').value=r.phone||'';$('repProvince').value=r.province||'';$('repCity').value=r.city||'';
+ $('repDriver').value=r.driver||'';$('repDriverPhone').value=r.driverPhone||'';
+ $('repBaseFee').value=r.baseFee||50000;$('repPerKm').value=r.perKm||3000;$('repMaxDist').value=r.maxDistance||30;$('repNote').value=r.note||'';
+ $('repLocInfo').innerHTML='موقعیت: '+r.city+' ('+Number(r.lat).toFixed(4)+', '+Number(r.lng).toFixed(4)+')';
+ window.scrollTo(0,120);
+}
+function delRep(id){
+ if(!isAdmin)return alert('فقط مدیر');
+ if(!confirm('این نماینده حذف شود؟'))return;
+ REPS=REPS.filter(function(x){return x.id!==id});sv('sbreps',REPS);renderReps();
+}
+function renderReps(){
+ if(!isAdmin)return;
+ $('repList').innerHTML=REPS.length?REPS.map(function(r){
+  return '<div class="row"><div style="flex:1"><b>'+esc(r.name)+'</b><br><small>'+esc(r.city)+' ('+esc(r.province)+') | '+esc(r.driver||'پیک')+' | پایه: '+fmt(r.baseFee)+' | هر کیلومتر: '+fmt(r.perKm)+' | حداکثر: '+Number(r.maxDistance).toLocaleString('fa-IR')+' km</small></div><div><button class="bs2" style="padding:4px 6px" onclick="editRep(\''+r.id+'\')">✏️</button> <button class="bs2" style="padding:4px 6px;background:#fee2e2;color:#991b1b" onclick="delRep(\''+r.id+'\')">🗑</button></div></div>';
+ }).join(''):'<p style="color:#888">نماینده‌ای ثبت نشده</p>';
+}
+
 /* رانندگان */
+function pickDrvImg(ev){
+ var f=ev.target.files[0];if(!f)return;
+ var r=new FileReader();r.onload=function(e){var im=new Image();im.onload=function(){var cv=document.createElement('canvas');var mx=200,w=im.width,h=im.height;if(w>h){h=Math.round(h*mx/w);w=mx}else{w=Math.round(w*mx/h);h=mx}cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);drvImgTmp=cv.toDataURL('image/jpeg',.7);$('drvPrev').innerHTML='<img src="'+drvImgTmp+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">'};im.src=e.target.result};r.readAsDataURL(f);
+}
+function saveDriver(){
+ if(!isAdmin)return alert('فقط مدیر');
+ var name=$('drvName').value.trim(),phone=$('drvPhone').value.trim();
+ if(!name||!phone)return alert('نام و تلفن راننده را وارد کنید');
+ var obj={
+  id:editingDrv?editingDrv.id:('d'+(Date.now()%100000)),
+  name:name,phone:phone,
+  car:$('drvCar').value.trim()||'—',plate:$('drvPlate').value.trim()||'—',
+  city:$('drvCity').value.trim()||'—',vtype:$('drvType').value,
+  icon:$('drvIcon').value.trim()||'🧑‍✈️',img:drvImgTmp||(editingDrv?editingDrv.img||'':''),
+  baseFee:Number($('drvBaseFee').value)||30000,
+  perKm:Number($('drvPerKm').value)||2500,
+  freeKm:Number($('drvFreeKm').value)||0,
+  minFee:Number($('drvMinFee').value)||0,
+  maxDistance:Number($('drvMaxDist').value)||40,
+  rating:Number($('drvRating').value)||4.5,
+  reviews:editingDrv?Number(editingDrv.reviews||0):Math.floor(Math.random()*50)+10,
+  coverage:$('drvCoverage').value.trim(),
+  features:$('drvFeatures').value.trim(),
+  active:true
+ };
+ if(editingDrv){var i=DRIVERS.findIndex(function(x){return x.id===editingDrv.id});if(i>-1)DRIVERS[i]=obj;alert('ویرایش شد')}
+ else{DRIVERS.push(obj);alert('راننده اضافه شد')}
+ sv('sbdrivers',DRIVERS);resetDrvForm();renderDrvList();
+}
+function resetDrvForm(){
+ editingDrv=null;drvImgTmp='';
+ $('drvFormTitle').innerText='➕ افزودن راننده جدید';
+ $('drvCancel').classList.add('hide');
+ ['drvName','drvPhone','drvCar','drvPlate','drvCity','drvCoverage','drvFeatures'].forEach(function(id){$(id).value=''});
+ $('drvIcon').value='🧑‍✈️';$('drvType').value='سواری';
+ $('drvBaseFee').value=30000;$('drvPerKm').value=2500;$('drvFreeKm').value=3;$('drvMinFee').value=40000;$('drvMaxDist').value=40;$('drvRating').value=4.5;
+ $('drvPrev').innerHTML='🧑‍✈️';
+}
+function editDriver(id){
+ if(!isAdmin)return alert('فقط مدیر');
+ var d=DRIVERS.find(function(x){return x.id===id});if(!d)return;
+ editingDrv=d;drvImgTmp=d.img||'';
+ $('drvFormTitle').innerText='✏️ ویرایش راننده: '+d.name;
+ $('drvCancel').classList.remove('hide');
+ $('drvName').value=d.name;$('drvPhone').value=d.phone||'';
+ $('drvCar').value=d.car||'';$('drvPlate').value=d.plate||'';
+ $('drvCity').value=d.city||'';$('drvType').value=d.vtype||'سواری';
+ $('drvIcon').value=d.icon||'🧑‍✈️';
+ $('drvBaseFee').value=d.baseFee||30000;$('drvPerKm').value=d.perKm||2500;$('drvFreeKm').value=d.freeKm||0;
+ $('drvMinFee').value=d.minFee||0;$('drvMaxDist').value=d.maxDistance||40;$('drvRating').value=d.rating||4.5;
+ $('drvCoverage').value=d.coverage||'';$('drvFeatures').value=d.features||'';
+ $('drvPrev').innerHTML=d.img?'<img src="'+d.img+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':(d.icon||'🧑‍✈️');
+ window.scrollTo(0,120);
+}
+function delDriver(id){
+ if(!isAdmin)return alert('فقط مدیر');
+ if(!confirm('این راننده حذف شود؟'))return;
+ DRIVERS=DRIVERS.filter(function(x){return x.id!==id});sv('sbdrivers',DRIVERS);renderDrvList();
+}
+function renderDrvList(){
+ if(!isAdmin)return;
+ $('drvList').innerHTML=DRIVERS.length?DRIVERS.map(function(d){
+  var icon=d.img?'<img src="'+d.img+'" style="width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-left:5px">':(d.icon||'🧑‍✈️');
+  return '<div class="row"><div style="flex:1"><span style="font-size:22px">'+icon+'</span> <b>'+esc(d.name)+'</b> <span style="font-size:10px;color:#888">('+esc(d.vtype||'')+')</span><br><small>'+esc(d.car||'')+' — '+esc(d.plate||'')+'<br>'+esc(d.city||'')+(d.coverage?' | پوشش: '+esc(d.coverage):'')+'<br>پایه: '+fmt(d.baseFee)+' | هر کیلومتر: '+fmt(d.perKm)+' | حداقل: '+fmt(d.minFee)+' | حداکثر: '+Number(d.maxDistance).toLocaleString('fa-IR')+' km | ⭐ '+d.rating+'</small></div><div><button class="bs2" style="padding:4px 6px" onclick="editDriver(\''+d.id+'\')">✏️</button> <button class="bs2" style="padding:4px 6px;background:#fee2e2;color:#991b1b" onclick="delDriver(\''+d.id+'\')">🗑</button></div></div>';
+ }).join(''):'<p style="color:#888">راننده‌ای ثبت نشده</p>';
+}
+
+/* راننده پیش‌فرض */
 function saveDrv(){sv('sbdrv',{name:$('dName').value,plate:$('dPlate').value,phone:$('dPhone').value});alert('ذخیره شد ✅')}
-function addRate(){
- var c=$('srCity').value.trim(),f=Number($('srFee').value);if(!c||!f)return alert('نام و هزینه');
- SR.push({cid:String(Date.now()),city:c,type:$('srType').value,fee:f,drv:$('srDrv').value||'پیک'});sv('sbrt',SR);renderRates();initShip();alert('نرخ ذخیره شد ✅');
-}
-function renderRates(){
- $('ratesList').innerHTML=SR.map(function(r,i){return '<div class="accrow">🚚 '+esc(r.city)+' ('+esc(r.type)+') — '+fmt(r.fee)+' | راننده: '+esc(r.drv||'—')+' <button class="bs2" style="padding:2px 5px" onclick="delRate('+i+')">حذف</button></div>'}).join('');
-}
-function delRate(i){SR.splice(i,1);sv('sbrt',SR);renderRates();initShip()}
 function renderShip(){
- $('shipList').innerHTML=SH.length?SH.map(function(s,i){return '<div class="accrow">#'+String(s.id).slice(-4)+' '+esc(s.cust)+' | '+esc(s.city)+' | '+fmt(s.total)+' | وضعیت: '+esc(s.status)+' <button class="bs2" style="padding:2px 5px" onclick="nextShip('+i+')">مرحله بعد</button></div>'}).join(''):'<p style="color:#888">سفارشی نیست</p>';
+ var list=$('shipList');if(!list)return;
+ list.innerHTML=SH.length?SH.map(function(s,i){return '<div class="accrow">#'+String(s.id).slice(-4)+' '+esc(s.cust)+' | '+(s.drvName?('🚗 '+esc(s.drvName)+' → '):'')+esc(s.city)+' | '+fmt(s.total)+' | '+esc(s.status)+' <button class="bs2" style="padding:2px 5px" onclick="nextShip('+i+')">مرحله بعد</button></div>'}).join(''):'<p style="color:#888">سفارشی نیست</p>';
 }
-function nextShip(i){var fl=['در انتظار پذیرش راننده','جمع‌آوری از فروشگاه','در مسیر تحویل','تحویل به مشتری'];var idx=fl.indexOf(SH[i].status);if(idx<fl.length-1)SH[i].status=fl[idx+1];sv('sbs',SH);renderShip()}
+function nextShip(i){var fl=['در انتظار پذیرش راننده','جمع‌آوری از نماینده','در مسیر تحویل','تحویل به مشتری'];var idx=fl.indexOf(SH[i].status);if(idx<fl.length-1)SH[i].status=fl[idx+1];sv('sbs',SH);renderShip()}
 
 function tapBanner(){taps++;clearTimeout(tapT);tapT=setTimeout(function(){taps=0},1500);if(taps>=5){taps=0;showPage('admin')}}
 
 /* شروع */
-renderHome();updateBadge();updateProfileUI();initShip();renderRates();renderShip();
+renderHome();updateBadge();updateProfileUI();renderShip();
+if(custLoc){renderRouteBox();renderDrivers()}
 </script>
 </body>
 </html>
