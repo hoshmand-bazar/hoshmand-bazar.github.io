@@ -2,48 +2,20 @@
   "id": "/?app=customer",
   "name": "هوشمند بازار",
   "short_name": "هوشمند بازار",
-  "description": "فروشگاه آنلاین هوشمند بازار — مواد غذایی، شوینده، بهداشتی و بیش از ۴۰ کالا",
+  "description": "فروشگاه آنلاین هوشمند بازار",
   "lang": "fa",
   "dir": "rtl",
   "start_url": "./index.html?app=customer",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
   "orientation": "portrait",
-  "background_color": "#f6f4fa",
+  "background_color": "#fff1f2",
   "theme_color": "#6b21a8",
   "prefer_related_applications": false,
   "icons": [
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-512-maskable.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
-  ],
-  "shortcuts": [
-    {
-      "name": "سبد خرید",
-      "short_name": "سبد",
-      "url": "./index.html#cart",
-      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
-    },
-    {
-      "name": "مترجم هوشمند",
-      "short_name": "مترجم",
-      "url": "./translate.html",
-      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
-    }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
