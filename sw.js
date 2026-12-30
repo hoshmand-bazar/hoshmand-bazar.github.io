@@ -1,13 +1,20 @@
-/* sw.js — Service Worker هوشمند بازار */
-const CACHE = 'hb-v1';
+/* sw.js - Service Worker بازار هوشمند */
+const CACHE = 'hb-v2';
 const CORE = [
   './',
   './index.html',
+  './admin.html',
   './staff.html',
   './translate.html',
   './tracking.html',
+  './security.js',
   './manifest-customer.json',
-  './manifest-admin.json'
+  './manifest-admin.json',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-512-maskable.png',
+  './icon-admin-192.png',
+  './icon-admin-512.png'
 ];
 
 self.addEventListener('install', (e) => {
