@@ -7,6 +7,8 @@
 <link rel="manifest" href="manifest-customer.json">
 <meta name="theme-color" content="#6b21a8">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:#f6f4fa;color:#2d1b4e;font-size:13px;padding-bottom:74px}
@@ -49,8 +51,8 @@ button{cursor:pointer;font-family:inherit;border:none}
 .bdg{position:absolute;top:0;right:2px;background:#d81b60;color:#fff;font-size:9px;padding:1px 4px;border-radius:9px;font-weight:bold}
 .lock{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:10px;padding:9px;font-size:11px;margin-bottom:9px;line-height:1.7}
 .ok{background:#dcfce7;border:1px solid #86efac;color:#166534;border-radius:10px;padding:9px;font-size:11px;margin-bottom:9px;line-height:1.7}
-.vb{background:#dcfce7;color:#166534;padding:3px 7px;border-radius:9px;font-size:10px;font-weight:bold;display:inline-block;margin-bottom:5px}
-.vp{background:#fef3c7;color:#92400e;padding:3px 7px;border-radius:9px;font-size:10px;font-weight:bold;display:inline-block;margin-bottom:5px}
+.vb{background:#dcfce7;color:#166534;padding:2px 8px;border-radius:8px;font-size:10px;font-weight:bold;display:inline-block}
+.vp{background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:8px;font-size:10px;font-weight:bold;display:inline-block}
 .mrow{display:flex;justify-content:space-between;align-items:center;padding:10px 3px;border-bottom:1px solid #f2ecfa;font-size:12px;font-weight:bold;cursor:pointer}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90}
 .sheet{position:fixed;bottom:0;right:0;left:0;background:#fff;border-radius:16px 16px 0 0;padding:11px 13px 16px;z-index:95;max-height:90vh;overflow-y:auto}
@@ -64,29 +66,44 @@ button{cursor:pointer;font-family:inherit;border:none}
 .kpi div{background:#faf5ff;border:1px solid #e9d5ff;border-radius:9px;padding:7px;font-size:11px}
 .kpi b{display:block;color:#6b21a8;font-size:12px;margin-top:2px}
 .accrow{background:#faf5ff;border:1px solid #ede9fe;border-radius:8px;padding:6px;margin-bottom:5px;font-size:11px;line-height:1.7;cursor:pointer}
-.repbox{font-size:11px;line-height:1.9;border-radius:8px;padding:8px;margin-top:5px}
-.repbox.ok{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534}
-.repbox.warn{background:#fef3c7;border:1px solid #fde68a;color:#92400e}
 .routebox{background:#eef2ff;border:1px solid #c7d2fe;border-radius:10px;padding:9px;margin-bottom:8px;font-size:12px;line-height:1.9}
 .routebox b{color:#3730a3}
 .drvcard{background:#fff;border:1.5px solid #e2d5f8;border-radius:12px;padding:10px;margin-bottom:8px;display:flex;gap:10px;align-items:center}
-.drvcard.sel{border-color:#16a34a;background:#f0fdf4;box-shadow:0 0 0 2px rgba(22,163,74,.2)}
+.drvcard.sel{border-color:#16a34a;background:#f0fdf4}
 .drvic{width:52px;height:52px;border-radius:50%;background:#f3e8ff;display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden;flex-shrink:0}
 .drvic img{width:100%;height:100%;object-fit:cover}
 .drvinfo{flex:1;font-size:11px;line-height:1.7}
 .drvinfo .nm{font-size:13px;font-weight:bold;color:#2d1b4e}
-.drvinfo .rt{color:#f59e0b;font-weight:bold}
 .drvprice{text-align:left;font-size:11px}
 .drvprice b{display:block;color:#6b21a8;font-size:14px;margin-bottom:4px}
 .selbtn{background:#16a34a;color:#fff;padding:6px 9px;border-radius:8px;font-size:10px;font-weight:bold;width:100%}
 .selbtn.pick{background:#6b21a8}
 .imgbox{background:#faf5ff;border:1px dashed #c084fc;border-radius:10px;padding:9px;margin-bottom:7px;text-align:center}
 .preview{width:78px;height:78px;margin:6px auto 0;border-radius:10px;background:#fff;border:1px solid #d8b4fe;display:flex;align-items:center;justify-content:center;font-size:28px;overflow:hidden}
-.secpanel{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:92%;max-width:420px;max-height:84vh;background:#0f172a;color:#e2e8f0;border-radius:14px;z-index:9991;overflow:hidden;border:1px solid #1e293b}
-.sechead{background:#0f766e;padding:10px;display:flex;justify-content:space-between;align-items:center;font-weight:bold;font-size:12px}
-.secbody{padding:11px;font-size:11px;overflow-y:auto;max-height:64vh}
-.secrow{background:#1e293b;border-radius:9px;padding:8px;margin-bottom:7px;display:flex;justify-content:space-between}
 .limitbadge{position:absolute;top:5px;left:5px;background:#fef3c7;color:#92400e;font-size:9px;padding:1px 5px;border-radius:6px;font-weight:bold}
+
+/* ====== استایل تب‌های حساب کاربری (مثل دیجی‌کالا) ====== */
+.prof-tabs{display:flex;background:#fff;border-bottom:1px solid #eee;position:sticky;top:42px;z-index:30}
+.ptab{flex:1;text-align:center;padding:11px 4px;font-size:12px;background:none;color:#666;font-weight:bold;border-bottom:3px solid transparent}
+.ptab.act{color:#6b21a8;border-bottom-color:#6b21a8}
+.sec-title{font-size:13px;font-weight:bold;margin:10px 4px 6px;color:#2d1b4e}
+.sec-desc{font-size:10px;color:#777;margin:0 4px 8px;line-height:1.7}
+.mcard{background:#fff;border:1px solid #eee;border-radius:12px;overflow:hidden;margin-bottom:10px}
+.mrow2{display:flex;justify-content:space-between;align-items:center;padding:12px 12px;border-bottom:1px solid #f2ecfa;cursor:pointer}
+.mrow2:last-child{border-bottom:none}
+.mrow2 .rt{text-align:right;font-size:12px;font-weight:bold}
+.mrow2 .sub{font-size:10px;color:#888;font-weight:normal;margin-top:3px}
+.mrow2 .lf{color:#999;font-size:16px}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;padding:11px 12px;border-bottom:1px solid #f2ecfa;font-size:12px}
+.toggle-row:last-child{border-bottom:none}
+.toggle-row .t-sub{font-size:10px;color:#888;margin-top:2px}
+.switch{position:relative;display:inline-block;width:42px;height:22px;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;cursor:pointer;inset:0;background:#ccc;transition:.25s;border-radius:22px}
+.slider:before{position:absolute;content:"";height:16px;width:16px;left:3px;bottom:3px;background:#fff;transition:.25s;border-radius:50%}
+.switch input:checked + .slider{background:#6b21a8}
+.switch input:checked + .slider:before{transform:translateX(20px)}
+.verified-pill{background:#dcfce7;color:#166534;font-size:10px;padding:3px 8px;border-radius:12px;font-weight:bold;margin-right:6px}
 </style>
 </head>
 <body>
@@ -109,7 +126,7 @@ button{cursor:pointer;font-family:inherit;border:none}
     </div>
     <div style="font-size:40px">🪙</div>
   </div>
-  <div class="page"><h3 class="ph" id="homeTitle">🔥 محصولات فروشگاه</h3><div class="grid" id="homeGrid"></div></div>
+  <div class="page"><h3 class="ph">🔥 محصولات فروشگاه</h3><div class="grid" id="homeGrid"></div></div>
 </div>
 
 <!-- ============ دسته‌بندی ============ -->
@@ -122,7 +139,7 @@ button{cursor:pointer;font-family:inherit;border:none}
 
 <!-- ============ سبد خرید ============ -->
 <div id="p-cart" class="page hide">
-  <div id="cartLock" class="lock hide">🔒 برای فعال شدن خرید، ابتدا در بخش «حساب کاربری» تایید ثبت احوال و تایید آدرس املاک اسکان را کامل کنید.</div>
+  <div id="cartLock" class="lock hide">🔒 برای فعال شدن خرید، ابتدا در بخش «حساب کاربری ← اطلاعات فردی» تایید ثبت احوال را کامل کنید.</div>
   <div class="box">
     <h3>🛒 سبد خرید</h3>
     <div id="cartList"></div>
@@ -135,6 +152,7 @@ button{cursor:pointer;font-family:inherit;border:none}
 
   <div class="box">
     <h3>📍 شهر و مقصد شما</h3>
+    <button class="bs2" style="width:100%;margin-bottom:6px" onclick="openLoc()">🗺️ انتخاب موقعیت روی نقشه (مثل اسنپ)</button>
     <input class="inp" id="custCity" placeholder="مثلاً: مشهد، کرج، اسالم، بندرلنگه..." oninput="searchCustCity()">
     <div id="custSearchRes" style="margin-bottom:6px"></div>
     <div id="routeBox" class="routebox hide"></div>
@@ -152,7 +170,6 @@ button{cursor:pointer;font-family:inherit;border:none}
       <input class="inp" id="hh" type="number" min="1" max="6" placeholder="تعداد نفرات خانوار" value="1">
       <button class="bp" onclick="addSubsidy()">➕ افزودن به فاکتور</button>
     </div>
-    <div id="subInfo" style="font-size:11px;line-height:1.8;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:7px;margin-top:5px">سهمیه کالابرگ: هر نفر ۲۵۰,۰۰۰ تومان ماهانه. پرداخت با POS در محل فعال است.</div>
   </div>
 
   <div class="box">
@@ -170,32 +187,144 @@ button{cursor:pointer;font-family:inherit;border:none}
   </div>
 </div>
 
-<!-- ============ حساب کاربری ============ -->
-<div id="p-profile" class="page hide">
-  <div id="profBanner" class="lock">🔒 برای فعال شدن خرید، تایید ثبت احوال و تایید آدرس املاک اسکان را کامل کنید.</div>
-  <div class="box">
-    <h3>👤 تایید ثبت احوال</h3>
-    <span id="sabtBadge" class="vp">در انتظار استعلام</span>
-    <input class="inp" id="pName" placeholder="نام و نام خانوادگی" value="کاربر هوشمند">
-    <input class="inp" id="pPhone" placeholder="شماره موبایل" value="۰۹۱۲۰۰۰۰۰۰۰">
-    <input class="inp" id="pNat" maxlength="10" placeholder="کد ملی ۱۰ رقمی">
-    <input class="inp" id="pBirth" placeholder="تاریخ تولد">
-    <button class="bp" onclick="verifySabt()">🔎 استعلام ثبت احوال</button>
+<!-- ============ حساب کاربری (بازطراحی طبق عکس‌های دیجی‌کالا) ============ -->
+<div id="p-profile" class="page hide" style="padding-top:0">
+  <div class="prof-tabs">
+    <button class="ptab act" onclick="ptab('info',this)">اطلاعات فردی</button>
+    <button class="ptab" onclick="ptab('addr',this)">آدرس‌ها</button>
+    <button class="ptab" onclick="ptab('fin',this)">مالی</button>
+    <button class="ptab" onclick="ptab('sec',this)">امنیت حساب</button>
   </div>
-  <div class="box">
-    <h3>🏠 تایید سامانه املاک و اسکان</h3>
-    <span id="sakanBadge" class="vp">در انتظار تایید</span>
-    <input class="inp" id="pPostal" maxlength="10" placeholder="کد پستی ۱۰ رقمی" value="1456789012">
-    <input class="inp" id="pAddr" placeholder="آدرس دقیق پستی" value="تهران، خیابان آزادی، پلاک ۱۲۴">
-    <button class="bp" onclick="verifySakan()">🏛️ استعلام املاک و اسکان</button>
+
+  <!-- ===== تب ۱: اطلاعات فردی ===== -->
+  <div id="ptab-info">
+    <div class="sec-title">اطلاعات تماس</div>
+    <div class="mcard">
+      <div class="mrow2" onclick="editPhone()">
+        <div class="rt">شماره موبایل
+          <div class="sub" id="profPhoneView">۰۹۱۲۰۰۰۰۰۰۰</div>
+        </div>
+        <div><span id="phoneVerifyPill" class="verified-pill">تایید شده</span><span class="lf">‹</span></div>
+      </div>
+      <div class="mrow2" onclick="editEmail()">
+        <div class="rt">ایمیل
+          <div class="sub" id="profEmailView">--</div>
+        </div>
+        <div class="lf">‹</div>
+      </div>
+    </div>
+
+    <div class="sec-title">تایید هویت (الزامی برای خرید)</div>
+    <div class="sec-desc">برای فعال شدن خرید، کد ملی ۱۰ رقمی و تاریخ تولد را وارد و استعلام کنید.</div>
+    <div class="box">
+      <span id="sabtBadge" class="vp">در انتظار استعلام ثبت احوال</span>
+      <div id="profBanner" class="lock" style="margin-top:6px">🔒 برای فعال شدن خرید، تایید ثبت احوال را کامل کنید.</div>
+      <input class="inp" id="pName" placeholder="نام و نام خانوادگی" value="کاربر هوشمند">
+      <input class="inp" id="pNat" maxlength="10" placeholder="کد ملی ۱۰ رقمی">
+      <input class="inp" id="pBirth" placeholder="تاریخ تولد (مثلاً 1370/05/12)">
+      <button class="bp" onclick="verifySabt()">🔎 استعلام و تایید ثبت احوال</button>
+    </div>
+
+    <div class="sec-title">دسترسی‌پذیری</div>
+    <div class="sec-desc">با فعال کردن گزینه متناسب با شرایطتان می‌توانیم تجربه بهتری از تحویل کالا برایتان ایجاد کنیم.</div>
+    <div class="mcard">
+      <div class="toggle-row">
+        <div>از ویلچر استفاده می‌کنم<div class="t-sub">معلولیت جسمی و حرکتی دارم</div></div>
+        <label class="switch"><input type="checkbox" id="accWheel" onchange="saveAcc()"><span class="slider"></span></label>
+      </div>
+      <div class="toggle-row">
+        <div>نابینا یا کم‌بینا هستم</div>
+        <label class="switch"><input type="checkbox" id="accBlind" onchange="saveAcc()"><span class="slider"></span></label>
+      </div>
+      <div class="toggle-row">
+        <div>ناشنوا یا کم‌شنوا هستم</div>
+        <label class="switch"><input type="checkbox" id="accDeaf" onchange="saveAcc()"><span class="slider"></span></label>
+      </div>
+    </div>
+
+    <div class="sec-title">اطلاعات حقیقی و حقوقی</div>
+    <div class="mcard">
+      <div class="mrow2" onclick="editEcoCode()">
+        <div class="rt">کد اقتصادی اشخاص حقیقی<div class="sub" id="ecoCodeView">ثبت نشده</div></div>
+        <div class="lf">‹</div>
+      </div>
+      <div class="mrow2" onclick="editLegalInfo()">
+        <div class="rt">افزودن اطلاعات حقوقی
+          <div class="sub">با تکمیل اطلاعات حقوقی، می‌توانید اقدام به خرید سازمانی با دریافت فاکتور رسمی و گواهی ارزش افزوده کنید.</div>
+        </div>
+        <div class="lf">‹</div>
+      </div>
+    </div>
+
+    <div class="sec-title">سایر بخش‌های فروشگاه</div>
+    <div class="mcard">
+      <div class="mrow2" onclick="location.href='tracking.html'"><div class="rt">📍 ردیابی رانندگان</div><div class="lf">‹</div></div>
+      <div class="mrow2" onclick="location.href='translate.html'"><div class="rt">🌐 مترجم هوشمند (نوشتاری و گفتاری)</div><div class="lf">‹</div></div>
+      <div class="mrow2" onclick="location.href='staff.html'"><div class="rt">👥 ورود کارکنان، راننده و ویزیتور</div><div class="lf">‹</div></div>
+      <div class="mrow2" onclick="showPage('admin')"><div class="rt">🔐 پنل مدیریت فروشگاه (مدیر)</div><div class="lf">‹</div></div>
+    </div>
   </div>
-  <div class="box">
-    <h3>🛍️ بخش‌های حساب کاربری</h3>
-    <div class="mrow" onclick="showPage('cart')"><span>🎫 سبد کالای یارانه‌ای</span><span>‹</span></div>
-    <div class="mrow" onclick="location.href='tracking.html'"><span>📍 ردیابی رانندگان</span><span>‹</span></div>
-    <div class="mrow" onclick="location.href='translate.html'"><span>🌐 مترجم هوشمند (نوشتاری و گفتاری)</span><span>‹</span></div>
-    <div class="mrow" onclick="location.href='staff.html'"><span>👥 ورود کارکنان، راننده و ویزیتور</span><span>‹</span></div>
-    <div class="mrow" onclick="showPage('admin')"><span>🔐 پنل مدیریت فروشگاه (مدیر)</span><span>‹</span></div>
+
+  <!-- ===== تب ۲: آدرس‌ها ===== -->
+  <div id="ptab-addr" class="hide">
+    <div class="sec-title">آدرس‌های من</div>
+    <div class="mcard" id="addrListCard">
+      <div class="mrow2" onclick="openLoc()">
+        <div class="rt">ثبت آدرس جدید روی نقشه<div class="sub" id="addrPreviewSub">هنوز آدرسی ثبت نشده است</div></div>
+        <div class="lf">‹</div>
+      </div>
+    </div>
+    <div class="box">
+      <h3>✍️ ویرایش دستی آدرس</h3>
+      <input class="inp" id="pPostal" maxlength="10" placeholder="کد پستی ۱۰ رقمی">
+      <input class="inp" id="pAddr" placeholder="آدرس کامل پستی">
+      <button class="bp" onclick="saveManualAddr()">ذخیره آدرس</button>
+    </div>
+  </div>
+
+  <!-- ===== تب ۳: مالی ===== -->
+  <div id="ptab-fin" class="hide">
+    <div class="sec-title">مالی</div>
+    <div class="mcard">
+      <div class="mrow2" onclick="editRefundMethod()">
+        <div class="rt">روش بازگشت وجه<div class="sub" id="refundView">واریز به حساب بانکی</div></div>
+        <div class="lf">‹</div>
+      </div>
+    </div>
+    <div class="box">
+      <h3>💳 کیف پول</h3>
+      <p style="font-size:11px;margin-bottom:7px">موجودی: <b>۲۵۰,۰۰۰ تومان</b></p>
+      <button class="bp" onclick="alert('افزایش موجودی نیازمند درگاه بانکی است')">افزایش موجودی</button>
+    </div>
+  </div>
+
+  <!-- ===== تب ۴: امنیت حساب (طبق عکس اول دیجی‌کالا) ===== -->
+  <div id="ptab-sec" class="hide">
+    <div class="sec-title">مدیریت رمز عبور</div>
+    <div class="mcard">
+      <div class="mrow2" onclick="changePasswordUI()">
+        <div class="rt">تغییر رمز عبور<div class="sub">********</div></div>
+        <div class="lf">‹</div>
+      </div>
+    </div>
+
+    <div class="sec-title">مدیریت حساب</div>
+    <div class="mcard">
+      <div class="mrow2" onclick="alert('سرویس‌های متصل: فروشگاه وب هوشمند بازار')">
+        <div class="rt">سرویس‌های متصل<div class="sub">سرویس‌هایی که با حساب هوشمند بازار در آن‌ها وارد شده‌اید.</div></div>
+        <div class="lf">‹</div>
+      </div>
+      <div class="mrow2" onclick="alert('از حساب کاربری خارج شدید')">
+        <div class="rt">خروج از حساب کاربری</div>
+        <div class="lf">‹</div>
+      </div>
+    </div>
+    <div class="mcard">
+      <div class="mrow2" onclick="if(confirm('حساب کاربری حذف شود؟'))alert('درخواست حذف ارسال شد')">
+        <div class="rt" style="color:#dc2626">حذف حساب کاربری</div>
+        <div class="lf">‹</div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -222,7 +351,6 @@ button{cursor:pointer;font-family:inherit;border:none}
       <button class="bp" style="background:#16a34a;margin-bottom:6px" onclick="location.href='tracking.html'">📍 ردیابی زنده رانندگان (نقشه)</button>
       <button class="bp" style="background:#7c3aed;margin-bottom:6px" onclick="showPage('accounting')">📊 حسابداری هوش مصنوعی</button>
       <button class="bp" style="background:#7c3aed;margin-bottom:6px" onclick="showPage('marketing')">🧠 همکار بازاریابی AI</button>
-      <button class="bp" style="background:#0f766e;margin-bottom:6px" onclick="openSec()">🛡️ مرکز امنیت هوشمند AI</button>
       <button class="bp" style="background:#0ea5e9;margin-bottom:6px" onclick="resetLimits()">♻️ صفر کردن سهمیه خرید مشتریان</button>
       <button class="bs2" style="width:100%;background:#fee2e2;color:#991b1b" onclick="logoutAdmin()">🚪 خروج از پنل مدیر</button>
     </div>
@@ -309,7 +437,6 @@ button{cursor:pointer;font-family:inherit;border:none}
       <input class="inp" id="repProvince" placeholder="استان">
       <input class="inp" id="repCity" placeholder="شهر">
     </div>
-    <div style="font-size:11px;color:#666;margin:4px 0">🔍 موقعیت روی نقشه:</div>
     <input class="inp" id="repLocSearch" placeholder="جستجوی موقعیت..." oninput="searchRepLoc()">
     <div id="repLocRes" style="margin-bottom:6px"></div>
     <div id="repLocInfo" style="font-size:11px;color:#166534;margin-bottom:6px"></div>
@@ -376,7 +503,7 @@ button{cursor:pointer;font-family:inherit;border:none}
   <div class="box"><h3>📋 لیست رانندگان</h3><div id="drvList"></div></div>
 </div>
 
-<!-- ============ حسابداری AI ============ -->
+<!-- ============ حسابداری ============ -->
 <div id="p-accounting" class="page hide">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
     <h3 class="ph" style="margin:0">📊 حسابداری هوشمند (مدیر)</h3>
@@ -385,10 +512,10 @@ button{cursor:pointer;font-family:inherit;border:none}
   <div class="box"><h3>📈 خلاصه مالی</h3><div class="kpi" id="accKpi"></div></div>
   <div class="box">
     <h3>➕ ثبت سند جدید</h3>
-    <input class="inp" id="accDesc" placeholder="شرح (فروش، هزینه، سرمایه...)">
+    <input class="inp" id="accDesc" placeholder="شرح">
     <div class="two">
-      <input class="inp" id="accDr" placeholder="بدهکار (صندوق)" value="صندوق">
-      <input class="inp" id="accCr" placeholder="بستانکار (درآمد فروش)" value="درآمد فروش">
+      <input class="inp" id="accDr" placeholder="بدهکار" value="صندوق">
+      <input class="inp" id="accCr" placeholder="بستانکار" value="درآمد فروش">
     </div>
     <input class="inp" id="accAmt" type="number" placeholder="مبلغ (تومان)">
     <button class="bp" onclick="addJE()">ثبت سند</button>
@@ -396,16 +523,13 @@ button{cursor:pointer;font-family:inherit;border:none}
   <div class="box"><h3>📘 آخرین اسناد</h3><div id="accList"></div></div>
 </div>
 
-<!-- ============ بازاریابی AI ============ -->
+<!-- ============ بازاریابی ============ -->
 <div id="p-marketing" class="page hide">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
     <h3 class="ph" style="margin:0">🧠 همکار بازاریابی و اقتصاد AI</h3>
     <button class="bs2" onclick="showPage('admin')">⬅ پنل</button>
   </div>
-  <div class="box">
-    <h3>💡 توصیه‌های هوشمند</h3>
-    <div id="mktTips" style="font-size:12px;line-height:2"></div>
-  </div>
+  <div class="box"><h3>💡 توصیه‌های هوشمند</h3><div id="mktTips" style="font-size:12px;line-height:2"></div></div>
 </div>
 
 <!-- ============ ناوبری ============ -->
@@ -431,17 +555,30 @@ button{cursor:pointer;font-family:inherit;border:none}
   </div>
 </div>
 
-<!-- مرکز امنیت -->
-<div id="secModal" class="hide">
-  <div class="ov" onclick="closeSec()"></div>
-  <div class="secpanel">
-    <div class="sechead"><span>🛡️ مرکز امنیت هوشمند AI</span><button class="sx" style="color:#fff" onclick="closeSec()">✕</button></div>
-    <div class="secbody">
-      <div class="secrow"><span>امتیاز امنیتی</span><b id="secScore">۱۰۰</b></div>
-      <div class="secrow"><span>وضعیت قفل اضطراری</span><b id="secLockState">غیرفعال</b></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:7px 0">
-        <button class="bs2" onclick="secScan()">🔍 اسکن</button>
-        <button class="bs2" style="background:#fee2e2;color:#991b1b" onclick="secToggle()">🚨 قفل اضطراری</button>
+<!-- مودال انتخاب موقعیت روی نقشه (مثل اسنپ) -->
+<div id="locModal" class="hide">
+  <div class="ov" onclick="closeLoc()"></div>
+  <div class="sheet" style="padding:0;max-height:94vh;border-radius:20px 20px 0 0;overflow:hidden">
+    <div style="padding:10px 12px;text-align:center;border-bottom:1px solid #eee;position:relative">
+      <div class="hnd" style="margin-bottom:6px"></div>
+      <button onclick="closeLoc()" style="position:absolute;top:8px;left:10px;font-size:18px;background:none">✕</button>
+      <b style="font-size:14px">ویرایش موقعیت مکانی</b>
+      <div style="font-size:10px;color:#777;margin-top:2px">برای ارسال سفارش، باید موقعیت مکانی را دقیق ثبت کنید.</div>
+    </div>
+    <div style="position:relative">
+      <div style="position:absolute;top:8px;right:10px;left:10px;z-index:500;display:flex;gap:6px">
+        <input id="locSearch" placeholder="جستجوی استان و شهر و محله ..." style="flex:1;padding:10px 12px;border-radius:24px;border:1px solid #ddd;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.12);outline:none" oninput="locSearchCity()">
+      </div>
+      <div id="locSearchRes" style="position:absolute;top:52px;right:10px;left:10px;z-index:600;background:#fff;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:180px;overflow-y:auto"></div>
+      <div id="locMap" style="height:400px;width:100%"></div>
+      <div id="locPinLabel" style="position:absolute;top:44%;left:50%;transform:translate(-50%,-100%);background:#222;color:#fff;font-size:11px;padding:4px 9px;border-radius:8px;z-index:450;white-space:nowrap;pointer-events:none">موقعیت تحویل سفارش</div>
+      <button onclick="locMyLocation()" style="position:absolute;bottom:12px;left:12px;z-index:500;background:#fff;border:1px solid #ddd;border-radius:22px;padding:8px 14px;font-size:12px;font-weight:bold;box-shadow:0 2px 8px rgba(0,0,0,.15)">🎯 موقعیت من</button>
+    </div>
+    <div style="padding:10px 12px;background:#fff;border-top:1px solid #eee">
+      <div id="locAddrPreview" style="font-size:11px;color:#555;line-height:1.7;margin-bottom:8px;min-height:32px">📍 روی نقشه حرکت دهید تا آدرس دقیق انتخاب شود...</div>
+      <div class="two">
+        <button class="bp" style="background:#d81b60" onclick="saveLocFromMap()">ثبت موقعیت مکانی</button>
+        <button class="bp" style="background:#fff;color:#d81b60;border:1.5px solid #d81b60" onclick="manualAddrMode()">ثبت دستی آدرس</button>
       </div>
     </div>
   </div>
@@ -480,7 +617,8 @@ var REPS_DEFAULT=[
  {id:'r2',name:'نماینده مشهد',province:'خراسان رضوی',city:'مشهد',lat:36.2605,lng:59.6168,phone:'051-12345678',driver:'رضا کریمی',driverPhone:'09151111111',baseFee:60000,perKm:3500,maxDistance:40,active:true,note:'ارسال روزانه'},
  {id:'r3',name:'نماینده اصفهان',province:'اصفهان',city:'اصفهان',lat:32.6546,lng:51.6680,phone:'031-12345678',driver:'مهدی صادقی',driverPhone:'09131111111',baseFee:55000,perKm:3200,maxDistance:35,active:true,note:'ارسال ۲۴ ساعته'},
  {id:'r4',name:'نماینده شیراز',province:'فارس',city:'شیراز',lat:29.5918,lng:52.5837,phone:'071-12345678',driver:'کاظم نوری',driverPhone:'09171111111',baseFee:55000,perKm:3200,maxDistance:35,active:true,note:'ارسال روزانه'},
- {id:'r5',name:'نماینده کرج',province:'البرز',city:'کرج',lat:35.8355,lng:50.9920,phone:'026-12345678',driver:'حسن محمدی',driverPhone:'09101111111',baseFee:50000,perKm:3000,maxDistance:25,active:true,note:'تحویل ۳ ساعته'}
+ {id:'r5',name:'نماینده کرج',province:'البرز',city:'کرج',lat:35.8355,lng:50.9920,phone:'026-12345678',driver:'حسن محمدی',driverPhone:'09101111111',baseFee:50000,perKm:3000,maxDistance:25,active:true,note:'تحویل ۳ ساعته'},
+ {id:'r6',name:'نماینده رشت',province:'گیلان',city:'رشت',lat:37.2808,lng:49.5832,phone:'013-12345678',driver:'سعید احمدی',driverPhone:'09111111111',baseFee:50000,perKm:3000,maxDistance:30,active:true,note:'ارسال روزانه'}
 ];
 var DRIVERS_DEFAULT=[
  {id:'d1',name:'علی رضایی',icon:'🧑‍✈️',img:'',car:'پژو 405 سفید',plate:'12 ب 345 ایران 11',phone:'09121111111',rating:4.8,reviews:124,vtype:'سواری',city:'تهران',baseFee:30000,perKm:2500,freeKm:3,minFee:40000,maxDistance:50,coverage:'تهران، کرج',features:'باربری سبک',active:true},
@@ -519,33 +657,54 @@ function inCartOf(id){var it=C.find(function(x){return String(x.id)===String(id)
 function remainingOf(p){var l=limitOf(p);if(!l)return Infinity;return Math.max(0,l-boughtOf(p.id)-inCartOf(p.id))}
 function resetLimits(){if(!confirm('همه سهمیه‌های خرید مشتریان صفر شود؟'))return;sv('sbpurchases',{});alert('✅ سهمیه‌ها صفر شد');renderHome()}
 
-function profileOk(){return localStorage.getItem('sbv1')==='true'&&localStorage.getItem('sbv2')==='true'}
+/* پروفایل: فقط ثبت احوال اجباری است */
+function profileOk(){return localStorage.getItem('sbv1')==='true'}
 function updateProfileUI(){
- var s1=$('sabtBadge'),s2=$('sakanBadge'),b=$('profBanner');
+ var s1=$('sabtBadge'),b=$('profBanner');
  if(localStorage.getItem('sbv1')==='true'&&s1){s1.className='vb';s1.innerText='✅ ثبت احوال تایید شد'}
- if(localStorage.getItem('sbv2')==='true'&&s2){s2.className='vb';s2.innerText='✅ آدرس تایید شد'}
  if(b){
-  if(profileOk()){b.className='ok';b.innerHTML='✅ حساب کاربری شما کامل و تایید شده است. خرید فعال است.'}
-  else{b.className='lock';b.innerHTML='🔒 برای فعال شدن خرید، تایید ثبت احوال و تایید آدرس املاک اسکان را کامل کنید.'}
+  if(profileOk()){b.className='ok';b.innerHTML='✅ هویت شما تایید شده است. خرید فعال است.'}
+  else{b.className='lock';b.innerHTML='🔒 برای فعال شدن خرید، تایید ثبت احوال را کامل کنید.'}
  }
  $('cartLock').classList.toggle('hide',profileOk());
+ var phV=$('profPhoneView');if(phV)phV.innerText=localStorage.getItem('sbup')||'۰۹۱۲۰۰۰۰۰۰۰';
+ var emV=$('profEmailView');if(emV)emV.innerText=localStorage.getItem('sbemail')||'--';
+ var ecV=$('ecoCodeView');if(ecV)ecV.innerText=localStorage.getItem('sbeco')||'ثبت نشده';
+ var rfV=$('refundView');if(rfV)rfV.innerText=localStorage.getItem('sbrefund')||'واریز به حساب بانکی';
+ var adS=$('addrPreviewSub');if(adS&&localStorage.getItem('sbsa'))adS.innerText=localStorage.getItem('sbsa');
+ if($('pAddr')&&localStorage.getItem('sbsa')&&!$('pAddr').value)$('pAddr').value=localStorage.getItem('sbsa');
+ if($('accWheel'))$('accWheel').checked=localStorage.getItem('sbacc_wheel')==='true';
+ if($('accBlind'))$('accBlind').checked=localStorage.getItem('sbacc_blind')==='true';
+ if($('accDeaf'))$('accDeaf').checked=localStorage.getItem('sbacc_deaf')==='true';
 }
 function verifySabt(){
- var name=$('pName').value.trim(),ph=$('pPhone').value.trim(),code=$('pNat').value.trim();
- if(!name||ph.length<10)return alert('نام و شماره موبایل را کامل وارد کنید');
+ var name=$('pName').value.trim(),code=$('pNat').value.trim(),birth=$('pBirth').value.trim();
+ if(!name)return alert('نام و نام خانوادگی را وارد کنید');
  if(!/^\d{10}$/.test(code))return alert('کد ملی باید ۱۰ رقم باشد');
+ if(!birth)return alert('تاریخ تولد را وارد کنید');
  var sum=0;for(var i=0;i<9;i++)sum+=Number(code[i])*(10-i);
  var r=sum%11,chk=Number(code[9]);
  if(!((r<2&&chk===r)||(r>=2&&chk===11-r)))return alert('کد ملی نامعتبر است');
- localStorage.setItem('sbv1','true');localStorage.setItem('sbun',name);localStorage.setItem('sbup',ph);
- updateProfileUI();alert('✅ ثبت احوال تایید شد');
+ localStorage.setItem('sbv1','true');localStorage.setItem('sbun',name);localStorage.setItem('sbup',localStorage.getItem('sbup')||'۰۹۱۲۰۰۰۰۰۰۰');
+ updateProfileUI();alert('✅ ثبت احوال تایید شد؛ خرید فعال است.');
 }
-function verifySakan(){
- if(!/^\d{10}$/.test($('pPostal').value.trim()))return alert('کد پستی ۱۰ رقمی');
- if($('pAddr').value.trim().length<8)return alert('آدرس کامل');
- localStorage.setItem('sbv2','true');localStorage.setItem('sbsa',$('pAddr').value.trim());
- updateProfileUI();alert('🏛️ آدرس تایید شد؛ خرید فعال شد');
+function saveAcc(){
+ localStorage.setItem('sbacc_wheel',$('accWheel').checked?'true':'false');
+ localStorage.setItem('sbacc_blind',$('accBlind').checked?'true':'false');
+ localStorage.setItem('sbacc_deaf',$('accDeaf').checked?'true':'false');
 }
+function editPhone(){var v=prompt('شماره موبایل جدید:',localStorage.getItem('sbup')||'');if(v){localStorage.setItem('sbup',v);updateProfileUI();alert('شماره ذخیره شد ✅')}}
+function editEmail(){var v=prompt('ایمیل جدید:',localStorage.getItem('sbemail')||'');if(v!==null){localStorage.setItem('sbemail',v);updateProfileUI();alert('ایمیل ذخیره شد ✅')}}
+function editEcoCode(){var v=prompt('کد اقتصادی اشخاص حقیقی:',localStorage.getItem('sbeco')||'');if(v){localStorage.setItem('sbeco',v);updateProfileUI();alert('کد اقتصادی ذخیره شد ✅')}}
+function editLegalInfo(){var v=prompt('نام سازمان / شناسه ملی / کد اقتصادی حقوقی:');if(v){alert('✅ اطلاعات حقوقی ثبت شد؛ فاکتور رسمی فعال گردید.')}}
+function editRefundMethod(){var v=prompt('شماره شبا یا روش بازگشت وجه:',localStorage.getItem('sbrefund')||'واریز به حساب بانکی');if(v){localStorage.setItem('sbrefund',v);updateProfileUI();alert('روش بازگشت وجه ذخیره شد ✅')}}
+function saveManualAddr(){
+ var addr=$('pAddr').value.trim();
+ if(addr.length<8)return alert('آدرس کامل وارد کنید');
+ localStorage.setItem('sbsa',addr);
+ updateProfileUI();alert('✅ آدرس ذخیره شد');
+}
+function changePasswordUI(){var np=prompt('رمز عبور جدید را وارد کنید:');if(np)alert('رمز عبور با موفقیت تغییر کرد ✅')}
 
 /* فاصله و نماینده و راننده */
 function distanceKm(lat1,lng1,lat2,lng2){
@@ -681,6 +840,13 @@ function showPage(p){
  updateBadge();
 }
 function goCat(c){curMain=c;curSub='همه';showPage('cats')}
+function ptab(t,btn){
+ ['info','addr','fin','sec'].forEach(function(x){var e=$('ptab-'+x);if(e)e.classList.add('hide')});
+ var el=$('ptab-'+t);if(el)el.classList.remove('hide');
+ document.querySelectorAll('.ptab').forEach(function(b){b.classList.remove('act')});
+ if(btn)btn.classList.add('act');
+ updateProfileUI();
+}
 
 function productMedia(p){return p.img?'<img src="'+p.img+'">':(p.icon||'📦')}
 function cardHTML(p){
@@ -715,7 +881,7 @@ function renderCatGrid(){
 }
 
 function addToCart(id){
- if(!profileOk()){alert('ابتدا در بخش حساب کاربری، ثبت احوال و آدرس را تایید کنید');showPage('profile');return}
+ if(!profileOk()){alert('ابتدا در بخش حساب کاربری ← اطلاعات فردی، تایید ثبت احوال را کامل کنید');showPage('profile');ptab('info');return}
  var p=getItem(id);if(!p)return;
  if(typeof id!=='string'||id.indexOf('sub')!==0){
   if(p.qty!=null&&Number(p.qty)<=0)return alert('این کالا اتمام موجودی دارد');
@@ -747,9 +913,9 @@ function addSubsidy(){
  sv('sbc',C);updateBadge();renderCart();alert('سبد یارانه‌ای اضافه شد');
 }
 function submitOrder(){
- if(!profileOk())return alert('ابتدا حساب کاربری تایید شود');
+ if(!profileOk())return alert('ابتدا تایید ثبت احوال را کامل کنید');
  if(!C.length)return alert('سبد خالی است');
- if(!custLoc)return alert('شهر خود را انتخاب کنید');
+ if(!custLoc)return alert('شهر یا موقعیت خود را انتخاب کنید');
  var sh=getShip();if(sh.noRep)return alert('نماینده‌ای یافت نشد');
  if(!selectedDriverId)return alert('لطفاً راننده را انتخاب کنید');
  for(var i=0;i<C.length;i++){
@@ -922,21 +1088,80 @@ function renderMkt(){
  $('mktTips').innerHTML='📊 فروش کل: <b>'+fmt(sales)+'</b> | تعداد سفارش: <b>'+cnt.toLocaleString('fa-IR')+'</b><br>💡 ۱) برای محصولات پرفروش باندل بسازید.<br>💡 ۲) قیمت‌گذاری روانی (۸۴۹,۰۰۰ به‌جای ۸۵۰,۰۰۰).<br>💡 ۳) آستانه ارسال رایگان تعیین کنید.<br>💡 ۴) با کد معرف مشتریان جدید جذب کنید.<br>💡 ۵) نظرات مشتریان را در صفحه محصول نشان دهید.';
 }
 
-/* امنیت */
-function secLocked(){return localStorage.getItem('sbseclock')==='1'}
-function openSec(){if(!isAdmin)return;$('secModal').classList.remove('hide');$('secLockState').innerText=secLocked()?'فعال':'غیرفعال';$('secScore').innerText=secLocked()?'۵۰':'۱۰۰'}
-function closeSec(){$('secModal').classList.add('hide')}
-function secScan(){alert('✅ اسکن کامل شد؛ سیستم سالم است')}
-function secToggle(){if(!isAdmin)return;var nw=!secLocked();localStorage.setItem('sbseclock',nw?'1':'0');$('secLockState').innerText=nw?'فعال':'غیرفعال';$('secScore').innerText=nw?'۵۰':'۱۰۰';alert(nw?'🚨 قفل اضطراری فعال شد':'✅ غیرفعال شد')}
+/* نقشه انتخاب موقعیت (مثل اسنپ) */
+var locMap=null,locCenter={lat:37.2808,lng:49.5832},locReady=false;
+function openLoc(){
+ $('locModal').classList.remove('hide');
+ if(custLoc){locCenter={lat:custLoc.lat,lng:custLoc.lng}}
+ setTimeout(initLocMap,120);
+ if(localStorage.getItem('sbsa'))$('locAddrPreview').innerText='📍 آدرس فعلی: '+localStorage.getItem('sbsa');
+}
+function closeLoc(){$('locModal').classList.add('hide')}
+function initLocMap(){
+ if(locReady){locMap.invalidateSize();locMap.setView([locCenter.lat,locCenter.lng],15);return}
+ locMap=L.map('locMap').setView([locCenter.lat,locCenter.lng],15);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(locMap);
+ locMap.on('moveend',onLocMove);locReady=true;setTimeout(onLocMove,400);
+}
+var _locT=null;
+function onLocMove(){var c=locMap.getCenter();locCenter={lat:c.lat,lng:c.lng};clearTimeout(_locT);_locT=setTimeout(function(){reverseGeocode(c.lat,c.lng)},600)}
+async function reverseGeocode(lat,lng){
+ $('locAddrPreview').innerText='⏳ در حال گرفتن آدرس...';
+ try{
+  var r=await fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat='+lat+'&lon='+lng+'&accept-language=fa',{headers:{'User-Agent':'HoshmandBazar/1.0'}});
+  var d=await r.json(),parts=[];
+  if(d.address){
+   if(d.address.state)parts.push(d.address.state);
+   if(d.address.city||d.address.town||d.address.village)parts.push(d.address.city||d.address.town||d.address.village);
+   if(d.address.neighbourhood||d.address.suburb)parts.push(d.address.neighbourhood||d.address.suburb);
+   if(d.address.road)parts.push(d.address.road);
+  }
+  window._locAddr=(parts.join('، ')||d.display_name||'');
+  window._locCity=(d.address&&(d.address.city||d.address.town||d.address.village))||'نامشخص';
+  $('locAddrPreview').innerText='📍 '+window._locAddr;
+ }catch(e){
+  $('locAddrPreview').innerText='📍 موقعیت انتخاب شد ('+lat.toFixed(4)+', '+lng.toFixed(4)+')';
+  window._locAddr='موقعیت نقشه ('+lat.toFixed(4)+', '+lng.toFixed(4)+')';window._locCity='نامشخص';
+ }
+}
+function locMyLocation(){
+ if(!navigator.geolocation)return alert('GPS پشتیبانی نمی‌شود');
+ navigator.geolocation.getCurrentPosition(function(pos){locCenter={lat:pos.coords.latitude,lng:pos.coords.longitude};locMap.setView([locCenter.lat,locCenter.lng],16)},function(){alert('دسترسی به موقعیت رد شد')},{enableHighAccuracy:true});
+}
+function saveLocFromMap(){
+ if(!locCenter)return alert('موقعیت را انتخاب کنید');
+ custLoc={city:window._locCity||'نامشخص',lat:locCenter.lat,lng:locCenter.lng,type:'شهر',display:window._locAddr||''};
+ sv('sbcustloc',custLoc);
+ if(window._locAddr)localStorage.setItem('sbsa',window._locAddr);
+ if($('pAddr'))$('pAddr').value=window._locAddr||'';
+ closeLoc();updateProfileUI();
+ if(typeof renderRouteBox==='function'){renderRouteBox();renderDrivers();renderCart();}
+ alert('✅ موقعیت مکانی ثبت شد');
+}
+function manualAddrMode(){closeLoc();var addr=prompt('آدرس دقیق را وارد کنید:',localStorage.getItem('sbsa')||'');if(addr){localStorage.setItem('sbsa',addr);if($('pAddr'))$('pAddr').value=addr;updateProfileUI();alert('✅ آدرس دستی ذخیره شد')}}
+var _locSearchT=null;
+function locSearchCity(){
+ clearTimeout(_locSearchT);
+ _locSearchT=setTimeout(async function(){
+  var q=$('locSearch').value.trim(),box=$('locSearchRes');
+  if(q.length<2){box.innerHTML='';return}
+  box.innerHTML='<div style="padding:8px;font-size:11px;color:#888">در حال جستجو...</div>';
+  try{
+   var r=await fetch('https://nominatim.openstreetmap.org/search?q='+encodeURIComponent(q)+'&countrycodes=ir&format=json&limit=6&accept-language=fa',{headers:{'User-Agent':'HoshmandBazar/1.0'}});
+   var data=await r.json();
+   if(!data.length){box.innerHTML='<div style="padding:8px;font-size:11px;color:#888">نتیجه‌ای یافت نشد</div>';return}
+   box.innerHTML=data.map(function(x,i){return '<div style="padding:9px 10px;border-bottom:1px solid #f0e6ff;font-size:11px;cursor:pointer" onclick="pickLocSearch('+i+')">📍 '+esc(x.display_name)+'</div>'}).join('');
+   window._locSearchData=data;
+  }catch(e){box.innerHTML='<div style="padding:8px;font-size:11px;color:#dc2626">خطا در جستجو</div>'}
+ },500);
+}
+function pickLocSearch(i){var d=window._locSearchData&&window._locSearchData[i];if(!d)return;$('locSearchRes').innerHTML='';$('locSearch').value='';locMap.setView([parseFloat(d.lat),parseFloat(d.lon)],15)}
 
 function openMap(a){window.open('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(a),'_blank')}
 function tapBanner(){taps++;clearTimeout(tapT);tapT=setTimeout(function(){taps=0},1500);if(taps>=5){taps=0;showPage('admin')}}
 
 /* شروع */
 renderHome();updateBadge();updateProfileUI();
-if(typeof Cloud!=='undefined'&&Cloud.ready)Cloud.ready.then(function(){}).catch(function(){});
 </script>
-<script src="firebase-config.js" onerror="void 0"></script>
-<script type="module" src="cloud.js" onerror="void 0"></script>
 </body>
 </html>
