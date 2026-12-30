@@ -2,12 +2,13 @@
   "id": "/staff.html",
   "name": "کارکنان هوشمند بازار",
   "short_name": "کارکنان",
-  "description": "پنل کارکنان، رانندگان، حسابدار و مدیر فروشگاه هوشمند بازار",
+  "description": "پنل کارکنان و مدیر هوشمند بازار",
   "lang": "fa",
   "dir": "rtl",
   "start_url": "./staff.html",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
   "orientation": "portrait",
   "background_color": "#0f172a",
   "theme_color": "#6b21a8",
@@ -16,9 +17,5 @@
     { "src": "icon-admin-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-admin-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "icon-admin-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
-  ],
-  "shortcuts": [
-    { "name": "سفارش‌ها", "short_name": "سفارش‌ها", "url": "./staff.html#orders" },
-    { "name": "ردیابی رانندگان", "short_name": "ردیابی", "url": "./tracking.html" }
   ]
 }
