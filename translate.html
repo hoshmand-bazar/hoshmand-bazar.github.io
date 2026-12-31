@@ -40,48 +40,24 @@ textarea.ltr{direction:ltr;text-align:left}
 </head>
 <body>
 
-<div class="hdr">
-  <div><b>🌐 مترجم هوشمند</b><small>هوشمند بازار — نوشتاری و گفتاری</small></div>
-  <button onclick="location.href='index.html'">⬅ بازگشت</button>
-</div>
-
+<div class="hdr"><div><b>🌐 مترجم هوشمند</b><small>هوشمند بازار — نوشتاری و گفتاری</small></div><button onclick="location.href='index.html'">⬅ بازگشت</button></div>
 <div class="page">
   <div class="box">
-    <div class="langrow">
-      <select id="src"></select>
-      <button class="swap" onclick="swapLangs()" title="جابجایی زبان‌ها">⇄</button>
-      <select id="tgt"></select>
-    </div>
+    <div class="langrow"><select id="src"></select><button class="swap" onclick="swapLangs()">⇄</button><select id="tgt"></select></div>
     <textarea id="inp" placeholder="متن خود را بنویسید یا روی میکروفون بزنید تا صحبت کنید..." oninput="updateCount()"></textarea>
-    <div style="display:flex;justify-content:space-between;font-size:10px;color:#888;margin-top:3px">
-      <span id="cnt">۰ / ۵۰۰۰</span>
-      <span>ترجمه با MyMemory API</span>
-    </div>
-    <div class="toolbar">
-      <button class="tbtn" id="micBtn" onclick="startVoice()">🎤 صحبت کنید</button>
-      <button class="tbtn" onclick="clearInput()">🧹 پاک کردن</button>
-    </div>
+    <div style="display:flex;justify-content:space-between;font-size:10px;color:#888;margin-top:3px"><span id="cnt">۰ / ۵۰۰۰</span><span>ترجمه با MyMemory API</span></div>
+    <div class="toolbar"><button class="tbtn" id="micBtn" onclick="startVoice()">🎤 صحبت کنید</button><button class="tbtn" onclick="clearInput()">🧹 پاک کردن</button></div>
     <div class="chips" id="chips"></div>
     <button class="bp" id="trBtn" style="margin-top:8px" onclick="doTranslate()">🌐 ترجمه کن</button>
   </div>
-
   <div class="box">
     <h3>📄 نتیجه ترجمه</h3>
     <div class="out" id="out">نتیجه ترجمه اینجا نمایش داده می‌شود.</div>
     <div class="meta" id="meta"></div>
-    <div class="toolbar">
-      <button class="tbtn" onclick="speakOut()">🔊 خواندن</button>
-      <button class="tbtn" onclick="copyOut()">📋 کپی</button>
-      <button class="tbtn" onclick="shareOut()">📤 اشتراک</button>
-    </div>
+    <div class="toolbar"><button class="tbtn" onclick="speakOut()">🔊 خواندن</button><button class="tbtn" onclick="copyOut()">📋 کپی</button><button class="tbtn" onclick="shareOut()">📤 اشتراک</button></div>
   </div>
-
-  <div class="box">
-    <h3>🕘 تاریخچه ترجمه‌ها</h3>
-    <div class="hist" id="hist"></div>
-  </div>
+  <div class="box"><h3>🕘 تاریخچه ترجمه‌ها</h3><div class="hist" id="hist"></div></div>
 </div>
-
 <div id="toast" class="toast"></div>
 
 <script>
@@ -89,248 +65,36 @@ function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function ld(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
 function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-
-var LANGS=[
- {c:'fa',n:'فارسی',sp:'fa-IR',rtl:true},
- {c:'en',n:'English',sp:'en-US',rtl:false},
- {c:'ar',n:'العربية',sp:'ar-SA',rtl:true},
- {c:'tr',n:'Türkçe',sp:'tr-TR',rtl:false},
- {c:'ru',n:'Русский',sp:'ru-RU',rtl:false},
- {c:'de',n:'Deutsch',sp:'de-DE',rtl:false},
- {c:'fr',n:'Français',sp:'fr-FR',rtl:false},
- {c:'zh-CN',n:'中文',sp:'zh-CN',rtl:false}
-];
-
-var QUICK=[
- {t:'سلام، حال شما چطور است؟',l:'fa'},
- {t:'قیمت این کالا چقدر است؟',l:'fa'},
- {t:'سفارش من کجاست؟',l:'fa'},
- {t:'می‌خواهم این محصول را به انگلیسی توضیح دهید',l:'fa'},
- {t:'How much is this?',l:'en'},
- {t:'Where is my order?',l:'en'}
-];
-
+var LANGS=[{c:'fa',n:'فارسی',sp:'fa-IR',rtl:true},{c:'en',n:'English',sp:'en-US',rtl:false},{c:'ar',n:'العربية',sp:'ar-SA',rtl:true},{c:'tr',n:'Türkçe',sp:'tr-TR',rtl:false},{c:'ru',n:'Русский',sp:'ru-RU',rtl:false},{c:'de',n:'Deutsch',sp:'de-DE',rtl:false},{c:'fr',n:'Français',sp:'fr-FR',rtl:false},{c:'zh-CN',n:'中文',sp:'zh-CN',rtl:false}];
+var QUICK=[{t:'سلام، حال شما چطور است؟',l:'fa'},{t:'قیمت این کالا چقدر است؟',l:'fa'},{t:'سفارش من کجاست؟',l:'fa'},{t:'می‌خواهم این محصول را به انگلیسی توضیح دهید',l:'fa'},{t:'How much is this?',l:'en'},{t:'Where is my order?',l:'en'}];
 function langBy(code){return LANGS.find(function(x){return x.c===code})||LANGS[0]}
-function fillSelects(){
- var s=$('src'),t=$('tgt');
- s.innerHTML='<option value="auto">🔍 تشخیص خودکار</option>'+LANGS.map(function(l){return '<option value="'+l.c+'">'+l.n+'</option>'}).join('');
- t.innerHTML=LANGS.map(function(l){return '<option value="'+l.c+'">'+l.n+'</option>'}).join('');
- s.value='auto';t.value='en';
- s.onchange=function(){applyDir();renderChips()};
- t.onchange=function(){applyDir()};
-}
-function applyDir(){
- var s=$('src').value;
- var rtlSrc=(s==='auto'||langBy(s).rtl);
- $('inp').classList.toggle('ltr',!rtlSrc);
-}
-function renderChips(){
- var s=$('src').value;
- var list=QUICK.filter(function(q){return s==='auto'||q.l===s});
- if(!list.length)list=QUICK;
- window._chips=list.slice(0,4);
- $('chips').innerHTML=window._chips.map(function(q,i){return '<span class="chip" onclick="pickChip('+i+')">'+esc(q.t)+'</span>'}).join('');
-}
-function pickChip(i){
- var q=(window._chips||[])[i];if(!q)return;
- $('inp').value=q.t;updateCount();doTranslate();
-}
+function fillSelects(){var s=$('src'),t=$('tgt');s.innerHTML='<option value="auto">🔍 تشخیص خودکار</option>'+LANGS.map(function(l){return '<option value="'+l.c+'">'+l.n+'</option>'}).join('');t.innerHTML=LANGS.map(function(l){return '<option value="'+l.c+'">'+l.n+'</option>'}).join('');s.value='auto';t.value='en';s.onchange=function(){applyDir();renderChips()};t.onchange=function(){applyDir()}}
+function applyDir(){var s=$('src').value;var rtlSrc=(s==='auto'||langBy(s).rtl);$('inp').classList.toggle('ltr',!rtlSrc)}
+function renderChips(){var s=$('src').value;var list=QUICK.filter(function(q){return s==='auto'||q.l===s});if(!list.length)list=QUICK;window._chips=list.slice(0,4);$('chips').innerHTML=window._chips.map(function(q,i){return '<span class="chip" onclick="pickChip('+i+')">'+esc(q.t)+'</span>'}).join('')}
+function pickChip(i){var q=(window._chips||[])[i];if(!q)return;$('inp').value=q.t;updateCount();doTranslate()}
 function clearInput(){$('inp').value='';$('out').innerText='نتیجه ترجمه اینجا نمایش داده می‌شود.';$('meta').innerText='';updateCount()}
-
-function updateCount(){
- var n=($('inp').value||'').length;
- $('cnt').innerText=n.toLocaleString('fa-IR')+' / ۵۰۰۰';
-}
-
-function detectLang(t){
- t=String(t||'');
- if(/[\u0600-\u06FF]/.test(t)){
-  if(/[یپچژگک]/.test(t))return 'fa';
-  return 'ar';
- }
- if(/[çğışöüÇĞİŞÖÜ]/.test(t))return 'tr';
- if(/[A-Za-z]/.test(t))return 'en';
- if(/[\u0400-\u04FF]/.test(t))return 'ru';
- if(/[\u4E00-\u9FFF]/.test(t))return 'zh-CN';
- return 'en';
-}
-
+function updateCount(){var n=($('inp').value||'').length;$('cnt').innerText=n.toLocaleString('fa-IR')+' / ۵۰۰۰'}
+function detectLang(t){t=String(t||'');if(/[\u0600-\u06FF]/.test(t)){if(/[یپچژگک]/.test(t))return 'fa';return 'ar'}if(/[çğışöüÇĞİŞÖÜ]/.test(t))return 'tr';if(/[A-Za-z]/.test(t))return 'en';if(/[\u0400-\u04FF]/.test(t))return 'ru';if(/[\u4E00-\u9FFF]/.test(t))return 'zh-CN';return 'en'}
 function byteLen(s){try{return unescape(encodeURIComponent(s)).length}catch(e){return s.length}}
-function chunkText(t){
- var maxB=450;
- var parts=t.replace(/([.!?؟])\s+/g,'$1\n').split('\n');
- var chunks=[],cur='';
- parts.forEach(function(p){
-  p=p.trim();if(!p)return;
-  if(byteLen(cur+' '+p)>maxB){if(cur)chunks.push(cur);cur=p}
-  else cur=cur?cur+' '+p:p;
- });
- if(cur)chunks.push(cur);
- if(!chunks.length)chunks=[t];
- var out=[];
- chunks.forEach(function(c){
-  if(byteLen(c)<=maxB){out.push(c);return}
-  var piece='';
-  for(var i=0;i<c.length;i++){
-   if(byteLen(piece+c[i])>maxB){out.push(piece);piece=c[i]}
-   else piece+=c[i];
-  }
-  if(piece)out.push(piece);
- });
- return out;
-}
-
-async function callMyMemory(text,src,tgt){
- var url='https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair='+encodeURIComponent(src+'|'+tgt);
- var r=await fetch(url);
- if(!r.ok)throw new Error('HTTP '+r.status);
- var d=await r.json();
- if(!d||!d.responseData||!d.responseData.translatedText)throw new Error('bad');
- var out=d.responseData.translatedText;
- if(/MYMEMORY WARNING/i.test(out))throw new Error('limit');
- return out;
-}
-async function callGoogle(text,src,tgt){
- var url='https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl='+encodeURIComponent(src)+'&tl='+encodeURIComponent(tgt)+'&q='+encodeURIComponent(text);
- var r=await fetch(url);
- if(!r.ok)throw new Error('HTTP '+r.status);
- var d=await r.json();
- if(!d||!d[0])throw new Error('bad');
- return d[0].map(function(x){return x[0]}).join('');
-}
-async function translateOne(text,src,tgt){
- try{return await callMyMemory(text,src,tgt)}
- catch(e){
-  try{return await callGoogle(text,src,tgt)}
-  catch(e2){throw new Error('سرویس ترجمه در دسترس نیست')}
- }
-}
-
+function chunkText(t){var maxB=450;var parts=t.replace(/([.!?؟])\s+/g,'$1\n').split('\n');var chunks=[],cur='';parts.forEach(function(p){p=p.trim();if(!p)return;if(byteLen(cur+' '+p)>maxB){if(cur)chunks.push(cur);cur=p}else cur=cur?cur+' '+p:p});if(cur)chunks.push(cur);if(!chunks.length)chunks=[t];var out=[];chunks.forEach(function(c){if(byteLen(c)<=maxB){out.push(c);return}var piece='';for(var i=0;i<c.length;i++){if(byteLen(piece+c[i])>maxB){out.push(piece);piece=c[i]}else piece+=c[i]}if(piece)out.push(piece)});return out}
+async function callMyMemory(text,src,tgt){var url='https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair='+encodeURIComponent(src+'|'+tgt);var r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);var d=await r.json();if(!d||!d.responseData||!d.responseData.translatedText)throw new Error('bad');var out=d.responseData.translatedText;if(/MYMEMORY WARNING/i.test(out))throw new Error('limit');return out}
+async function callGoogle(text,src,tgt){var url='https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl='+encodeURIComponent(src)+'&tl='+encodeURIComponent(tgt)+'&q='+encodeURIComponent(text);var r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);var d=await r.json();if(!d||!d[0])throw new Error('bad');return d[0].map(function(x){return x[0]}).join('')}
+async function translateOne(text,src,tgt){try{return await callMyMemory(text,src,tgt)}catch(e){try{return await callGoogle(text,src,tgt)}catch(e2){throw new Error('سرویس ترجمه در دسترس نیست')}}}
 var translating=false;
-async function doTranslate(){
- if(translating)return;
- var txt=($('inp').value||'').trim();
- if(!txt){toast('لطفاً متنی وارد کنید');return}
- var s=$('src').value,t=$('tgt').value;
- var src=s==='auto'?detectLang(txt):s;
- if(src===t){
-  t=src==='en'?'fa':'en';
-  $('tgt').value=t;
- }
- translating=true;$('trBtn').disabled=true;$('trBtn').innerText='در حال ترجمه...';
- $('out').innerText='⏳ در حال ترجمه...';$('meta').innerText='';
- try{
-  var chunks=chunkText(txt);
-  var res=[];
-  for(var i=0;i<chunks.length;i++){
-   res.push(await translateOne(chunks[i],src,t));
-  }
-  var outText=res.join('\n').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&amp;/g,'&');
-  $('out').innerText=outText;
-  var l=langBy(t);
-  $('out').classList.toggle('ltr',!l.rtl);
-  $('meta').innerText='از '+(s==='auto'?'تشخیص: '+langBy(src).n:langBy(src).n)+' به '+langBy(t).n+' — '+new Date().toLocaleTimeString('fa-IR');
-  saveHistory(txt,outText,src,t);
- }catch(e){
-  $('out').innerHTML='<span class="err">❌ ترجمه انجام نشد: '+esc(e.message||'خطای نامشخص')+'</span>';
- }
- translating=false;$('trBtn').disabled=false;$('trBtn').innerText='🌐 ترجمه کن';
-}
-
-function speakOut(){
- var t=$('out').innerText.trim();if(!t)return;
- speakText(t,langBy($('tgt').value).sp);
-}
-function speakText(text,lang){
- if(!('speechSynthesis' in window)){toast('مرورگر از پخش صدا پشتیبانی نمی‌کند');return}
- speechSynthesis.cancel();
- var u=new SpeechSynthesisUtterance(text);
- u.lang=lang||'fa-IR';u.rate=1;
- var voices=speechSynthesis.getVoices();
- var v=voices.find(function(x){return x.lang===u.lang})||voices.find(function(x){return x.lang&&x.lang.indexOf(lang.split('-')[0])===0});
- if(v)u.voice=v;
- speechSynthesis.speak(u);
-}
-
+async function doTranslate(){if(translating)return;var txt=($('inp').value||'').trim();if(!txt){toast('لطفاً متنی وارد کنید');return}var s=$('src').value,t=$('tgt').value;var src=s==='auto'?detectLang(txt):s;if(src===t){t=src==='en'?'fa':'en';$('tgt').value=t}translating=true;$('trBtn').disabled=true;$('trBtn').innerText='در حال ترجمه...';$('out').innerText='⏳ در حال ترجمه...';$('meta').innerText='';try{var chunks=chunkText(txt);var res=[];for(var i=0;i<chunks.length;i++){res.push(await translateOne(chunks[i],src,t))}var outText=res.join('\n').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&amp;/g,'&');$('out').innerText=outText;var l=langBy(t);$('out').classList.toggle('ltr',!l.rtl);$('meta').innerText='از '+(s==='auto'?'تشخیص: '+langBy(src).n:langBy(src).n)+' به '+langBy(t).n+' — '+new Date().toLocaleTimeString('fa-IR');saveHistory(txt,outText,src,t)}catch(e){$('out').innerHTML='<span class="err">❌ ترجمه انجام نشد: '+esc(e.message||'خطای نامشخص')+'</span>'}translating=false;$('trBtn').disabled=false;$('trBtn').innerText='🌐 ترجمه کن'}
+function speakOut(){var t=$('out').innerText.trim();if(!t)return;speakText(t,langBy($('tgt').value).sp)}
+function speakText(text,lang){if(!('speechSynthesis' in window)){toast('مرورگر از پخش صدا پشتیبانی نمی‌کند');return}speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang=lang||'fa-IR';u.rate=1;var voices=speechSynthesis.getVoices();var v=voices.find(function(x){return x.lang===u.lang})||voices.find(function(x){return x.lang&&x.lang.indexOf(lang.split('-')[0])===0});if(v)u.voice=v;speechSynthesis.speak(u)}
 var rec=null,recording=false;
-function startVoice(){
- var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){toast('مرورگر از تشخیص گفتار پشتیبانی نمی‌کند (از Chrome استفاده کنید)');return}
- var s=$('src').value;
- var lang=(s==='auto'?langBy('fa'):langBy(s)).sp;
- if(recording){try{rec.stop()}catch(e){}return}
- rec=new SR();
- rec.lang=lang;rec.interimResults=true;rec.continuous=false;
- var btn=$('micBtn');
- recording=true;btn.classList.add('rec');btn.innerText='⏹ در حال گوش دادن...';
- var base=($('inp').value||'').trim();
- rec.onresult=function(e){
-  var txt='';
-  for(var i=e.resultIndex;i<e.results.length;i++)txt+=e.results[i][0].transcript;
-  $('inp').value=(base?base+' ':'')+txt;
-  updateCount();
- };
- rec.onerror=function(){toast('خطا در تشخیص صدا');stopVoice()};
- rec.onend=function(){stopVoice()};
- rec.start();
-}
-function stopVoice(){
- recording=false;
- var btn=$('micBtn');btn.classList.remove('rec');btn.innerText='🎤 صحبت کنید';
-}
-
-function copyOut(){
- var t=$('out').innerText.trim();if(!t)return;
- if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast('کپی شد ✅')},function(){fallbackCopy(t)})}
- else fallbackCopy(t);
-}
-function fallbackCopy(t){
- var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();
- try{document.execCommand('copy');toast('کپی شد ✅')}catch(e){toast('کپی نشد')}
- document.body.removeChild(ta);
-}
-function shareOut(){
- var t=$('out').innerText.trim();if(!t)return;
- if(navigator.share){navigator.share({text:t}).catch(function(){})}
- else copyOut();
-}
-
-function swapLangs(){
- var s=$('src').value,t=$('tgt').value;
- if(s==='auto'){s=detectLang($('inp').value||'')}
- $('src').value=t;$('tgt').value=s;
- var out=$('out').innerText.trim();
- if(out&&out!=='نتیجه ترجمه اینجا نمایش داده می‌شود.'){$('inp').value=out}
- applyDir();renderChips();updateCount();
-}
-
-function saveHistory(srcTxt,outTxt,from,to){
- var h=ld('sbtranshist',[]);
- h.unshift({s:srcTxt,o:outTxt,f:from,t:to,d:new Date().toLocaleString('fa-IR')});
- if(h.length>20)h.length=20;
- sv('sbtranshist',h);renderHist();
-}
-function renderHist(){
- var h=ld('sbtranshist',[]),box=$('hist');
- if(!h.length){box.innerHTML='<div style="color:#888;font-size:11px;text-align:center;padding:8px">هنوز ترجمه‌ای انجام نشده.</div>';return}
- box.innerHTML=h.map(function(x,i){
-  return '<div class="hitem" onclick="loadHist('+i+')"><b>'+esc(langBy(x.f).n)+' → '+esc(langBy(x.t).n)+'</b> — '+esc(x.d)+'<br>'+esc(x.s).slice(0,80)+'<br>➡️ '+esc(x.o).slice(0,80)+'</div>';
- }).join('');
-}
-function loadHist(i){
- var h=ld('sbtranshist',[]),x=h[i];if(!x)return;
- $('inp').value=x.s;$('src').value=x.f;$('tgt').value=x.t;
- $('out').innerText=x.o;$('out').classList.toggle('ltr',!langBy(x.t).rtl);
- $('meta').innerText='از تاریخچه بارگذاری شد';
- updateCount();applyDir();renderChips();
- window.scrollTo({top:0,behavior:'smooth'});
-}
-
-function toast(m){
- var el=$('toast');el.innerText=m;el.style.display='block';
- clearTimeout(window._tt);window._tt=setTimeout(function(){el.style.display='none'},2500);
-}
-
+function startVoice(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast('مرورگر از تشخیص گفتار پشتیبانی نمی‌کند (از Chrome استفاده کنید)');return}var s=$('src').value;var lang=(s==='auto'?langBy('fa'):langBy(s)).sp;if(recording){try{rec.stop()}catch(e){}return}rec=new SR();rec.lang=lang;rec.interimResults=true;rec.continuous=false;var btn=$('micBtn');recording=true;btn.classList.add('rec');btn.innerText='⏹ در حال گوش دادن...';var base=($('inp').value||'').trim();rec.onresult=function(e){var txt='';for(var i=e.resultIndex;i<e.results.length;i++)txt+=e.results[i][0].transcript;$('inp').value=(base?base+' ':'')+txt;updateCount()};rec.onerror=function(){toast('خطا در تشخیص صدا');stopVoice()};rec.onend=function(){stopVoice()};rec.start()}
+function stopVoice(){recording=false;var btn=$('micBtn');btn.classList.remove('rec');btn.innerText='🎤 صحبت کنید'}
+function copyOut(){var t=$('out').innerText.trim();if(!t)return;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast('کپی شد ✅')},function(){fallbackCopy(t)})}else fallbackCopy(t)}
+function fallbackCopy(t){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('کپی شد ✅')}catch(e){toast('کپی نشد')}document.body.removeChild(ta)}
+function shareOut(){var t=$('out').innerText.trim();if(!t)return;if(navigator.share){navigator.share({text:t}).catch(function(){})}else copyOut()}
+function swapLangs(){var s=$('src').value,t=$('tgt').value;if(s==='auto'){s=detectLang($('inp').value||'')}$('src').value=t;$('tgt').value=s;var out=$('out').innerText.trim();if(out&&out!=='نتیجه ترجمه اینجا نمایش داده می‌شود.'){$('inp').value=out}applyDir();renderChips();updateCount()}
+function saveHistory(srcTxt,outTxt,from,to){var h=ld('sbtranshist',[]);h.unshift({s:srcTxt,o:outTxt,f:from,t:to,d:new Date().toLocaleString('fa-IR')});if(h.length>20)h.length=20;sv('sbtranshist',h);renderHist()}
+function renderHist(){var h=ld('sbtranshist',[]),box=$('hist');if(!h.length){box.innerHTML='<div style="color:#888;font-size:11px;text-align:center;padding:8px">هنوز ترجمه‌ای انجام نشده.</div>';return}box.innerHTML=h.map(function(x,i){return '<div class="hitem" onclick="loadHist('+i+')"><b>'+esc(langBy(x.f).n)+' → '+esc(langBy(x.t).n)+'</b> — '+esc(x.d)+'<br>'+esc(x.s).slice(0,80)+'<br>➡️ '+esc(x.o).slice(0,80)+'</div>'}).join('')}
+function loadHist(i){var h=ld('sbtranshist',[]),x=h[i];if(!x)return;$('inp').value=x.s;$('src').value=x.f;$('tgt').value=x.t;$('out').innerText=x.o;$('out').classList.toggle('ltr',!langBy(x.t).rtl);$('meta').innerText='از تاریخچه بارگذاری شد';updateCount();applyDir();renderChips();window.scrollTo({top:0,behavior:'smooth'})}
+function toast(m){var el=$('toast');el.innerText=m;el.style.display='block';clearTimeout(window._tt);window._tt=setTimeout(function(){el.style.display='none'},2500)}
 fillSelects();applyDir();renderChips();renderHist();updateCount();
 if('speechSynthesis' in window){speechSynthesis.getVoices()}
 </script>
