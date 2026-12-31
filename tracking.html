@@ -25,25 +25,22 @@ button{cursor:pointer;font-family:inherit;border:none}
 .drvinfo{flex:1;font-size:11px;line-height:1.6}
 .drvinfo b{font-size:12px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:4px}
-.dot.on{background:#16a34a}
-.dot.off{background:#9ca3af}
+.dot.on{background:#16a34a}.dot.off{background:#9ca3af}
 .btn{padding:6px 10px;border-radius:8px;font-size:10px;font-weight:bold;background:#6b21a8;color:#fff}
-.btn.gray{background:#e5e7eb;color:#374151}
-.btn.green{background:#16a34a;color:#fff}
+.btn.green{background:#16a34a}
 .loginbox{position:fixed;inset:0;background:#f6f4fa;z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px}
 .loginbox .card{background:#fff;border-radius:14px;padding:16px;width:100%;max-width:360px;box-shadow:0 6px 24px rgba(0,0,0,.1)}
 .loginbox h2{font-size:14px;color:#6b21a8;text-align:center;margin-bottom:10px}
 .inp{width:100%;padding:9px;border:1px solid #d8b4fe;border-radius:8px;margin-bottom:7px;font-size:12px;background:#fcfaff;outline:none}
 .bp{background:#6b21a8;color:#fff;padding:9px;border-radius:8px;width:100%;font-weight:bold;font-size:12px}
 .msg{color:#dc2626;font-size:11px;margin-top:5px;text-align:center}
-.marker{font-size:22px;text-align:center;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.marker{font-size:22px;text-align:center}
 .mlabel{background:#6b21a8;color:#fff;font-size:9px;padding:2px 5px;border-radius:6px;white-space:nowrap;font-weight:bold;text-align:center;margin-top:-4px}
 .warnbar{position:fixed;top:46px;right:0;left:0;background:#fef3c7;color:#92400e;font-size:10px;text-align:center;padding:4px;z-index:1050;display:none}
 </style>
 </head>
 <body>
 
-<!-- ورود مدیر -->
 <div id="loginOverlay" class="loginbox hide">
   <div class="card">
     <h2>🔐 ورود مدیر برای مشاهده ردیابی</h2>
@@ -63,26 +60,10 @@ button{cursor:pointer;font-family:inherit;border:none}
 </div>
 <div id="warnbar" class="warnbar"></div>
 <div id="map"></div>
-<div id="panel" class="panel">
-  <div class="grab"></div>
-  <div id="list"></div>
-</div>
+<div id="panel" class="panel"><div class="grab"></div><div id="list"></div></div>
 
 <script>
-/* ============================================================
-   تنظیمات Traccar (اختیاری — وقتی سرور آماده شد پر کنید)
-   مثال:
-   base: 'https://track.hoshmand-bazar.ir:8082'
-   token: 'توکن کاربر Traccar (در پروفایل Traccar ساخته می‌شود)'
-   devices: نگاشت deviceId عددی در Traccar به کد راننده در سایت
-       {'1234567890':'d1', ...}
-   ============================================================ */
-var TRACCAR = {
-  base: '',
-  token: '',
-  devices: {}
-};
-
+var TRACCAR={base:'',token:'',devices:{}};
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function ld(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
@@ -91,223 +72,35 @@ function hsh(str){var h=2166136261;for(var i=0;i<str.length;i++){h^=str.charCode
 function pinNorm(v){return String(v||'').replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)}).replace(/\D/g,'').slice(0,6)}
 
 var params=new URLSearchParams(location.search);
-var viewDrv=params.get('drv');          // حالت مشتری: فقط همین راننده
-var shareMode=params.get('share')==='1'; // حالت اشتراک موقعیت راننده
+var viewDrv=params.get('drv');
+var shareMode=params.get('share')==='1';
 var isAdminView=false;
-
 function getCred(){try{var c=JSON.parse(localStorage.getItem('sbcred')||'null');if(!c||!c.s||!c.ph||!c.nh)return null;return c}catch(e){return null}}
-function adminLogin(){
-  var c=getCred();
-  if(!c){$('lmsg').innerText='هنوز رمز مدیر ساخته نشده؛ ابتدا در index.html رمز بسازید.';return}
-  var p=$('lp').value,pin=pinNorm($('lpin').value);
-  if(hsh(p+'|'+c.s)===c.ph&&hsh(pin+'|'+c.s+':p')===c.nh){
-    isAdminView=true;sessionStorage.setItem('trackAdmin','1');
-    $('loginOverlay').classList.add('hide');
-    boot();
-  }else{$('lmsg').innerText='رمز یا PIN نادرست است.'}
-}
+function adminLogin(){var c=getCred();if(!c){$('lmsg').innerText='هنوز رمز مدیر ساخته نشده؛ ابتدا در index.html رمز بسازید.';return}var p=$('lp').value,pin=pinNorm($('lpin').value);if(hsh(p+'|'+c.s)===c.ph&&hsh(pin+'|'+c.s+':p')===c.nh){isAdminView=true;sessionStorage.setItem('trackAdmin','1');$('loginOverlay').classList.add('hide');boot()}else{$('lmsg').innerText='رمز یا PIN نادرست است.'}}
 
-/* ================= نقشه ================= */
 var map,markers={};
-function initMap(){
-  map=L.map('map').setView([35.6892,51.3890],11);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
-    maxZoom:19,attribution:'© OpenStreetMap'
-  }).addTo(map);
-}
-function makeIcon(drv){
-  var icon=drv&&drv.img?'<img src="'+drv.img+'" style="width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid #fff">':(drv&&drv.icon?drv.icon:'🚗');
-  var label=drv?esc(drv.name):'';
-  return L.divIcon({
-    html:'<div class="marker">'+icon+'</div><div class="mlabel">'+label+'</div>',
-    className:'',iconSize:[70,56],iconAnchor:[35,28]
-  });
-}
-function setMarker(drvId,lat,lng,drv,extra){
-  if(!map)return;
-  if(markers[drvId]){
-    markers[drvId].setLatLng([lat,lng]);
-    markers[drvId].setIcon(makeIcon(drv));
-    if(markers[drvId]._popup)markers[drvId].setPopupContent(popupHTML(drv,extra));
-  }else{
-    markers[drvId]=L.marker([lat,lng],{icon:makeIcon(drv)}).addTo(map);
-    markers[drvId].bindPopup(popupHTML(drv,extra));
-  }
-}
-function popupHTML(drv,extra){
-  var h='<div style="font-family:Tahoma;font-size:12px;line-height:1.8">'+
-   '<b>'+esc(drv?drv.name:'راننده')+'</b><br>'+
-   (drv&&drv.car?'🚙 '+esc(drv.car)+'<br>':'')+
-   (drv&&drv.phone?'📞 <a href="tel:'+esc(drv.phone)+'">'+esc(drv.phone)+'</a><br>':'');
-  if(extra){
-    if(extra.speed!=null)h+='⚡ سرعت: '+Number(extra.speed).toFixed(0)+' km/h<br>';
-    if(extra.time)h+='🕒 آخرین بروزرسانی: '+extra.time+'<br>';
-    if(extra.addr)h+='📍 '+esc(extra.addr)+'<br>';
-  }
-  h+='</div>';
-  return h;
-}
+function initMap(){map=L.map('map').setView([35.6892,51.3890],11);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map)}
+function makeIcon(drv){var icon=drv&&drv.img?'<img src="'+drv.img+'" style="width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid #fff">':(drv&&drv.icon?drv.icon:'🚗');var label=drv?esc(drv.name):'';return L.divIcon({html:'<div class="marker">'+icon+'</div><div class="mlabel">'+label+'</div>',className:'',iconSize:[70,56],iconAnchor:[35,28]})}
+function setMarker(drvId,lat,lng,drv,extra){if(!map)return;if(markers[drvId]){markers[drvId].setLatLng([lat,lng]);markers[drvId].setIcon(makeIcon(drv));if(markers[drvId]._popup)markers[drvId].setPopupContent(popupHTML(drv,extra))}else{markers[drvId]=L.marker([lat,lng],{icon:makeIcon(drv)}).addTo(map);markers[drvId].bindPopup(popupHTML(drv,extra))}}
+function popupHTML(drv,extra){var h='<div style="font-family:Tahoma;font-size:12px;line-height:1.8"><b>'+esc(drv?drv.name:'راننده')+'</b><br>'+(drv&&drv.car?'🚙 '+esc(drv.car)+'<br>':'')+(drv&&drv.phone?'📞 <a href="tel:'+esc(drv.phone)+'">'+esc(drv.phone)+'</a><br>':'');if(extra){if(extra.speed!=null)h+='⚡ سرعت: '+Number(extra.speed).toFixed(0)+' km/h<br>';if(extra.time)h+='🕒 آخرین بروزرسانی: '+extra.time+'<br>'}h+='</div>';return h}
 
-/* ================= داده‌ها ================= */
 function driversList(){return ld('sbdrivers',[])}
-function activeShipments(){return ld('sbs',[])}
-
-/* حالت دمو: اگر Traccar تنظیم نشده باشد */
 var demoPos={};
-function ensureDemoPos(){
-  var drivers=driversList();
-  drivers.forEach(function(d){
-    if(!demoPos[d.id]){
-      demoPos[d.id]={lat:35.70+Math.random()*0.08-0.04,lng:51.35+Math.random()*0.1-0.05,speed:20+Math.random()*30};
-    }
-  });
-}
-function moveDemo(){
-  var drivers=driversList();
-  drivers.forEach(function(d){
-    var p=demoPos[d.id];if(!p)return;
-    p.lat+=(Math.random()-0.5)*0.004;p.lng+=(Math.random()-0.5)*0.004;
-    p.speed=Math.max(0,Math.min(60,p.speed+(Math.random()-0.5)*10));
-  });
-}
-
-/* ================= Traccar ================= */
-async function fetchTraccar(){
-  if(!TRACCAR.base||!TRACCAR.token)return null;
-  try{
-    var b=TRACCAR.base.replace(/\/$/,'');
-    var rd=await fetch(b+'/api/devices?token='+encodeURIComponent(TRACCAR.token));
-    var rp=await fetch(b+'/api/positions?token='+encodeURIComponent(TRACCAR.token));
-    if(!rd.ok||!rp.ok)throw new Error('HTTP '+(rd.status||rp.status));
-    var devices=await rd.json(),positions=await rp.json();
-    var out=[];
-    positions.forEach(function(pos){
-      var dev=devices.find(function(x){return x.id===pos.deviceId});
-      if(!dev)return;
-      var drvId=TRACCAR.devices[String(dev.id)]||TRACCAR.devices[String(dev.uniqueId)];
-      if(!drvId)return;
-      out.push({
-        drvId:drvId,lat:pos.latitude,lng:pos.longitude,
-        speed:(pos.speed||0)*1.852, // knots → km/h
-        time:new Date(pos.fixTime).toLocaleTimeString('fa-IR'),
-        addr:pos.address||'',
-        online:dev.status==='online'
-      });
-    });
-    return out;
-  }catch(e){
-    console.warn('Traccar error',e);
-    showWarn('⚠️ اتصال به سرور Traccar برقرار نشد — حالت نمایشی فعال است.');
-    return null;
-  }
-}
-
+function ensureDemoPos(){driversList().forEach(function(d){if(!demoPos[d.id])demoPos[d.id]={lat:35.70+Math.random()*0.08-0.04,lng:51.35+Math.random()*0.1-0.05,speed:20+Math.random()*30}})}
+function moveDemo(){driversList().forEach(function(d){var p=demoPos[d.id];if(!p)return;p.lat+=(Math.random()-0.5)*0.004;p.lng+=(Math.random()-0.5)*0.004;p.speed=Math.max(0,Math.min(60,p.speed+(Math.random()-0.5)*10))})}
+async function fetchTraccar(){if(!TRACCAR.base||!TRACCAR.token)return null;try{var b=TRACCAR.base.replace(/\/$/,'');var rd=await fetch(b+'/api/devices?token='+encodeURIComponent(TRACCAR.token));var rp=await fetch(b+'/api/positions?token='+encodeURIComponent(TRACCAR.token));if(!rd.ok||!rp.ok)throw new Error('HTTP');var devices=await rd.json(),positions=await rp.json();var out=[];positions.forEach(function(pos){var dev=devices.find(function(x){return x.id===pos.deviceId});if(!dev)return;var drvId=TRACCAR.devices[String(dev.id)]||TRACCAR.devices[String(dev.uniqueId)];if(!drvId)return;out.push({drvId:drvId,lat:pos.latitude,lng:pos.longitude,speed:(pos.speed||0)*1.852,time:new Date(pos.fixTime).toLocaleTimeString('fa-IR'),addr:pos.address||'',online:dev.status==='online'})});return out}catch(e){showWarn('⚠️ اتصال به سرور Traccar برقرار نشد — حالت نمایشی فعال است.');return null}}
 function showWarn(t){var w=$('warnbar');w.innerText=t;w.style.display='block';setTimeout(function(){w.style.display='none'},5000)}
-
-/* ================= نمایش ================= */
-function renderList(positions){
-  var drivers=driversList().filter(function(d){return d.active!==false});
-  if(viewDrv)drivers=drivers.filter(function(d){return d.id===viewDrv});
-  var list=$('list');
-  if(!drivers.length){list.innerHTML='<div style="text-align:center;color:#888;font-size:11px;padding:8px">راننده‌ای برای نمایش نیست.</div>';return}
-  list.innerHTML=drivers.map(function(d){
-    var p=positions.find(function(x){return x.drvId===d.id});
-    var online=p?(p.online!==false):false;
-    return '<div class="drvrow">'+
-     '<div class="drvic">'+(d.img?'<img src="'+d.img+'">':(d.icon||'🧑‍✈️'))+'</div>'+
-     '<div class="drvinfo"><b>'+esc(d.name)+'</b> <span class="dot '+(online?'on':'off')+'"></span><br>'+
-      esc(d.car||'—')+' • '+esc(d.city||'—')+
-      (p?'<br>🕒 '+p.time+(p.speed!=null?' • ⚡ '+Number(p.speed).toFixed(0)+' km/h':''):'')+
-     '</div>'+
-     '<div style="display:flex;flex-direction:column;gap:4px">'+
-      '<button class="btn green" onclick="callPhone(\''+esc(d.phone||'')+'\')">📞 تماس</button>'+
-      (p?'<button class="btn" onclick="focusDrv(\''+d.id+'\')">🎯 مرکز</button>':'')+
-     '</div></div>';
-  }).join('');
-}
+function renderList(positions){var drivers=driversList().filter(function(d){return d.active!==false});if(viewDrv)drivers=drivers.filter(function(d){return d.id===viewDrv});var list=$('list');if(!drivers.length){list.innerHTML='<div style="text-align:center;color:#888;font-size:11px;padding:8px">راننده‌ای برای نمایش نیست.</div>';return}list.innerHTML=drivers.map(function(d){var p=positions.find(function(x){return x.drvId===d.id});var online=p?(p.online!==false):false;return '<div class="drvrow"><div class="drvic">'+(d.img?'<img src="'+d.img+'">':(d.icon||'🧑‍✈️'))+'</div><div class="drvinfo"><b>'+esc(d.name)+'</b> <span class="dot '+(online?'on':'off')+'"></span><br>'+esc(d.car||'—')+' • '+esc(d.city||'—')+(p?'<br>🕒 '+p.time+(p.speed!=null?' • ⚡ '+Number(p.speed).toFixed(0)+' km/h':''):'')+'</div><div style="display:flex;flex-direction:column;gap:4px"><button class="btn green" onclick="callPhone(\''+esc(d.phone||'')+'\')">📞 تماس</button>'+(p?'<button class="btn" onclick="focusDrv(\''+d.id+'\')">🎯 مرکز</button>':'')+'</div></div>'}).join('')}
 function callPhone(ph){if(!ph)return;window.location.href='tel:'+ph}
 function focusDrv(id){if(markers[id])map.setView(markers[id].getLatLng(),15)}
+async function refresh(){var drivers=driversList();var positions=await fetchTraccar();if(positions===null){ensureDemoPos();moveDemo();positions=Object.keys(demoPos).map(function(id){var p=demoPos[id];return {drvId:id,lat:p.lat,lng:p.lng,speed:p.speed,time:new Date().toLocaleTimeString('fa-IR'),online:true}})}positions.forEach(function(pos){var d=drivers.find(function(x){return x.id===pos.drvId});if(!d)return;if(viewDrv&&pos.drvId!==viewDrv)return;setMarker(pos.drvId,pos.lat,pos.lng,d,pos)});renderList(positions)}
 
-async function refresh(){
-  var drivers=driversList();
-  var positions=await fetchTraccar();
-  if(positions===null){
-    // دمو
-    ensureDemoPos();moveDemo();
-    positions=Object.keys(demoPos).map(function(id){
-      var p=demoPos[id];
-      return {drvId:id,lat:p.lat,lng:p.lng,speed:p.speed,time:new Date().toLocaleTimeString('fa-IR'),online:true};
-    });
-  }
-  positions.forEach(function(pos){
-    var d=drivers.find(function(x){return x.id===pos.drvId});
-    if(!d)return;
-    if(viewDrv&&pos.drvId!==viewDrv)return;
-    setMarker(pos.drvId,pos.lat,pos.lng,d,pos);
-  });
-  renderList(positions);
-}
+function boot(){initMap();$('closeBtn').classList.remove('hide');if(viewDrv){$('hdrTitle').innerText='🚗 موقعیت راننده شما';$('hdrSub').innerText='هوشمند بازار — ردیابی زنده';var d=driversList().find(function(x){return x.id===viewDrv});if(d)$('hdrTitle').innerText='🚗 موقعیت '+d.name;$('panel').style.maxHeight='24vh'}else{$('hdrSub').innerText=isAdminView?'پنل مدیر — '+(TRACCAR.base?'Traccar واقعی':'حالت نمایشی'):''}if(!TRACCAR.base)showWarn('ℹ️ حالت نمایشی: موقعیت‌ها تقریبی است تا سرور Traccar تنظیم شود.');refresh();setInterval(refresh,10000)}
 
-/* ================= حالت‌ها ================= */
-function boot(){
-  initMap();
-  $('closeBtn').classList.remove('hide');
-  if(viewDrv){
-    $('hdrTitle').innerText='🚗 موقعیت راننده شما';
-    $('hdrSub').innerText='هوشمند بازار — ردیابی زنده';
-    var d=driversList().find(function(x){return x.id===viewDrv});
-    if(d)$('hdrTitle').innerText='🚗 موقعیت '+d.name;
-    $('panel').style.maxHeight='24vh';
-  }else{
-    $('hdrSub').innerText=isAdminView?'پنل مدیر — '+(TRACCAR.base?'Traccar واقعی':'حالت نمایشی'):'';
-  }
-  if(!TRACCAR.base)showWarn('ℹ️ حالت نمایشی: موقعیت‌ها تقریبی است تا سرور Traccar تنظیم شود.');
-  refresh();
-  setInterval(refresh,10000);
-  // اگر سفارش فعالی برای راننده است نمایش
-  if(viewDrv){
-    var sh=activeShipments().find(function(s){return s.drvId===viewDrv&&s.status!=='تحویل به مشتری'&&s.status!=='تحویل با کارتخوان در محل'});
-    if(sh)$('hdrSub').innerText='وضعیت سفارش: '+sh.status;
-  }
-}
-
-/* ================= اشتراک موقعیت (دمایی/تست روی همین گوشی) ================= */
 var watchId=null;
-function toggleShare(){
-  if(!shareMode)return;
-  if(watchId!=null){
-    navigator.geolocation.clearWatch(watchId);watchId=null;
-    $('shareBtn').innerText='📍 اشتراک موقعیت';return;
-  }
-  if(!navigator.geolocation){alert('مرورگر از GPS پشتیبانی نمی‌کند');return}
-  $('shareBtn').innerText='⏹ توقف اشتراک';
-  watchId=navigator.geolocation.watchPosition(function(pos){
-    var store=ld('sbtrack',{});
-    store[viewDrv||'d1']={lat:pos.coords.latitude,lng:pos.coords.longitude,speed:(pos.coords.speed||0)*3.6,ts:Date.now()};
-    sv('sbtrack',store);
-  },function(){alert('دسترسی به موقعیت رد شد')},{enableHighAccuracy:true,maximumAge:5000});
-}
+function toggleShare(){if(!shareMode)return;if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null;$('shareBtn').innerText='📍 اشتراک موقعیت';return}if(!navigator.geolocation){alert('مرورگر از GPS پشتیبانی نمی‌کند');return}$('shareBtn').innerText='⏹ توقف اشتراک';watchId=navigator.geolocation.watchPosition(function(pos){var store=ld('sbtrack',{});store[viewDrv||'d1']={lat:pos.coords.latitude,lng:pos.coords.longitude,speed:(pos.coords.speed||0)*3.6,ts:Date.now()};sv('sbtrack',store)},function(){alert('دسترسی به موقعیت رد شد')},{enableHighAccuracy:true,maximumAge:5000})}
 
-/* ================= شروع ================= */
-(function(){
-  if(viewDrv){
-    // حالت مشتری: بدون ورود
-    $('hdrTitle').innerText='🚗 موقعیت راننده';
-    $('hdrSub').innerText='در حال اتصال...';
-    boot();
-    return;
-  }
-  if(shareMode){
-    $('hdrTitle').innerText='📍 اشتراک موقعیت راننده';
-    $('hdrSub').innerText='این گوشی به عنوان ردیاب';
-    $('shareBtn').classList.remove('hide');
-    boot();
-    return;
-  }
-  // حالت مدیر
-  if(sessionStorage.getItem('trackAdmin')==='1'){isAdminView=true;boot();return}
-  $('loginOverlay').classList.remove('hide');
-})();
+(function(){if(viewDrv){$('hdrTitle').innerText='🚗 موقعیت راننده';$('hdrSub').innerText='در حال اتصال...';boot();return}if(shareMode){$('hdrTitle').innerText='📍 اشتراک موقعیت راننده';$('hdrSub').innerText='این گوشی به عنوان ردیاب';$('shareBtn').classList.remove('hide');boot();return}if(sessionStorage.getItem('trackAdmin')==='1'){isAdminView=true;boot();return}$('loginOverlay').classList.remove('hide')})();
 </script>
 </body>
 </html>
