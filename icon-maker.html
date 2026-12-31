@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ساخت آیکون قلب قرمز</title>
+<style>
+body{background:#f6f4fa;color:#2d1b4e;padding:16px;text-align:center;font-family:Tahoma}
+h2{color:#6b21a8;font-size:16px;margin-bottom:8px}
+p{font-size:12px;color:#666;line-height:1.8;margin-bottom:14px}
+.preview{background:#fff;border:1px solid #e2d5f8;border-radius:16px;padding:14px;margin-bottom:12px;display:inline-block}
+canvas{display:block;border-radius:22%;box-shadow:0 4px 14px rgba(0,0,0,.12);width:160px;height:160px}
+button{display:block;width:100%;max-width:340px;margin:8px auto;background:#6b21a8;color:#fff;border:none;padding:12px;border-radius:10px;font-weight:bold;font-size:13px}
+button.alt{background:#e11d48}
+</style>
+</head>
+<body>
+<h2>❤️ ساخت آیکون قلب قرمز</h2>
+<p>روی دکمه‌ها بزنید تا فایل‌های آیکون دانلود شوند، سپس در ریشه مخزن آپلود کنید.</p>
+<div class="preview"><canvas id="c" width="512" height="512"></canvas></div>
+<button onclick="downloadIcon(192,'icon-192.png')">⬇️ icon-192.png</button>
+<button onclick="downloadIcon(512,'icon-512.png')">⬇️ icon-512.png</button>
+<button onclick="downloadIcon(512,'icon-512-maskable.png',true)">⬇️ icon-512-maskable.png</button>
+<button class="alt" onclick="downloadIcon(192,'icon-admin-192.png',false,true)">⬇️ icon-admin-192.png</button>
+<button class="alt" onclick="downloadIcon(512,'icon-admin-512.png',false,true)">⬇️ icon-admin-512.png</button>
+<script>
+function drawHeart(ctx,cx,cy,size,color){
+ ctx.save();ctx.translate(cx,cy);const s=size/100;ctx.scale(s,s);
+ ctx.beginPath();ctx.moveTo(0,30);ctx.bezierCurveTo(-50,-5,-45,-55,0,-20);ctx.bezierCurveTo(45,-55,50,-5,0,30);ctx.closePath();
+ ctx.fillStyle=color;ctx.fill();ctx.restore();
+}
+function render(canvas,size,maskable,admin){
+ const ctx=canvas.getContext('2d');canvas.width=size;canvas.height=size;
+ if(admin){ctx.fillStyle='#0f172a';ctx.fillRect(0,0,size,size);}
+ else{const g=ctx.createLinearGradient(0,0,size,size);g.addColorStop(0,'#fff1f2');g.addColorStop(1,'#ffe4e6');ctx.fillStyle=g;ctx.fillRect(0,0,size,size);}
+ const heartSize=size*(maskable?0.62:0.78);
+ ctx.save();ctx.shadowColor=admin?'rgba(0,0,0,.5)':'rgba(225,29,72,.25)';ctx.shadowBlur=size*.05;ctx.shadowOffsetY=size*.02;
+ drawHeart(ctx,size/2,size/2+size*.02,heartSize,'#e11d48');ctx.restore();
+ ctx.save();ctx.globalAlpha=.35;ctx.beginPath();ctx.ellipse(size*.38,size*.36,size*.06,size*.09,-0.6,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.restore();
+}
+render(document.getElementById('c'),512,false,false);
+function downloadIcon(size,filename,maskable,admin){
+ const tmp=document.createElement('canvas');render(tmp,size,!!maskable,!!admin);
+ const a=document.createElement('a');a.download=filename;a.href=tmp.toDataURL('image/png');document.body.appendChild(a);a.click();document.body.removeChild(a);
+}
+</script>
+</body>
+</html>
